@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#include <geocpp/rect.h>
+#include "geocpp/rect.h"
 
 
 /** Translate box by a vector.

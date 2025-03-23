@@ -18,7 +18,7 @@
 
 #define SIZE 3
 
-#include "subspace.h"
+#include "geocpp/subspace.h"
 
 
 static CVector3d fromRealVector(const std::vector<real> &vv)
@@ -206,67 +206,4 @@ CSubSpace CSubSpace::plane(const CPoint3d &p, const CVector3d &v1, const CVector
     }
     return CSubSpace(p, m, GEOCPP_FROM_BASE);
 }
-
-
-#if 0
-/*******************************************************
-
-                      Other functions
-
-********************************************************/
-
-/** Outputs a CMatrix to a stream.
- */
-ostream& operator<< (ostream &o, const CMatrix &m)
-{
-    o << "[";
-    for (size_t i = 0 ; i < m.rows() ; i++)
-    {
-        o << m.row(i);
-        if ( i != m.rows() - 1 )
-            o << std::endl;
-    }
-    o << "]";
-    return o;
-}
-
-
-/** Outputs the definition of a CSubSpace to a stream.
- */
-ostream& operator<< (ostream &o, const CSubSpace &h)
-{
-    o << "--------------------------------" << std::endl;
-    o << "     subspace : ";
-    switch (h.getdim())
-    {
-    case -1:
-        o << "empty" << std::endl;
-        break;
-    case 0:
-        o << "point" << std::endl;
-        break;
-    case 1:
-        o << "line" << std::endl;
-        break;
-    case 2:
-        o << "plane" << std::endl;
-        break;
-    default:
-        o << "dim=" << h.getdim() << std::endl;
-    }
-    o << "--------------------------------" << std::endl;
-    if ( h.getdim() >= 0 )
-    {
-        o << "point:" << std::endl << h.getp() << std::endl;
-        if (h.getdim()>0)
-        {
-            o << "------" << std::endl;
-            o << "base vectors (in columns): " << std::endl << h.getm().kern(h.getp().size()) << std::endl << "------" << std::endl;
-            o << "equations (coeffs in lines): " << std::endl << h.getm() << std::endl;
-        }
-        o << "--------------------------------" << std::endl;
-    }
-    return o;
-}
-#endif
 
