@@ -11,19 +11,26 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-          - os: macos-latest
+          # Qt < 6.9.2 links against AGL, which the macOS 26 SDK no longer provides.
+          - os: macos-15
           - os: windows-latest
             arch: win64_mingw
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: jurplel/install-qt-action@v4
         with:
           arch: ${{ matrix.arch }}
           version: 6.5.*
       - uses: msys2/setup-msys2@v2
+        id: msys2
         if: matrix.os == 'windows-latest'
         with:
-          install: mingw-w64-x86_64-nsis
+          install: mingw-w64-ucrt-x86_64-nsis
+          msystem: UCRT64
+      - name: Add NSIS to PATH
+        if: matrix.os == 'windows-latest'
+        run: echo '${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin' >> "$GITHUB_PATH"
+        shell: bash
       - name: Compile
         run: |
           qmake
@@ -35,9 +42,10 @@ jobs:
       - name: Build package
         if: matrix.os != 'ubuntu-latest'
         run: make package
+        shell: bash
       - name: Upload package
         if: matrix.os != 'ubuntu-latest'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.os }}
           path: sailcut-*
