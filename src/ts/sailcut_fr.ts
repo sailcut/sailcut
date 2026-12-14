@@ -67,6 +67,37 @@
     </message>
 </context>
 <context>
+    <name>CFormHullDef</name>
+    <message>
+        <source>Bottom length</source>
+        <translation>Longueur du fond</translation>
+    </message>
+    <message>
+        <source>Bottom forward height</source>
+        <translation>Hauteur avant du fond</translation>
+    </message>
+    <message>
+        <source>Bottom aft height</source>
+        <translation>Hauteur arrière du fond</translation>
+    </message>
+    <message>
+        <source>Bottom max width</source>
+        <translation>Largeur maximum du fond</translation>
+    </message>
+    <message>
+        <source>Bottom aft width</source>
+        <translation>Largeur arrière du fond</translation>
+    </message>
+    <message>
+        <source>Deck forward height</source>
+        <translation>Hauteur avant du pont</translation>
+    </message>
+    <message>
+        <source>Deck aft height</source>
+        <translation>Hauteur arrière du pont</translation>
+    </message>
+</context>
+<context>
     <name>CFormHullDefBase</name>
     <message>
         <source>Dialog</source>

@@ -24,6 +24,7 @@
 #include "formhulldef.h"
 #include "formrigdef.h"
 #include "formsaildef.h"
+#include "saildoc.h"
 
 /** Returns the color of the text in a field of a dialog.
  */
@@ -37,7 +38,9 @@ class tst_Forms : public QObject
     Q_OBJECT
 
 private slots:
+    void testHullDefAdjusted();
     void testHullDefDeckAngle();
+    void testHullDefUnchanged();
     void testRigDefAdjusted();
     void testRigDefSpreaders();
     void testRigDefTyping();
@@ -46,6 +49,29 @@ private slots:
     void testSailDefFractions();
     void testSailDefUnchanged();
 };
+
+/** Checks that the dimensions which are out of limits are adjusted and highlighted.
+ */
+void tst_Forms::testHullDefAdjusted()
+{
+    CHullDef def;
+    CFormHullDef form(nullptr, &def);
+    const QColor normal = textColor(form, "txt_BBW");
+    form.findChild<QLineEdit*>("txt_BaftW")->setText("3000");
+    form.findChild<QLineEdit*>("txt_DfwdHeight")->clear();
+
+    const HullAdjustments expected = { { BOTTOM_AFT_WIDTH, TOO_HIGH }, { DECK_FORWARD_HEIGHT, TOO_LOW } };
+    QCOMPARE(form.check(), expected);
+    QCOMPARE(form.findChild<QLineEdit*>("txt_BaftW")->text(), QString("2500"));
+    QCOMPARE(form.findChild<QLineEdit*>("txt_DfwdHeight")->text(), QString("450"));
+    QCOMPARE(textColor(form, "txt_BaftW"), QColor(Qt::red));
+    QCOMPARE(textColor(form, "txt_DfwdHeight"), QColor(Qt::magenta));
+    QCOMPARE(textColor(form, "txt_BBW"), normal);
+
+    // The adjusted dimensions are accepted.
+    QCOMPARE(form.check(), HullAdjustments());
+    QCOMPARE(textColor(form, "txt_BaftW"), normal);
+}
 
 /** Checks that the side angle of the deck can be displayed and changed.
  */
@@ -60,6 +86,40 @@ void tst_Forms::testHullDefDeckAngle()
     field->setValue(15);
     form.check();
     QCOMPARE(def.DSlopeA, 15);
+}
+
+/** Checks that a hull is kept as is if the user does not change anything.
+ */
+void tst_Forms::testHullDefUnchanged()
+{
+    // Every dimension differs from its default value.
+    CHullDef def;
+    def.hullID = "My hull";
+    def.DfwdHeight = 1100;
+    def.DaftHeight = 950;
+    def.DSlopeA = 8;
+    def.StemA = 70;
+    def.TransomA = 85;
+    def.BLWL = 7500;
+    def.BfwdHeight = 110;
+    def.BaftHeight = 210;
+    def.BSlopeA = 14;
+    def.BBW = 2600;
+    def.BBWPos = 35;
+    def.BaftW = 2100;
+    def.BDeadriseA = 15;
+    def.BSweepA = 25;
+    def.BfwdShape = 4;
+    def.BaftShape = 5;
+    def.NBPlank = 2;
+    def.AutoPlank = false;
+    def.TopPlankA = 80;
+    def.LowPlankA = 35;
+    const QByteArray expected = toXml(def);
+
+    CFormHullDef form(nullptr, &def);
+    QCOMPARE(form.check(), HullAdjustments());
+    QCOMPARE(toXml(def), expected);
 }
 
 /** Checks that the dimensions which are out of limits are adjusted and highlighted.

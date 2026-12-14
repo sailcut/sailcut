@@ -19,10 +19,27 @@
 #ifndef HULLDEF_H
 #define HULLDEF_H
 
+#include <map>
 #include <string>
 
-#include "geocpp/geocpp.h"
+#include "sailcalc.h"
 
+
+/** The dimensions of a hull which have limits.
+ */
+enum HullDimension {
+    BOTTOM_LENGTH,
+    BOTTOM_FORWARD_HEIGHT,
+    BOTTOM_AFT_HEIGHT,
+    BOTTOM_MAX_WIDTH,
+    BOTTOM_AFT_WIDTH,
+    DECK_FORWARD_HEIGHT,
+    DECK_AFT_HEIGHT,
+};
+
+/** The dimensions which were adjusted.
+ */
+typedef std::map<HullDimension, Adjustment> HullAdjustments;
 
 /** This class holds the parameters that define a hull
  *  and their default values.
@@ -90,5 +107,7 @@ public:
     /** lower plank angle in degree from horizontal */
     int LowPlankA;
 };
+
+HullAdjustments adjustDimensions(CHullDef &def);
 
 #endif

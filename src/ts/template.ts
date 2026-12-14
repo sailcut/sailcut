@@ -67,6 +67,37 @@
     </message>
 </context>
 <context>
+    <name>CFormHullDef</name>
+    <message>
+        <source>Bottom length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom forward height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom aft height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom max width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom aft width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deck forward height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deck aft height</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CFormHullDefBase</name>
     <message>
         <source>Dialog</source>

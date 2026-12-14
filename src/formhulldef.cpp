@@ -22,11 +22,25 @@
 #include <QRadioButton>
 #include <QLineEdit>
 
+#include <QMessageBox>
+
+#include "adjustments.h"
 #include "formhulldef.h"
 
-//////////////////////////////////////////////////////////////////////
-// Construction/Destruction
-//////////////////////////////////////////////////////////////////////
+
+/** The names of the dimensions. Some labels of the dialog are used by both the
+ *  deck and the bottom, so they cannot be displayed on their own.
+ */
+static const std::map<HullDimension, const char*> dimensionLabels = {
+    { BOTTOM_LENGTH, QT_TRANSLATE_NOOP("CFormHullDef", "Bottom length") },
+    { BOTTOM_FORWARD_HEIGHT, QT_TRANSLATE_NOOP("CFormHullDef", "Bottom forward height") },
+    { BOTTOM_AFT_HEIGHT, QT_TRANSLATE_NOOP("CFormHullDef", "Bottom aft height") },
+    { BOTTOM_MAX_WIDTH, QT_TRANSLATE_NOOP("CFormHullDef", "Bottom max width") },
+    { BOTTOM_AFT_WIDTH, QT_TRANSLATE_NOOP("CFormHullDef", "Bottom aft width") },
+    { DECK_FORWARD_HEIGHT, QT_TRANSLATE_NOOP("CFormHullDef", "Deck forward height") },
+    { DECK_AFT_HEIGHT, QT_TRANSLATE_NOOP("CFormHullDef", "Deck aft height") },
+};
+
 
 /** The constructor.
  *
@@ -43,36 +57,7 @@ CFormHullDef::CFormHullDef( QWidget* parent, CHullDef * hullptr )
        the user clicks OK */
     hulldef = hullptr;
 
-    txt_HullID->setText(QString::fromStdString(hulldef->hullID));
-    /// deck parameters
-    txt_BLWL->setText( QString::number(hulldef->BLWL) );
-    txt_DfwdHeight->setText( QString::number(hulldef->DfwdHeight) );
-    txt_DaftHeight->setText( QString::number(hulldef->DaftHeight) );
-    spinBox_DSlopeA->setValue(hulldef->DSlopeA);
-    txt_BBW->setText( QString::number(hulldef->BBW) );
-    txt_BaftW->setText( QString::number(hulldef->BaftW) );
-    spinBox_BSlopeA->setValue(hulldef->BSlopeA);
-    spinBox_BBWPos->setValue(hulldef->BBWPos);
-
-    spinBox_StemA->setValue(hulldef->StemA);
-    spinBox_TransomA->setValue(hulldef->TransomA);
-
-    spinBox_BfwdShape->setValue(hulldef->BfwdShape);
-    spinBox_BaftShape->setValue(hulldef->BaftShape);
-
-    /// bottom parameters
-    txt_BfwdHeight->setText( QString::number(hulldef->BfwdHeight) );
-    txt_BaftHeight->setText( QString::number(hulldef->BaftHeight) );
-    spinBox_BSlopeA->setValue(hulldef->BSlopeA);
-    spinBox_BDeadriseA->setValue(hulldef->BDeadriseA);
-    spinBox_BSweepA->setValue(hulldef->BSweepA);
-
-    /// planking parameters
-    spinBox_NBPlank->setValue(hulldef->NBPlank);
-    spinBox_TopPlankA->setValue(hulldef->TopPlankA);
-    spinBox_LowPlankA->setValue(hulldef->LowPlankA);
-
-    checkBox_AutoPlank->setChecked(hulldef->AutoPlank);
+    showDimensions( HullAdjustments() );
 
     /// signal and slots connections
     connect( btnCheck, SIGNAL( clicked() ), this, SLOT( slotCheck() ) );
@@ -84,225 +69,112 @@ CFormHullDef::CFormHullDef( QWidget* parent, CHullDef * hullptr )
 }
 
 
-// Qt overrides
+/** Reads the dimensions entered by the user, and adjusts the ones which
+ *  are out of limits.
+ *
+ *  @return the dimensions which were out of limits
+ */
+HullAdjustments CFormHullDef::check()
+{
+    readDimensions();
+    const HullAdjustments adjustments = adjustDimensions(*hulldef);
+    showDimensions(adjustments);
+    return adjustments;
+}
+
 
 /** Saves the parameters entered by the user in the CHullDef.
  *  slot connected to OK button
  */
 void CFormHullDef::accept()
 {
-    // return data if everything is OK. /////////////////////////
-    if (check() == true)
+    // Let the user review the adjusted dimensions before closing the dialog.
+    if (slotCheck())
         QDialog::accept();
 }
 
-/** slot for dealing with automatic planking
- */
-void CFormHullDef::slotAutoPlank()
-{
-    if (checkBox_AutoPlank->isChecked() )
-        hulldef->AutoPlank = true;
 
-    check();
+/** Checks the dimensions, and tells the user if some were adjusted.
+ *  Slot connected to the Check button.
+ *
+ *  @return whether all the dimensions were within limits
+ */
+bool CFormHullDef::slotCheck()
+{
+    const HullAdjustments adjustments = check();
+    if (adjustments.empty())
+        return true;
+
+    QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments, dimensionLabels, "CFormHullDef")));
+    return false;
 }
 
-/** slot for dealing with check button
+
+/** Stores the dimensions entered by the user in the CHullDef.
  */
-void CFormHullDef::slotCheck()
+void CFormHullDef::readDimensions()
 {
-    check();
-}
+    hulldef->hullID = txt_HullID->text().simplified().toStdString();
 
+    // deck
+    hulldef->DfwdHeight = txt_DfwdHeight->text().toDouble();
+    hulldef->DaftHeight = txt_DaftHeight->text().toDouble();
+    hulldef->DSlopeA = spinBox_DSlopeA->value();
 
-/** Check all dimensions entered in order
- *  to make sure that the hull is possible and reasonable
- */
-bool CFormHullDef::check()
-{
-    ///  return true IF everything is OK
-    long L1=1;
-    // real A1=0, A2=0;
-    bool flag = true;
-    QString txt;
-
-    ///  create four palettes
-    QPalette palStd, palHi, palLo, palRel;
-    palStd = txt_HullID->palette();
-    palLo = palHi = palRel = palStd;
-    palLo.setColor( QPalette::Text, Qt::magenta); // too low value
-    palHi.setColor( QPalette::Text, Qt::red );    // too high value
-    palRel.setColor( QPalette::Text, Qt::blue );  // related value to be checked
-
-    /// check hull ID
-    txt = txt_HullID->text();
-    txt = txt.simplified();
-    if (txt.length() > 40)
-    {
-        txt.truncate(40);
-        flag = false;
-        txt_HullID->setPalette(palHi);
-        txt_HullID->setText(QString(txt));
-    }
-    else
-    {
-        txt_HullID->setPalette(palStd);
-        txt_HullID->setText(QString(txt));
-    }
-    hulldef->hullID = txt.toStdString();
-
-    /// check bottom data
-    hulldef->BLWL = txt_BLWL->text().toDouble(); // length waterline
-
-    if (hulldef->BLWL < 100)
-    {
-        flag = false;
-        txt_BLWL->setPalette(palLo);
-        hulldef->BLWL = 100;
-    }
-    else if (hulldef->BLWL > 100000)
-    {
-        flag = false;
-        txt_BLWL->setPalette(palHi);
-        hulldef->BLWL = 100000;
-    }
-    else
-    {
-        txt_BLWL->setPalette(palStd);
-    }
-    txt_BLWL->setText(QString::number(hulldef->BLWL));
-    L1 = (long)(hulldef->BLWL);
-
-    // lower chine height
+    // bottom
+    hulldef->BLWL = txt_BLWL->text().toDouble();
+    hulldef->StemA = spinBox_StemA->value();
+    hulldef->TransomA = spinBox_TransomA->value();
     hulldef->BfwdHeight = txt_BfwdHeight->text().toDouble();
-    if (hulldef->BfwdHeight > L1/5)
-    {
-        flag = false;
-        txt_BfwdHeight->setPalette(palHi);
-        hulldef->BfwdHeight = floor(L1 / 5);
-    }
-    else
-    {
-        txt_BfwdHeight->setPalette(palStd);
-    }
-    txt_BfwdHeight->setText(QString::number(hulldef->BfwdHeight));
-
     hulldef->BaftHeight = txt_BaftHeight->text().toDouble();
-    if (hulldef->BaftHeight > L1 / 5)
-    {
-        flag = false;
-        txt_BaftHeight->setPalette(palHi);
-        hulldef->BaftHeight = floor(L1 / 5);
-    }
-    else
-    {
-        txt_BaftHeight->setPalette(palStd);
-    }
-    txt_BaftHeight->setText(QString::number(hulldef->BaftHeight));
-
-    // bottom width
+    hulldef->BSlopeA = spinBox_BSlopeA->value();
     hulldef->BBW = txt_BBW->text().toDouble();
-    if (hulldef->BBW < L1/20)
-    {
-        flag = false;
-        txt_BBW->setPalette(palLo);
-        hulldef->BBW = ceil(L1/20);
-    }
-    else if (hulldef->BBW > L1/2)
-    {
-        flag = false;
-        txt_BBW->setPalette(palHi);
-        hulldef->BBW = floor(L1/2);
-    }
-    else
-    {
-        txt_BBW->setPalette(palStd);
-    }
-    txt_BBW->setText(QString::number(hulldef->BBW));
-
-    hulldef->BaftW = txt_BaftW->text().toDouble();
-    if (hulldef->BaftW < 0)
-    {
-        flag = false;
-        txt_BaftW->setPalette(palLo);
-        hulldef->BaftW = 0;
-    }
-    else if (hulldef->BaftW > hulldef->BBW)
-    {
-        flag = false;
-        txt_BaftW->setPalette(palHi);
-        hulldef->BaftW = floor(hulldef->BBW);
-    }
-    else
-    {
-        txt_BaftW->setPalette(palStd);
-    }
-    txt_BaftW->setText(QString::number(hulldef->BaftW));
-
     hulldef->BBWPos = spinBox_BBWPos->value();
-
-    // bottom shape
+    hulldef->BaftW = txt_BaftW->text().toDouble();
     hulldef->BfwdShape = spinBox_BfwdShape->value();
     hulldef->BaftShape = spinBox_BaftShape->value();
-
-    hulldef->BSlopeA = spinBox_BSlopeA->value();
     hulldef->BDeadriseA = spinBox_BDeadriseA->value();
     hulldef->BSweepA = spinBox_BSweepA->value();
 
-    hulldef->StemA = spinBox_StemA->value();
-    hulldef->TransomA = spinBox_TransomA->value();
-
-    /// check deck data
-    hulldef->DfwdHeight = txt_DfwdHeight->text().toDouble();
-    if (hulldef->DfwdHeight < (hulldef->BfwdHeight + L1 / 20) )
-    {
-        flag = false;
-        txt_DfwdHeight->setPalette(palLo);
-        hulldef->DfwdHeight = ceil( hulldef->BfwdHeight + L1 / 20 );
-    }
-    else if (hulldef->DfwdHeight > ( L1 / 4 ) )
-    {
-        flag = false;
-        txt_DfwdHeight->setPalette(palHi);
-        hulldef->DfwdHeight = floor( L1 / 4 );
-    }
-    else
-    {
-        txt_DfwdHeight->setPalette(palStd);
-    }
-    txt_DfwdHeight->setText(QString::number(hulldef->DfwdHeight));
-
-    hulldef->DaftHeight = txt_DaftHeight->text().toDouble();
-    if (hulldef->DaftHeight < (hulldef->BaftHeight + L1 / 20) )
-    {
-        flag = false;
-        txt_DaftHeight->setPalette(palLo);
-        hulldef->DaftHeight = ceil( hulldef->BaftHeight + L1 / 20);
-    }
-    else if (hulldef->DaftHeight > ( L1 / 4 ) )
-    {
-        flag = false;
-        txt_DaftHeight->setPalette(palHi);
-        hulldef->DaftHeight = floor( L1 / 4 );
-    }
-    else
-    {
-        txt_DaftHeight->setPalette(palStd);
-    }
-    txt_DaftHeight->setText(QString::number(hulldef->DaftHeight));
-
-    hulldef->DSlopeA = spinBox_DSlopeA->value();
-
-    /// planking parameters
+    // planking
     hulldef->NBPlank = spinBox_NBPlank->value();
+    hulldef->AutoPlank = checkBox_AutoPlank->isChecked();
     hulldef->TopPlankA = spinBox_TopPlankA->value();
     hulldef->LowPlankA = spinBox_LowPlankA->value();
+}
 
-    /// check automatic planking
-    if (checkBox_AutoPlank->isChecked() )
-        hulldef->AutoPlank = true;
-    else
-        hulldef->AutoPlank = false;
 
-    ///  return true IF everything is OK
-    return flag;
+/** Displays the dimensions of the hull.
+ *
+ *  @param adjustments the dimensions to highlight
+ */
+void CFormHullDef::showDimensions(const HullAdjustments &adjustments)
+{
+    txt_HullID->setText(QString::fromStdString(hulldef->hullID));
+
+    // deck
+    showDimension(txt_DfwdHeight, hulldef->DfwdHeight, DECK_FORWARD_HEIGHT, adjustments);
+    showDimension(txt_DaftHeight, hulldef->DaftHeight, DECK_AFT_HEIGHT, adjustments);
+    spinBox_DSlopeA->setValue(hulldef->DSlopeA);
+
+    // bottom
+    showDimension(txt_BLWL, hulldef->BLWL, BOTTOM_LENGTH, adjustments);
+    spinBox_StemA->setValue(hulldef->StemA);
+    spinBox_TransomA->setValue(hulldef->TransomA);
+    showDimension(txt_BfwdHeight, hulldef->BfwdHeight, BOTTOM_FORWARD_HEIGHT, adjustments);
+    showDimension(txt_BaftHeight, hulldef->BaftHeight, BOTTOM_AFT_HEIGHT, adjustments);
+    spinBox_BSlopeA->setValue(hulldef->BSlopeA);
+    showDimension(txt_BBW, hulldef->BBW, BOTTOM_MAX_WIDTH, adjustments);
+    spinBox_BBWPos->setValue(hulldef->BBWPos);
+    showDimension(txt_BaftW, hulldef->BaftW, BOTTOM_AFT_WIDTH, adjustments);
+    spinBox_BfwdShape->setValue(hulldef->BfwdShape);
+    spinBox_BaftShape->setValue(hulldef->BaftShape);
+    spinBox_BDeadriseA->setValue(hulldef->BDeadriseA);
+    spinBox_BSweepA->setValue(hulldef->BSweepA);
+
+    // planking
+    spinBox_NBPlank->setValue(hulldef->NBPlank);
+    checkBox_AutoPlank->setChecked(hulldef->AutoPlank);
+    spinBox_TopPlankA->setValue(hulldef->TopPlankA);
+    spinBox_LowPlankA->setValue(hulldef->LowPlankA);
 }

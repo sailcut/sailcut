@@ -53,3 +53,25 @@ CHullDef::CHullDef()
     TopPlankA = 75;   // inclination in degree from horizontal
     LowPlankA = 30;
 }
+
+/** Adjusts the dimensions of a hull which are out of limits.
+ *
+ * @param def the hull definition
+ * @return the dimensions which were out of limits
+ */
+HullAdjustments adjustDimensions(CHullDef &def)
+{
+    HullAdjustments adjustments;
+
+    limit(adjustments, BOTTOM_LENGTH, def.BLWL, 100, 100000);
+
+    // Use whole numbers, otherwise the minimum height of the deck could exceed its maximum.
+    const long length = def.BLWL;
+    limit(adjustments, BOTTOM_FORWARD_HEIGHT, def.BfwdHeight, NO_MINIMUM, length / 5);
+    limit(adjustments, BOTTOM_AFT_HEIGHT, def.BaftHeight, NO_MINIMUM, length / 5);
+    limit(adjustments, BOTTOM_MAX_WIDTH, def.BBW, length / 20, length / 2);
+    limit(adjustments, BOTTOM_AFT_WIDTH, def.BaftW, 0, def.BBW);
+    limit(adjustments, DECK_FORWARD_HEIGHT, def.DfwdHeight, def.BfwdHeight + length / 20, length / 4);
+    limit(adjustments, DECK_AFT_HEIGHT, def.DaftHeight, def.BaftHeight + length / 20, length / 4);
+    return adjustments;
+}

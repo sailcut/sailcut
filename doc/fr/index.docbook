@@ -592,7 +592,7 @@
 
 <sect3>
 <title> Vérifier et Valider les données </title>
-<para>Utilisez le bouton <guibutton>Vérifier</guibutton> pour afficher les données auxilliaires et vérifier que les données entrées sont cohérentes avec une géometrie raisonable de la coque. En cas d'anomalie dans les données, la couleur ds caractères douteux vous indique le type d'anomalie. Rouge indique une valeur trop forte, mauve une valeur trop faible et bleu indique les données en relation avec l'anomalie et qui doivent être vérifiées. </para>
+<para>Utilisez le bouton <guibutton>Vérifier</guibutton> pour afficher les données auxilliaires et vérifier que les données entrées sont cohérentes avec une géometrie raisonable de la coque. En cas d'anomalie dans les données, la couleur ds caractères douteux vous indique le type d'anomalie. Rouge indique une valeur trop forte et mauve une valeur trop faible. La valeur elle même sera changée pour être à la limite acceptable. </para>
 <para>Une fois que vous avez entré le données, cliquer sur le bouton <guibutton>OK</guibutton> pour fermer l'écran dimensions et afficher le dessin. L'écran dimensions ne se fermera qu'une fois toutes les anomalies de dimensions corrigées. </para>
 </sect3>
 </sect2>
