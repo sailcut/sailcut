@@ -132,9 +132,16 @@ CFormSailDef::CFormSailDef( QWidget* parent, CSailDef * sailptr )
  */
 void CFormSailDef::compute()
 {
-    CSailWorker worker(*saildef);
-    lblSailArea->setText ( QString::number( worker.Area() ) );
-    lblDiagonal->setText ( QString::number( worker.Diagonal() ) );
+    lblSailArea->clear();
+    lblDiagonal->clear();
+
+    try {
+        CSailWorker worker(*saildef);
+        lblSailArea->setText ( QString::number( worker.Area() ) );
+        lblDiagonal->setText ( QString::number( worker.Diagonal() ) );
+    } catch (std::exception const&) {
+        // Leave the results empty, the user needs the dialog to correct the dimensions.
+    }
 }
 
 
@@ -300,6 +307,15 @@ void CFormSailDef::setSailType( enumSailType type )
 }
 
 
+/**
+ *  Returns the message to display when check() has adjusted some dimensions.
+ */
+static QString adjustmentMessage()
+{
+    return CFormSailDef::tr("Some dimensions were out of limits and have been adjusted. Please check them.");
+}
+
+
 // Qt overrides
 
 /**
@@ -308,9 +324,11 @@ void CFormSailDef::setSailType( enumSailType type )
  */
 void CFormSailDef::accept()
 {
-    /** Return data if everything is OK. */
-    if (check() == true)
+    // Let the user review the adjusted dimensions before closing the dialog.
+    if (check())
         QDialog::accept();
+    else
+        QMessageBox::information(this, "Sailcut", adjustmentMessage());
 }
 
 
@@ -1146,6 +1164,17 @@ bool CFormSailDef::check()
 
 
 /**
+ *  Tells the user that a sail cannot be laid out.
+ *
+ *  @param parent the parent widget
+ */
+void CFormSailDef::showLayoutError(QWidget *parent)
+{
+    QMessageBox::information(parent, tr("error"), tr("The panels of this sail cannot be calculated. Check its dimensions and cloth width, or try another cut."));
+}
+
+
+/**
  *  Enable/disable appropriate controls when the user
  *  changes the sail cut.
  **/
@@ -1163,14 +1192,26 @@ void CFormSailDef::slotSailCut()
  */
 void CFormSailDef::slotCompute()
 {
-    real h=0, w=0, w1=0;
-    QString txta, txtb, txtc, txtd, txte;
+    try {
+        showMeasurements();
+    } catch (std::exception const&) {
+        showLayoutError(this);
+    }
+}
 
-    // warning if flag returned from check is NOK
-    if (check())
-        txte = "\n Dimensions OK";
-    else
-        txte = "\n SOME DIMENSIONS ARE OUT OF LIMITS, PLEASE FIX THEM";
+
+/**
+ *  Checks the dimensions, then displays the measurements of the sail.
+ *
+ *  @throws an exception if they cannot be calculated.
+ */
+void CFormSailDef::showMeasurements()
+{
+    real h=0, w=0, w1=0;
+    QString txta, txtb, txtc, warning;
+
+    if (!check())
+        warning = adjustmentMessage() + "\n\n";
 
     // calculate sail area and diagonal
     compute();
@@ -1210,7 +1251,7 @@ void CFormSailDef::slotCompute()
     txtc = txtc  + "\n  h= "+QString::number(h)+"\t IRC w= "+QString::number(int(w)) +" mm \t IOR w= " +QString::number(int(w1)) +" mm";
 
     // Display ancillary data in a message box.
-    QMessageBox::information(this, "Sailcut", txta + "\n" + txtb + "\n" + txtc + "\n" + txtd + "\n" + txte);
+    QMessageBox::information(this, "Sailcut", warning + txta + "\n" + txtb + "\n" + txtc);
 }
 
 

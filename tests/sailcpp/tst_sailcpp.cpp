@@ -172,6 +172,8 @@ private slots:
     void testIsDocument();
     void testLoadPanels_data();
     void testLoadPanels();
+    void testLoadPanelsLayoutError_data();
+    void testLoadPanelsLayoutError();
     void testMakeSail_data();
     void testMakeSail();
     void testOpenFilter();
@@ -440,6 +442,44 @@ void tst_SailCpp::testLoadPanels()
 
     element.filename = temp.filePath("missing.xml").toStdString();
     QVERIFY_THROWS_EXCEPTION(read_error, loadPanels(element));
+}
+
+void tst_SailCpp::testLoadPanelsLayoutError_data()
+{
+    QTest::addColumn<int>("type");
+    QTest::addColumn<QByteArray>("xml");
+
+    // The transom is parallel to the bottom.
+    CHullDef hull;
+    hull.BSlopeA = 0;
+    hull.BaftHeight = hull.BfwdHeight;
+    hull.TransomA = 0;
+    QTest::newRow("hull") << int(HULLDEF) << toXml(hull);
+
+    // The leech is too short to reach the gaff.
+    CSailDef sail;
+    sail.leechL = 100;
+    QTest::newRow("sail") << int(SAILDEF) << toXml(sail);
+}
+
+void tst_SailCpp::testLoadPanelsLayoutError()
+{
+    QFETCH(int, type);
+    QFETCH(QByteArray, xml);
+
+    const QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString filename = temp.filePath("element.xml");
+    writeFile(filename, xml);
+
+    CBoatElement element;
+    element.type = enumBoatElementType(type);
+    element.filename = filename.toStdString();
+    element.push_back(CPanel());
+    QVERIFY_THROWS_EXCEPTION(std::exception, loadPanels(element));
+
+    // The current panels are kept.
+    QCOMPARE(element.size(), size_t(1));
 }
 
 void tst_SailCpp::testMakeSail_data()

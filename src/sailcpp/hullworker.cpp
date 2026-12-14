@@ -17,6 +17,7 @@
  */
 
 #include <cmath>
+#include <stdexcept>
 
 #include "hullworker.h"
 
@@ -62,7 +63,7 @@ CHullWorker::CHullWorker(const CHullDef &d) : CHullDef(d)
     // compute intersection line between lower chine plane and transom
     CSubSpace Line1 = planeLowChine.intersect(planeTransom);
     if (Line1.getdim() != 1)
-        throw "ERROR in hullworker constructor = intersection chine plane and transom is not a line";
+        throw std::runtime_error("CHullWorker::CHullWorker : intersection of chine plane and transom is not a line");
 
     // compute intersection point of line1 with central plane located at aft width
     ptCentreChine = Line1.intersectionPoint(planeCentral, "low chine aft");

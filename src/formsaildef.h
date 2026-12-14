@@ -44,6 +44,7 @@ public:
     enumSailType getSailType();
     void setSailCut( enumSailCut );
     void setSailType( enumSailType );
+    static void showLayoutError(QWidget *parent);
 
     virtual void accept();
 
@@ -56,6 +57,8 @@ protected:
     /** A pointer to the sail definion */
     CSailDef *saildef;
 
+private:
+    void showMeasurements();
 };
 
 #endif

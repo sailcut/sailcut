@@ -715,6 +715,18 @@
 <context>
     <name>CFormSailDef</name>
     <message>
+        <source>error</source>
+        <translation>ошибка</translation>
+    </message>
+    <message>
+        <source>The panels of this sail cannot be calculated. Check its dimensions and cloth width, or try another cut.</source>
+        <translation>Невозможно рассчитать панели этого паруса. Проверьте размеры и ширину ткани или попробуйте другой крой.</translation>
+    </message>
+    <message>
+        <source>Some dimensions were out of limits and have been adjusted. Please check them.</source>
+        <translation>Некоторые размеры выходили за допустимые пределы и были изменены. Проверьте их.</translation>
+    </message>
+    <message>
         <source>Sail corners coordinates</source>
         <translation>Координаты углов паруса</translation>
     </message>

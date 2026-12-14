@@ -18,7 +18,6 @@
 
 #include "boatdef-panel.h"
 #include "document.h"
-#include "fileio.h"
 
 #include <QApplication>
 #include <QLabel>
@@ -176,8 +175,9 @@ void CBoatElementWidget::slotReload()
         loadPanels(element);
         signalUpdate(element);
     }
-    catch (read_error const&)
+    catch (std::exception const&)
     {
+        // Besides reading the file, calculating the panels can fail.
         QMessageBox::information(0, tr("error"), tr("There was an error reading from the selected file."));
     }
 }

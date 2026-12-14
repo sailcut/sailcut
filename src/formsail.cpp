@@ -130,6 +130,24 @@ void CFormSail::write(const QString &filename)
 
 
 /**
+ * Replaces the current sail definition, and reports any error to the user.
+ *
+ * @param newdef
+ * @return false if the sail cannot be laid out, the current one is then kept
+ */
+bool CFormSail::changeDef(const CSailDef &newdef)
+{
+    try {
+        setDef(newdef);
+    } catch (std::exception const&) {
+        CFormSailDef::showLayoutError(this);
+        return false;
+    }
+    return true;
+}
+
+
+/**
  * Displays a dialog to choose a file, then exports a sail to it.
  *
  * @param group the sail to export
@@ -157,11 +175,17 @@ void CFormSail::exportDialog(const CPanelGroup &group, const ExportFormat &forma
  * Replaces the current sail definition.
  *
  * @param newdef
+ * @throws an exception if the sail cannot be laid out, the current one is then kept.
  */
 void CFormSail::setDef(const CSailDef& newdef)
 {
+    CPanelGroup newflatsail, newdispsail;
+    const CPanelGroup newsail = CSailWorker(newdef).makeSail(newflatsail, newdispsail);
+
     def = newdef;
-    sail = CSailWorker(def).makeSail(flatsail,dispsail);
+    sail = newsail;
+    flatsail = newflatsail;
+    dispsail = newdispsail;
     tabs->setObject(sail);
     tabs->panel[tabs->panel.size()-1]->setObject(dispsail);
 }
@@ -238,10 +262,11 @@ void CFormSail::slotDef()
     // that it can update it if necessary
     CSailDef defcopy = def;
 
-    if ( CFormSailDef(this , &defcopy).exec() )
+    // Show the dialog again if the sail cannot be laid out, so that the user can correct it.
+    while (CFormSailDef(this, &defcopy).exec())
     {
-        // we returned from the dialog with an 'OK',
-        setDef(defcopy);
+        if (changeDef(defcopy))
+            break;
     }
 }
 
@@ -372,10 +397,11 @@ void CFormSail::slotMould()
     // that it can update it if necessary
     CSailDef defcopy = def;
 
-    if ( CFormMould(this , &defcopy.mould).exec() )
+    // Show the dialog again if the sail cannot be laid out, so that the user can correct it.
+    while (CFormMould(this, &defcopy.mould).exec())
     {
-        // we returned from the dialog with an 'OK'
-        setDef(defcopy);
+        if (changeDef(defcopy))
+            break;
     }
 }
 

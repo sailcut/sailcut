@@ -40,7 +40,8 @@ bool isDocument(const QString &filename, const DocumentType &type)
 /** Loads the panels of a boat element from the file it refers to.
  *
  * @param element the boat element, its type and file name must be set
- * @throws read_error if reading failed.
+ * @throws read_error if reading failed, or another exception if the panels
+ *         cannot be calculated.
  */
 void loadPanels(CBoatElement &element)
 {

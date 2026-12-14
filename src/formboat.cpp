@@ -153,7 +153,8 @@ void CFormBoat::slotAdd()
 
     try {
         add(newfile);
-    } catch (read_error const&) {
+    } catch (std::exception const&) {
+        // Besides reading the file, calculating the panels can fail.
         showLoadError(newfile);
     }
 }

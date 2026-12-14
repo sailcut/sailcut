@@ -97,7 +97,7 @@
 
 <para>La surface de la voile est générée à partir d'un jeu d'équations qui défini le profil de la voile à toutes les hauteurs. Ces profils reposent sur les bords de la voile qui sont eux même définis par leur longueur et le rond de ces bords, ainsi que par le vrillage de la voile. La fenêtre <guilabel>Définition de la voile</guilabel> est constituée de boites regroupant les divers paramètres de la voile. </para>
 
-<para>Utilisez le bouton <guibutton>Calculer</guibutton> pour calculer et afficher des données auxiliaire et en particulier la largeur de la voile aux points spécifiés par la règle IRC. Cette opération peut aussi changer la couleur de certaines zones de saisie. La couleur est rouge c' si la valeur est trop forte et jaune si elle est trop faible. La valeur elle même sera changée pour être à la limite acceptable. </para>
+<para>Utilisez le bouton <guibutton>Calculer</guibutton> pour calculer et afficher des données auxiliaire et en particulier la largeur de la voile aux points spécifiés par la règle IRC. Cette opération peut aussi changer la couleur de certaines zones de saisie. La couleur est rouge si la valeur est trop forte et mauve si elle est trop faible. La valeur elle même sera changée pour être à la limite acceptable. </para>
 
 <para>Lorsque vous avez fini d'entrer les données pressez le bouton <guibutton>OK</guibutton> pour afficher la voile en 3D. </para>
 

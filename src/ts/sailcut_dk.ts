@@ -713,6 +713,18 @@
 <context>
     <name>CFormSailDef</name>
     <message>
+        <source>error</source>
+        <translation>fejl</translation>
+    </message>
+    <message>
+        <source>The panels of this sail cannot be calculated. Check its dimensions and cloth width, or try another cut.</source>
+        <translation>Panelerne i dette sejl kan ikke beregnes. Kontroller målene og tekstilbredden, eller prøv et andet snit.</translation>
+    </message>
+    <message>
+        <source>Some dimensions were out of limits and have been adjusted. Please check them.</source>
+        <translation>Nogle mål var uden for grænserne og er blevet justeret. Kontroller dem venligst.</translation>
+    </message>
+    <message>
         <source>Sail corners coordinates</source>
         <translation>Sejllhjørne koordinator</translation>
     </message>
