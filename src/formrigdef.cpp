@@ -43,21 +43,7 @@ CFormRigDef::CFormRigDef( QWidget* parent, CRigDef * rigptr )
 
     connect( btnOK, SIGNAL( clicked() ), this, SLOT( accept() ) );
     connect( btnCancel, SIGNAL( clicked() ), this, SLOT( reject() ) );
-    connect( btnCheck, SIGNAL( clicked() ), this, SLOT( slotChanged() ) );
-    connect( txt_foreI, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_foreJ, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_CSH, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_CSB, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_LSB, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_MH, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_MRnd, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_MRkM, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_MC, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_MW, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( spinBox_MRndPos, SIGNAL( valueChanged(int) ), this, SLOT( slotChanged() ) );
-    connect( spinBox_SPNB, SIGNAL( valueChanged(int) ), this, SLOT( slotChanged() ) );
-    connect( txt_HAD, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
-    connect( txt_BAD, SIGNAL( textEdited(QString) ), this, SLOT( slotChanged() ) );
+    connect( btnCheck, SIGNAL( clicked() ), this, SLOT( slotCheck() ) );
 
     txt_RigID->setText(QString::fromStdString(rigdef->rigID) );
     txt_foreI->setText(QString::number(rigdef->foreI) );
@@ -86,9 +72,10 @@ CFormRigDef::CFormRigDef( QWidget* parent, CRigDef * rigptr )
 
     spinBox_SPNB->setValue(rigdef->SPNB);
 
-    // variable changes triggering a check
     txt_HAD->setText(QString::number(rigdef->HAD) );
     txt_BAD->setText(QString::number(rigdef->BAD) );
+
+    showMainSail();
 
     // resize
     resize(minimumSizeHint());
@@ -139,21 +126,6 @@ void CFormRigDef::languageChange()
     lbl_Luff->setText( tr("Luff length") );
 
     */
-}
-
-
-/** Called when one of the values changes.
- *  it triggers a check of all data
- */
-void CFormRigDef::slotChanged()
-{
-    /*
-    if ( active == false )
-        return;
-    */
-
-    check();
-
 }
 
 
@@ -406,42 +378,7 @@ bool CFormRigDef::check()
     }
     txt_HAD->setText(QString::number(rigdef->HAD));
 
-    ///computing and display main sail tack and luff data
-    CRigWorker worker(*rigdef);
-    rigdef->MStack = worker.mastCenter( rigdef->BAD ) + CVector3d(rigdef->MCord /2, 0, 0);
-    rigdef->MShead = worker.mastCenter( rigdef->HAD ) + CVector3d(rigdef->MCord /2, 0, 0);
-
-    CVector3d MSluff = CVector3d(rigdef->MShead - rigdef->MStack);
-
-    // compute mainsail luff round and its position
-    CPoint3d p1, p2;
-    real h=0, rd1 = 0, rd2 = 0;
-    unsigned int rdPos = 49;
-    j = 5;
-    do
-    {
-        j++;
-        p1 = rigdef->MStack + MSluff*(real( j ) / 50);
-        h = p1.y();
-        p2 = worker.mastCenter( h ) + CVector3d(rigdef->MCord /2, 0, 0);
-        rd2 = CVector3d(p1-p2).x();
-
-        if (fabs(rd2) < fabs(rd1) )
-            rdPos = (j - 1) * 2;
-        else
-            rd1 = rd2;
-    }
-    while ( rd1 == rd2 && j < 45);
-
-    // display mainsail data
-    lbl_MS_TackX->setText( QString::number( int(round(rigdef->MStack.x()) ) ) );
-    lbl_MS_TackY->setText( QString::number( int(rigdef->MStack.y()) ));
-
-    lbl_MS_LuffL->setText( QString::number( int(round(MSluff.length()) ) ) );
-    lbl_MS_Rake->setText( QString::number( int(round(MSluff.x()) ) ) );
-
-    lbl_MS_LuffR->setText( QString::number( round(rd1) ) );
-    lbl_MS_LuffRP->setText( QString::number( rdPos ) +" %" );
+    showMainSail();
 
     /// reading number of spreaders
     rigdef->SPNB = spinBox_SPNB->value();
@@ -632,3 +569,53 @@ bool CFormRigDef::check()
 }
 
 
+/** Calculates the tack and luff of the mainsail which fits the rig, and
+ *  displays them.
+ */
+void CFormRigDef::showMainSail()
+{
+    CRigWorker worker(*rigdef);
+    rigdef->MStack = worker.mastCenter( rigdef->BAD ) + CVector3d(rigdef->MCord /2, 0, 0);
+    rigdef->MShead = worker.mastCenter( rigdef->HAD ) + CVector3d(rigdef->MCord /2, 0, 0);
+
+    CVector3d MSluff = CVector3d(rigdef->MShead - rigdef->MStack);
+
+    // compute mainsail luff round and its position
+    CPoint3d p1, p2;
+    real h=0, rd1 = 0, rd2 = 0;
+    unsigned int rdPos = 49;
+    unsigned int j = 5;
+    do
+    {
+        j++;
+        p1 = rigdef->MStack + MSluff*(real( j ) / 50);
+        h = p1.y();
+        p2 = worker.mastCenter( h ) + CVector3d(rigdef->MCord /2, 0, 0);
+        rd2 = CVector3d(p1-p2).x();
+
+        if (fabs(rd2) < fabs(rd1) )
+            rdPos = (j - 1) * 2;
+        else
+            rd1 = rd2;
+    }
+    while ( rd1 == rd2 && j < 45);
+
+    // display mainsail data
+    lbl_MS_TackX->setText( QString::number( int(round(rigdef->MStack.x()) ) ) );
+    lbl_MS_TackY->setText( QString::number( int(rigdef->MStack.y()) ));
+
+    lbl_MS_LuffL->setText( QString::number( int(round(MSluff.length()) ) ) );
+    lbl_MS_Rake->setText( QString::number( int(round(MSluff.x()) ) ) );
+
+    lbl_MS_LuffR->setText( QString::number( round(rd1) ) );
+    lbl_MS_LuffRP->setText( QString::number( rdPos ) +" %" );
+}
+
+
+/** Checks the dimensions.
+ *  Slot connected to the Check button.
+ */
+void CFormRigDef::slotCheck()
+{
+    check();
+}
