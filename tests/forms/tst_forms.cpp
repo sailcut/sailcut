@@ -21,6 +21,7 @@
 #include <QSpinBox>
 #include <QtTest>
 
+#include "adjustments.h"
 #include "formhulldef.h"
 #include "formrigdef.h"
 #include "formsaildef.h"
@@ -33,11 +34,23 @@ static QColor textColor(const QDialog &dialog, const QString &field)
     return dialog.findChild<QLineEdit*>(field)->palette().color(QPalette::Text);
 }
 
+/** Returns a list which contains all the dimensions between two of them.
+ */
+template <typename Dimension>
+static std::map<Dimension, Adjustment> allDimensions(Dimension first, Dimension last)
+{
+    std::map<Dimension, Adjustment> adjustments;
+    for (int dimension = first; dimension <= last; dimension++)
+        adjustments[Dimension(dimension)] = TOO_LOW;
+    return adjustments;
+}
+
 class tst_Forms : public QObject
 {
     Q_OBJECT
 
 private slots:
+    void testDimensionNames();
     void testHullDefAdjusted();
     void testHullDefDeckAngle();
     void testHullDefUnchanged();
@@ -48,7 +61,27 @@ private slots:
     void testSailDefAdjusted();
     void testSailDefFractions();
     void testSailDefUnchanged();
+    void testWarnOutOfLimits();
 };
+
+/** Checks that every dimension which has limits has its own name.
+ */
+void tst_Forms::testDimensionNames()
+{
+    const HullAdjustments hull = allDimensions(BOTTOM_LENGTH, DECK_AFT_HEIGHT);
+    const RigAdjustments rig = allDimensions(RIG_FORETRIANGLE_HOIST, SPREADER_HEIGHT_3);
+    const SailAdjustments sail = allDimensions(BOAT_LENGTH, LUFF_GORES);
+
+    QStringList names = CFormHullDef::dimensionNames(hull).split(", ");
+    QCOMPARE(names.removeDuplicates(), 0);
+    QCOMPARE(names.size(), qsizetype(hull.size()));
+    names = CFormRigDef::dimensionNames(rig).split(", ");
+    QCOMPARE(names.removeDuplicates(), 0);
+    QCOMPARE(names.size(), qsizetype(rig.size()));
+    names = CFormSailDef::dimensionNames(sail).split(", ");
+    QCOMPARE(names.removeDuplicates(), 0);
+    QCOMPARE(names.size(), qsizetype(sail.size()));
+}
 
 /** Checks that the dimensions which are out of limits are adjusted and highlighted.
  */
@@ -261,6 +294,29 @@ void tst_Forms::testSailDefUnchanged()
     QCOMPARE(def.twistDeg, expected.twistDeg);
     QCOMPARE(def.nbGores, expected.nbGores);
     QCOMPARE(def.sailID, expected.sailID);
+}
+
+/** Checks that a message is only displayed if some dimensions are out of limits.
+ */
+void tst_Forms::testWarnOutOfLimits()
+{
+    QString message;
+    const auto closeMessage = [&message] {
+        if (QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+            message = box->text();
+            box->accept();
+        }
+    };
+
+    QTimer::singleShot(0, closeMessage);
+    warnOutOfLimits(nullptr, CFormRigDef::dimensionNames({ { MAST_CORD, TOO_HIGH }, { MAST_RAKE, TOO_LOW } }));
+    QVERIFY(message.endsWith(": Mast cord, Mast rake."));
+
+    message.clear();
+    QTimer::singleShot(0, closeMessage);
+    warnOutOfLimits(nullptr, CFormRigDef::dimensionNames({}));
+    QCoreApplication::processEvents();
+    QCOMPARE(message, QString());
 }
 
 int main(int argc, char *argv[])

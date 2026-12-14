@@ -725,10 +725,6 @@
         <translation>&amp;Lapper</translation>
     </message>
     <message>
-        <source>Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.</source>
-        <translation>Noen mål på dette seilet er utenfor grensene. Hvis du redigerer det, blir disse justert: %1.</translation>
-    </message>
-    <message>
         <source>error</source>
         <translation>feil</translation>
     </message>
@@ -1382,6 +1378,10 @@
     <message>
         <source>These dimensions were out of limits and have been adjusted: %1.</source>
         <translation>Disse målene var utenfor grensene og er blitt justert: %1.</translation>
+    </message>
+    <message>
+        <source>Some dimensions in this file are out of limits. If you edit the dimensions, these will be adjusted: %1.</source>
+        <translation>Noen mål i denne filen er utenfor grensene. Hvis du redigerer målene, blir disse justert: %1.</translation>
     </message>
 </context>
 </TS>

@@ -725,10 +725,6 @@
         <translation>&amp;Hoekverstevigingen</translation>
     </message>
     <message>
-        <source>Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.</source>
-        <translation>Sommige afmetingen van dit zeil vallen buiten de grenzen. Als u het bewerkt, worden deze aangepast: %1.</translation>
-    </message>
-    <message>
         <source>error</source>
         <translation>fout</translation>
     </message>
@@ -1382,6 +1378,10 @@
     <message>
         <source>These dimensions were out of limits and have been adjusted: %1.</source>
         <translation>Deze afmetingen vielen buiten de grenzen en zijn aangepast: %1.</translation>
+    </message>
+    <message>
+        <source>Some dimensions in this file are out of limits. If you edit the dimensions, these will be adjusted: %1.</source>
+        <translation>Sommige afmetingen in dit bestand vallen buiten de grenzen. Als u de afmetingen bewerkt, worden deze aangepast: %1.</translation>
     </message>
 </context>
 </TS>

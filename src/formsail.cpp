@@ -16,6 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+#include "adjustments.h"
 #include "formprint.h"
 #include "formsail.h"
 #include "formsaildef.h"
@@ -128,9 +129,7 @@ void CFormSail::read(const QString &filename)
 
     // Only warn, as adjusting the dimensions would change the user's sail.
     CSailDef adjusted = def;
-    const SailAdjustments adjustments = adjustDimensions(adjusted);
-    if (!adjustments.empty())
-        QMessageBox::information(this, "Sailcut", tr("Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.").arg(CFormSailDef::dimensionNames(adjustments)));
+    warnOutOfLimits(this, CFormSailDef::dimensionNames(adjustDimensions(adjusted)));
 }
 
 

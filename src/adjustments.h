@@ -23,6 +23,7 @@
 
 #include <QCoreApplication>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QObject>
 
 #include "sailcpp/sailcalc.h"
@@ -62,6 +63,17 @@ void showDimension(QLineEdit *field, real value, Dimension dimension, const std:
         palette.setColor(QPalette::Text, adjustment->second == TOO_LOW ? Qt::magenta : Qt::red);
     field->setPalette(palette);
     field->setText(QString::number(value));
+}
+
+/** Warns the user if some dimensions of the file they opened are out of limits.
+ *
+ * @param parent the parent window
+ * @param names the names of the dimensions, or an empty string if there are none
+ */
+inline void warnOutOfLimits(QWidget *parent, const QString &names)
+{
+    if (!names.isEmpty())
+        QMessageBox::information(parent, "Sailcut", QObject::tr("Some dimensions in this file are out of limits. If you edit the dimensions, these will be adjusted: %1.").arg(names));
 }
 
 #endif

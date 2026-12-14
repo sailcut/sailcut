@@ -36,6 +36,8 @@ public:
     HullAdjustments check();
     virtual void accept();
 
+    static QString dimensionNames(const HullAdjustments &adjustments);
+
 protected slots:
     bool slotCheck();
 
