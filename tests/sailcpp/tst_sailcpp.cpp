@@ -59,15 +59,12 @@ static bool isFinite(const CPanel &panel)
  */
 static real projectedArea(const CPanel &panel)
 {
-    std::vector<CPoint3d> outline;
-    outline.insert(outline.end(), panel.bottom.begin(), panel.bottom.end());
-    outline.insert(outline.end(), panel.right.begin(), panel.right.end());
-    outline.insert(outline.end(), panel.top.rbegin(), panel.top.rend());
-    outline.insert(outline.end(), panel.left.rbegin(), panel.left.rend());
+    const std::vector<CPoint3d> outline = panel.outline();
 
+    // The outline is clockwise, so use its points in reverse to get a positive area.
     real area = 0;
     for (size_t i = 1; i + 1 < outline.size(); i++)
-        area += CVector3d::crossProduct(outline[i] - outline[0], outline[i+1] - outline[0]).z() / 2;
+        area += CVector3d::crossProduct(outline[i+1] - outline[0], outline[i] - outline[0]).z() / 2;
     return area;
 }
 
@@ -90,6 +87,7 @@ private slots:
     void testDxfWriteError();
     void testMakeSail_data();
     void testMakeSail();
+    void testPanelOutline();
     void testReadWriteFile();
     void testRotateNormalized();
     void testSaveError();
@@ -367,6 +365,29 @@ void tst_SailCpp::testMakeSail()
         QVERIFY2(std::fabs(actual - expected) < 0.01 * expected,
                  qPrintable(QString("area is %1 m2 instead of %2 m2").arg(actual * 1e-6).arg(expected * 1e-6)));
     }
+}
+
+void tst_SailCpp::testPanelOutline()
+{
+    const CPoint3d bottomLeft(0, 0, 0), topLeft(0, 1, 0), topRight(2, 1, 0), bottomRight(2, 0, 0);
+
+    CPanel panel;
+    panel.left.fill(bottomLeft, topLeft);
+    panel.top.fill(topLeft, topRight);
+    panel.right.fill(bottomRight, topRight);
+    panel.bottom.fill(bottomLeft, bottomRight);
+
+    // Each side starts at the corner where the previous one ended.
+    const std::vector<CPoint3d> outline = panel.outline();
+    size_t start = 0;
+    QCOMPARE(outline[start], bottomLeft);
+    start += panel.left.size();
+    QCOMPARE(outline[start], topLeft);
+    start += panel.top.size();
+    QCOMPARE(outline[start], topRight);
+    start += panel.right.size();
+    QCOMPARE(outline[start], bottomRight);
+    QCOMPARE(outline.back(), bottomLeft);
 }
 
 void tst_SailCpp::testReadWriteFile()
