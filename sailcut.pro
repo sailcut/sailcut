@@ -8,7 +8,9 @@ SUBDIRS = src tests
 mac {
     package.depends = first
     package.output = sailcut-$$SAILCUT_VERSION-mac.dmg
+    # Check the signature here, as macdeployqt succeeds even if signing fails.
     package.commands =  \
+        codesign --verify --deep --strict --verbose=2 \"$$BUILD_APP_PATH/Sailcut CAD.app\" || exit 1; \
         rm -f $$package.output; \
         ln -s /Applications $$BUILD_APP_PATH/Applications; \
         hdiutil create $$package.output -srcdir $$BUILD_APP_PATH -format UDBZ -volname \"Sailcut CAD $$SAILCUT_VERSION\"; \

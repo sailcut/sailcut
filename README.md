@@ -14,6 +14,10 @@ See the [AUTHORS](AUTHORS) file for a full list of contributors.
 
 The Sailcut CAD Handbook is available in English and French at [www.sailcut.org](https://www.sailcut.org/handbook/en/).
 
+## Installing on macOS
+
+Sailcut CAD is not notarized by Apple, so macOS blocks it the first time you open it. To allow it, go to System Settings > Privacy & Security, scroll down to the message about Sailcut CAD and click "Open Anyway".
+
 ## Building
 
 Sailcut CAD is built using the [Qt 6](https://www.qt.io) development framework.
