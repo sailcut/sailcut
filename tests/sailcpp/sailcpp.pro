@@ -5,6 +5,7 @@ TARGET = tst_sailcpp
 QT += widgets xml
 
 SOURCES += \
+    ../../src/fileio.cpp \
     ../../src/geocpp/matrix.cpp \
     ../../src/geocpp/matrix4x4.cpp \
     ../../src/geocpp/rect.cpp \

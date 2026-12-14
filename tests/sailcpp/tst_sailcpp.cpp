@@ -25,6 +25,12 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#ifdef Q_OS_UNIX
+#include <csignal>
+#include <sys/resource.h>
+#endif
+
+#include "fileio.h"
 #include "geocpp/geocpp.h"
 #include "sailcpp/panel.h"
 #include "sailcpp/sailcalc.h"
@@ -59,7 +65,10 @@ private slots:
     void testDxfWriteError();
     void testMakeSail_data();
     void testMakeSail();
+    void testReadWriteFile();
     void testRotateNormalized();
+    void testSaveError();
+    void testSaveReadOnlyDirectory();
     void testSide();
     void testTriangle();
     void testTriangle3d();
@@ -215,6 +224,22 @@ void tst_SailCpp::testMakeSail()
     }
 }
 
+void tst_SailCpp::testReadWriteFile()
+{
+    const QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+
+    // The data is not altered, and a shorter content fully replaces a longer one.
+    const QString filename = temp.filePath("test.bin");
+    for (const QByteArray &data : {QByteArray("first\r\nsecond\n\0third", 20), QByteArray("short"), QByteArray()}) {
+        writeFile(filename, data);
+        QCOMPARE(readFile(filename), data);
+    }
+
+    QVERIFY_THROWS_EXCEPTION(read_error, readFile(temp.filePath("missing.bin")));
+    QVERIFY_THROWS_EXCEPTION(write_error, writeFile(temp.filePath("missing/test.bin"), "data"));
+}
+
 void tst_SailCpp::testRotateNormalized()
 {
     // The result is a unit vector, rotated anti-clockwise.
@@ -231,6 +256,76 @@ void tst_SailCpp::testRotateNormalized()
     };
     for (const auto &test : tests)
         QVERIFY(qFuzzyCompare(rotateNormalized(test.angle, test.input), test.expected));
+}
+
+/** Checks that the existing file is left untouched if saving fails.
+ */
+void tst_SailCpp::testSaveError()
+{
+#ifdef Q_OS_UNIX
+    const QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString filename = temp.filePath("test.saildef");
+
+    CSailDef def;
+    def.sailID = "original";
+    CSailDefXmlWriter().write(def, filename);
+
+    // Limit the size of files to simulate a full disk.
+    struct rlimit limit;
+    QCOMPARE(getrlimit(RLIMIT_FSIZE, &limit), 0);
+    struct rlimit lowered = limit;
+    lowered.rlim_cur = 1024 * 1024;
+    const auto handler = std::signal(SIGXFSZ, SIG_IGN);
+    QCOMPARE(setrlimit(RLIMIT_FSIZE, &lowered), 0);
+
+    bool failed = false;
+    def.sailID = std::string(2 * lowered.rlim_cur, 'x');
+    try {
+        CSailDefXmlWriter().write(def, filename);
+    } catch (write_error const&) {
+        failed = true;
+    }
+
+    // Restore the limit before checking anything, as a failure leaves the function.
+    QCOMPARE(setrlimit(RLIMIT_FSIZE, &limit), 0);
+    std::signal(SIGXFSZ, handler);
+
+    QVERIFY(failed);
+    QCOMPARE(CSailDefXmlWriter().read(filename).sailID, std::string("original"));
+    QCOMPARE(QDir(temp.path()).entryList(QDir::Files), QStringList("test.saildef"));
+#else
+    QSKIP("This platform cannot limit the size of files.");
+#endif
+}
+
+/** Checks that we can save to an existing file, even if we cannot create new ones.
+ */
+void tst_SailCpp::testSaveReadOnlyDirectory()
+{
+#ifdef Q_OS_UNIX
+    const QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString filename = temp.filePath("test.bin");
+    writeFile(filename, "original");
+
+    const QFile::Permissions readOnly = QFile::ReadOwner | QFile::ExeOwner;
+    QVERIFY(QFile::setPermissions(temp.path(), readOnly));
+    bool failed = false;
+    try {
+        writeFile(filename, "new");
+    } catch (write_error const&) {
+        failed = true;
+    }
+
+    // Otherwise the directory cannot be removed.
+    QVERIFY(QFile::setPermissions(temp.path(), readOnly | QFile::WriteOwner));
+
+    QVERIFY(!failed);
+    QCOMPARE(readFile(filename), QByteArray("new"));
+#else
+    QSKIP("This platform does not have read-only directories.");
+#endif
 }
 
 void tst_SailCpp::testSide()

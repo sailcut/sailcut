@@ -20,7 +20,7 @@
 #define SAILDOC_H
 
 #include <QDomDocument>
-#include "filewriter.h"
+#include "fileio.h"
 #include "sailcpp/panelgroup.h"
 #include "sailcpp/boatdef.h"
 #include "sailcpp/hulldef.h"

@@ -19,30 +19,12 @@
 #ifndef FILEWRITER_H
 #define FILEWRITER_H
 
-#include <iostream>
 #include <stdexcept>
 
 #include <QFileDialog>
 #include <QMessageBox>
 
-
-class read_error : public std::runtime_error
-{
-public:
-    read_error(const std::string &message) : std::runtime_error(message)
-    {
-        std::cout << what() << std::endl;
-    }
-};
-
-class write_error : public std::runtime_error
-{
-public:
-    write_error(const std::string &message) : std::runtime_error(message)
-    {
-        std::cout << what() << std::endl;
-    }
-};
+#include "fileio.h"
 
 /** This is a generic class used as the base for various file
  *  input and output modules.
