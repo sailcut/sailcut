@@ -49,6 +49,30 @@ static bool isFinite(const CPanel &panel)
     return true;
 }
 
+/** Returns the area of a 3D panel once projected on the XY plane.
+ */
+static real projectedArea(const CPanel &panel)
+{
+    std::vector<CPoint3d> outline;
+    outline.insert(outline.end(), panel.bottom.begin(), panel.bottom.end());
+    outline.insert(outline.end(), panel.right.begin(), panel.right.end());
+    outline.insert(outline.end(), panel.top.rbegin(), panel.top.rend());
+    outline.insert(outline.end(), panel.left.rbegin(), panel.left.rend());
+
+    real area = 0;
+    for (size_t i = 1; i + 1 < outline.size(); i++)
+        area += CVector3d::crossProduct(outline[i] - outline[0], outline[i+1] - outline[0]).z() / 2;
+    return area;
+}
+
+static real projectedArea(const CPanelGroup &sail)
+{
+    real area = 0;
+    for (const CPanel &panel : sail)
+        area += projectedArea(panel);
+    return area;
+}
+
 class tst_SailCpp : public QObject
 {
     Q_OBJECT
@@ -188,6 +212,32 @@ void tst_SailCpp::testMakeSail_data()
     def.mould.profile[1].setDepth(0.21);
     def.mould.profile[0].setDepth(0.11);
     QTest::newRow("issue 8") << def;
+
+    // The angle at the tack is obtuse, so the luff extends past the last foot panel.
+    def = CSailDef();
+    def.sailCut = MITRE;
+    def.rake = 1000;
+    def.luffL = 5312.5;
+    def.luffR = 20;
+    def.footL = 4879;
+    def.footR = 80;
+    def.leechL = 9042;
+    def.leechR = 80;
+    def.gaffL = 1400;
+    def.gaffR = 10;
+    def.gaffDeg = 29;
+    QTest::newRow("mitre obtuse tack 1") << def;
+
+    def.luffL = 6812.5;
+    def.luffR = 100;
+    def.footL = 5289;
+    def.footR = 20;
+    def.leechL = 10357.2;
+    def.leechR = -100;
+    def.gaffL = 1500;
+    def.gaffR = 0;
+    def.gaffDeg = 41;
+    QTest::newRow("mitre obtuse tack 2") << def;
 }
 
 void tst_SailCpp::testMakeSail()
@@ -212,6 +262,17 @@ void tst_SailCpp::testMakeSail()
         QVERIFY2(isFinite(sail[i]), qPrintable(QString("3D panel %1").arg(i)));
         QVERIFY2(isFinite(flat[i]), qPrintable(QString("flat panel %1").arg(i)));
         QVERIFY2(isFinite(disp[i]), qPrintable(QString("display panel %1").arg(i)));
+    }
+
+    // Whatever the cut, the panels must cover the whole sail without overlapping.
+    if (def.sailType != WING) {
+        CSailDef reference = def;
+        reference.sailCut = HORIZONTAL;
+        const real expected = projectedArea(CSailWorker(reference).makeSail(flat, disp));
+        const real actual = projectedArea(sail);
+        QEXPECT_FAIL("default-staysail mitre2", "Panels do not cover the whole sail", Abort);
+        QVERIFY2(std::fabs(actual - expected) < 0.01 * expected,
+                 qPrintable(QString("area is %1 m2 instead of %2 m2").arg(actual * 1e-6).arg(expected * 1e-6)));
     }
 }
 

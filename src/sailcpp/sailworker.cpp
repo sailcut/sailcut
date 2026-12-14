@@ -16,6 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+#include <algorithm>
 #include <cmath>
 
 #include "sailworker.h"
@@ -2430,6 +2431,19 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
     t1[0] = FootIntersection;
     t2[0] = MitreIntersection;
 
+    /* Distances from the clew along the foot. The luff extends past the tack
+     * if the angle at the tack is obtuse, so the foot panels end either at the
+     * tack or where the mitre meets the luff.
+     */
+    const CVector3d footU = footV.normalized();
+    const real tackDist = CVector3d::dotProduct(clew - tack, footU);
+    const real mitreLuffDist = CVector3d::dotProduct(clew - mitreLuffPt, footU);
+    const real luffStart = std::min(tackDist, mitreLuffDist);
+    const real footEnd = std::max(tackDist, mitreLuffDist);
+
+    /* If the luff is almost parallel to the seams, they must not cross it. */
+    const bool avoidLuff = footEnd - luffStart < clothW / 2;
+
     /** First Cut the foot panels perpendicular to the foot,
      *  starting at the clew and moving toward the tack. */
 
@@ -2443,15 +2457,33 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
         do
         {
             cnt++;
-            // move base point along the foot
-            pt = p1[npanel-1] - (clothW - seamW - exb) * footV.normalized();
-            seamL = CSubSpace::line( pt , footVP );
-            p1[npanel] = seamL.intersectionPoint(footLine, "seam and foot");
-            t1[npanel] = FootIntersection;
 
-            if ( p1[npanel].x() <= tack.x() )
-            { // last panel
-                p1[npanel] = tack;
+            // Move base point along the foot.
+            const real prevDist = CVector3d::dotProduct(clew - p1[npanel-1], footU);
+            real step = clothW - seamW - exb;
+            flag = prevDist + step >= footEnd;
+            if ( flag )
+                step = footEnd - prevDist;
+            else if ( avoidLuff && prevDist < luffStart && prevDist + step > luffStart )
+                step = luffStart - prevDist;
+
+            pt = p1[npanel-1] - step * footU;
+            seamL = CSubSpace::line( pt , footVP );
+
+            if ( flag )
+            {
+                // Last panel.
+                if (t1[npanel-1] == LuffIntersection)
+                {
+                    p1[npanel] = mitreLuffPt;
+                    t1[npanel] = LuffIntersection;
+                }
+                else
+                {
+                    p1[npanel] = tack;
+                    t1[npanel] = FootIntersection;
+                }
+
                 if (t2[npanel-1] == MitreIntersection)
                 {
                     p2[npanel] = mitreLuffPt;
@@ -2462,10 +2494,21 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                     p2[npanel] = tack;
                     t2[npanel] = LuffIntersection;
                 }
-                flag = true; // set to get out of FOR
             }
             else
-            { // normal panel
+            {
+                // Normal panel.
+                if (prevDist + step <= tackDist + EPS_DISTANCE)
+                {
+                    p1[npanel] = seamL.intersectionPoint(footLine, "seam and foot");
+                    t1[npanel] = FootIntersection;
+                }
+                else
+                {
+                    p1[npanel] = seamL.intersectionPoint(luffLine, "seam and luff");
+                    t1[npanel] = LuffIntersection;
+                }
+
                 p2[npanel] = seamL.intersectionPoint(mitreLine, "seam and mitre");
                 if (CVector3d::dotProduct(p2[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE)
                 {
@@ -2497,17 +2540,37 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                 lay[npanel-1].right.fill(p2[npanel-1], p2[npanel]);
             }
 
-            // fill left side points which are all on foot
-            lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-            for (k = 0 ; k < npl ; k++)
-                lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], footVP);
+            // Fill left side points. Points on the luff are moved along the foot
+            // as the luff can be close to parallel to the seam.
+            if (t1[npanel-1] == LuffIntersection)
+            {
+                lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
+                for (k = 0 ; k < npl ; k++)
+                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], footV);
+                if ( flag )
+                    lay[npanel-1].left[npl-1] = mitreLuffPt;
+            }
+            else if (t1[npanel] == LuffIntersection)
+            {
+                lay[npanel-1].left.fill(p1[npanel-1] , tack , p1[npanel]);
+                for (k = 0 ; k < npl/2 ; k++)
+                    lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], footVP);
+                for (k = npl/2 +1 ; k < npl ; k++)
+                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], footV);
+            }
+            else
+            {
+                lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
+                for (k = 0 ; k < npl ; k++)
+                    lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], footVP);
+            }
 
             // fill the intermediate points of bottom side
             lay[npanel-1].bottom.fill(lay[npanel-1].left[0] , lay[npanel-1].right[0]);
 
             // fill the intermediate points of top side on seam
             lay[npanel-1].top.fill(lay[npanel-1].left[npl-1] , lay[npanel-1].right[npl-1]);
-            if ( flag == true && t2[npanel] == 5 )
+            if ( flag && t1[npanel] == FootIntersection && t2[npanel] == MitreIntersection )
             {
                 for (k = 0 ; k < npb ; k++)
                     lay[npanel-1].top[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].top[k] , footV);
@@ -2541,23 +2604,33 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                 }
             }
 
+            /* Width of the last panel. It does not include the corners of hems,
+             * which can extend far from the panel.
+             */
+            const real lastPanelW = dev[npanel-1].boundingRect().height() + luffHemW;
+
             /* Add the seam and hems allowance to the foot panels */
+            const real lowerHemW = t1[npanel-1] == LuffIntersection ? luffHemW : footHemW;
+            const real upperHemW = t1[npanel] == LuffIntersection ? luffHemW : footHemW;
             if ( flag == true )
-                dev[npanel-1].add6Hems( footHemW, footHemW, luffHemW, 0, 0, 0 );
+                dev[npanel-1].add6Hems( lowerHemW, upperHemW, luffHemW, 0, 0, 0 );
             else {
                 if (t2[npanel-1] == LuffIntersection && t2[npanel] == LuffIntersection)
-                    dev[npanel-1].add6Hems( footHemW, footHemW, seamW, luffHemW, luffHemW, 0 );
+                    dev[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, luffHemW, luffHemW, 0 );
                 else if (t2[npanel-1] == MitreIntersection && t2[npanel] != MitreIntersection)
-                    dev[npanel-1].add6Hems( footHemW, footHemW, seamW, luffHemW, 0, 0 );
+                    dev[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, luffHemW, 0, 0 );
                 else
-                    dev[npanel-1].add6Hems( footHemW, footHemW, seamW, 0, 0, 0 );
+                    dev[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, 0, 0, 0 );
 
             }
-            /* Check the width of developed foot panel */
-            exc = dev[npanel-1].boundingRect().height() - clothW;
+            /* Check the width of developed foot panel. */
+            exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
 
-            /* Sum previous correction + 80% of current excess of width + 1mm */
-            exb += 0.8 * exc + 1;
+            /* If the last panel is too wide split it, otherwise reduce the width
+             * by 80% of current excess of width + 1mm.
+             */
+            step = flag ? step / 2 : step - 0.8 * exc - 1;
+            exb = clothW - seamW - step;
         }
         while ( exc > 0 && cnt < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
@@ -2596,12 +2669,16 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
         do
         {
             cnt++;
-            p2[npanel] = p2[npanel-1] + (clothW -seamW -exb) * leechV.normalized();
+            flag = false;
+            real step = clothW - seamW - exb;
+            p2[npanel] = p2[npanel-1] + step * leechV.normalized();
             t2[npanel] = LeechIntersection;
             seamL = CSubSpace::line(p2[npanel] , leechVP);
 
             if (CVector3d::dotProduct(p2[npanel] - peak, leechV) >= 0)
-            { // we are above peak, stop last panel
+            {
+                // We are above peak, stop last panel.
+                step = CVector3d(peak - p2[npanel-1]).length();
                 flag = true;
                 p2[npanel] = peak;
 
@@ -2756,9 +2833,12 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                 }
             }
 
+            /* Width of the last panel, without the corners of hems. */
+            const real lastPanelW = dev[npanel-1].boundingRect().height() + hemsW;
+
             /* Add the seam and hems allowance to leech panels */
             if ( flag == true )
-                dev[npanel-1].add6Hems( mitreHemW, mitreHemW, seamW, leechHemW, leechHemW, 0 );
+                dev[npanel-1].add6Hems( t1[npanel-1] == MitreIntersection ? mitreHemW : hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
             else {
                 if ( t1[npanel-1] < 5 && t1[npanel] < 5 )
                     dev[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
@@ -2767,11 +2847,14 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                 else
                      dev[npanel-1].add6Hems( mitreHemW, mitreHemW, seamW, leechHemW, leechHemW, 0 );
            }
-            /* Check the width of developed leech panel */
-            exc = dev[npanel-1].boundingRect().height() - clothW;
+            /* Check the width of developed leech panel. */
+            exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
 
-            /* Sum previous correction + 80% of current excess of width + 1mm */
-            exb += 0.8 * exc + 1;
+            /* If the last panel is too wide split it, otherwise reduce the width
+             * by 80% of current excess of width + 1mm.
+             */
+            step = flag ? step / 2 : step - 0.8 * exc - 1;
+            exb = clothW - seamW - step;
         }
         while ( exc > 0 && cnt < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
