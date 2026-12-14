@@ -410,6 +410,35 @@ static CPoint3d hemMidPoint(const CSubSpace &line1, const CSubSpace &line2, cons
     return offset;
 }
 
+/** Joins two cut sides at a corner of the panel.
+ *
+ *  If the corner is too sharp, or if the sides are almost aligned, they meet very far
+ *  from the corner. In this case cut the corner square.
+ *
+ * @param corner the corner of the panel without its hems
+ * @param end1 the end of the first cut side
+ * @param v1 the direction of the first side from the corner
+ * @param end2 the end of the second cut side
+ * @param v2 the direction of the second side from the corner
+ * @param hemW the width of the widest hem
+ */
+static void joinCorner(const CPoint3d &corner, CPoint3d &end1, const CVector3d &v1, CPoint3d &end2, const CVector3d &v2, real hemW)
+{
+    // The corners of common sails extend by less than this.
+    const real maxLength = 5 * hemW;
+    const CSubSpace meeting = CSubSpace::line(end1, v1).intersect(CSubSpace::line(end2, v2));
+    if (meeting.getdim() == 0 && (meeting.getp() - corner).length() <= maxLength)
+    {
+        end1 = meeting.getp();
+        end2 = meeting.getp();
+    }
+    else if (CVector3d::dotProduct(v1, v2) > 0)
+    {
+        end1 = end1 - v1.normalized() * maxLength;
+        end2 = end2 - v2.normalized() * maxLength;
+    }
+}
+
 /** Add the cloth for stitching to the 6 edges of the panel.
  *  This create the panel to be cut (outside the basic panel)
  *   lolW, hilW = width to be added on lo-hi left side
@@ -421,7 +450,6 @@ static CPoint3d hemMidPoint(const CSubSpace &line1, const CSubSpace &line2, cons
 void CPanel::add6Hems( const real &lolW, const real &hilW, const real &topW, const real &hirW, const real &lorW, const real &botW )
 {
     hasHems = true;
-    CPoint3d pt(0,0,0);
     CVector3d v(1,0,0);
     CVector3d v0(1,0,0);
     CSubSpace Line1, Line2; // two lines
@@ -679,91 +707,58 @@ void CPanel::add6Hems( const real &lolW, const real &hilW, const real &topW, con
     ///* Rejoining the 4 corners of the cut panel */
     // std::cout << "Rejoining 4 corners" << std::endl;
     /// lower left
-    if (v5.length() == 0)
-        std::cout << "CPanel::add6Hems v5=0 about to crash 15" << std::endl;
-    Line1 = CSubSpace::line( cutBottom[0] , v5 );
-
-    if (v6.length() == 0)
-        std::cout << "CPanel::add6Hems v6=0 about to crash 16" << std::endl;
-    Line2 = CSubSpace::line( cutLeft[0] , v1 );
-
-    pt = Line1.intersectionPoint(Line2, "lower left corner");
-
-    /* Adjust the lower left point [0] to be at intersection */
-    cutBottom[0] = pt;
-    cutLeft[0] = pt;
+    joinCorner(bottom[0], cutBottom[0], v5, cutLeft[0], v1, std::max(botW, lolW));
 
     /* Scan the first few points of the cut edges to make sure
-     * that they are not on the wrong side of the point pt
+     * that they are not on the wrong side of the corner
      */
     for (i = 0 ; i < npl/2 ; i++) {
-        if (CVector3d::dotProduct(cutLeft[i] - pt, v1) <= 0)
-            cutLeft[i] = pt;
+        if (CVector3d::dotProduct(cutLeft[i] - cutLeft[0], v1) <= 0)
+            cutLeft[i] = cutLeft[0];
 
-        if (CVector3d::dotProduct(cutBottom[i] - pt, v5) <= 0)
-            cutBottom[i] = pt;
+        if (CVector3d::dotProduct(cutBottom[i] - cutBottom[0], v5) <= 0)
+            cutBottom[i] = cutBottom[0];
     }
 
     /// lower right
-    Line1 = CSubSpace::line( cutBottom[npb-1] , v6 );
-    Line2 = CSubSpace::line( cutRight[0] , v3 );
-
-    pt = Line1.intersectionPoint(Line2, "lower right corner");
-
-    /* Adjust the lower left point [0] to be at intersection */
-    cutBottom[npb-1] = pt;
-    cutRight[0] = pt;
+    joinCorner(bottom[npb-1], cutBottom[npb-1], -v6, cutRight[0], v3, std::max(botW, lorW));
 
     /* Scan the first few points of the cut edges to make sure
-     * that they are not on the wrong side of the point pt
+     * that they are not on the wrong side of the corner
      */
     for (i = 1 ; i < npl/2 ; i++) {
-        if (CVector3d::dotProduct(cutRight[i] - pt, v3) <= 0)
-            cutRight[i] = pt;
-        if (CVector3d::dotProduct(cutBottom[npb-1-i] - pt, v6) >= 0)
-            cutBottom[npb-1-i] = pt;
+        if (CVector3d::dotProduct(cutRight[i] - cutRight[0], v3) <= 0)
+            cutRight[i] = cutRight[0];
+        if (CVector3d::dotProduct(cutBottom[npb-1-i] - cutBottom[npb-1], v6) >= 0)
+            cutBottom[npb-1-i] = cutBottom[npb-1];
     }
 
     /// upper left
-    Line1 = CSubSpace::line( cutTop[0] , v7 );
-    Line2 = CSubSpace::line( cutLeft[npl-1] , v2 );
-
-    pt = Line1.intersectionPoint(Line2, "upper left corner");
-
-    /* Adjust the upper left point to be at intersection */
-    cutTop[0] = pt;
-    cutLeft[npl-1] = pt;
+    joinCorner(top[0], cutTop[0], v7, cutLeft[npl-1], -v2, std::max(topW, hilW));
 
     /* Scan the first few points of the cut edges to make sure
-     * that they are not on the wrong side of the intersect point pt
+     * that they are not on the wrong side of the corner
      */
     for (i = 0 ; i < npl/2 ; i++) {
-        if (CVector3d::dotProduct(cutLeft[npl -1 -i] - pt, v2) >= 0)
-            cutLeft[npl-1-i] = pt;
-        if (CVector3d::dotProduct(cutTop[i] - pt, v7) <= 0)
-            cutTop[i] = pt;
+        if (CVector3d::dotProduct(cutLeft[npl-1-i] - cutLeft[npl-1], v2) >= 0)
+            cutLeft[npl-1-i] = cutLeft[npl-1];
+        if (CVector3d::dotProduct(cutTop[i] - cutTop[0], v7) <= 0)
+            cutTop[i] = cutTop[0];
     }
 
     /// upper right
-    Line1 = CSubSpace::line( cutTop[npb-1] , v8 );
-    Line2 = CSubSpace::line( cutRight[npl-1] , v4 );
-
-    pt = Line1.intersectionPoint(Line2, "upper right corner");
-
-    /* Adjust the upper right point to be at intersection */
-    cutTop[npb-1] = pt;
-    cutRight[npl-1] = pt;
+    joinCorner(top[npb-1], cutTop[npb-1], -v8, cutRight[npl-1], -v4, std::max(topW, hirW));
 
     /* Scan the first few points of the cut edges to make sure
-     * that they are not on the wrong side of the intersect point pt
+     * that they are not on the wrong side of the corner
      */
     // std::cout << "CPanel::add6Hems scan for overlap " << std::endl;
     for (i = 1 ; i < npl/2 ; i++) {
-        if (CVector3d::dotProduct(cutRight[npl-1-i] - pt, v4) >= 0)
-            cutRight[npl-1-i] = pt;
+        if (CVector3d::dotProduct(cutRight[npl-1-i] - cutRight[npl-1], v4) >= 0)
+            cutRight[npl-1-i] = cutRight[npl-1];
 
-        if (CVector3d::dotProduct(cutTop[npb-1-i] - pt, v6) >= 0)
-            cutTop[npb-1-i] = pt;
+        if (CVector3d::dotProduct(cutTop[npb-1-i] - cutTop[npb-1], v6) >= 0)
+            cutTop[npb-1-i] = cutTop[npb-1];
     }
     // std::cout << "End CPanel::add6Hems" << std::endl << std::endl;
 } /// end add6Hems ////////////////////////////////////////
