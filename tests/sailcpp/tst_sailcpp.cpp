@@ -109,6 +109,8 @@ private slots:
     void testSide();
     void testTriangle();
     void testTriangle3d();
+    void testTriangles_data();
+    void testTriangles();
     void testTxt();
     void testXml();
 };
@@ -669,6 +671,44 @@ void tst_SailCpp::testTriangle3d()
     QCOMPARE(Atriangle3d(middle, start, end), M_PI);
     QCOMPARE(Atriangle3d(start, middle, end), 0.0);
     QCOMPARE(Atriangle3d(end, start, middle), 0.0);
+}
+
+void tst_SailCpp::testTriangles_data()
+{
+    QTest::addColumn<CPoint3d>("leftMiddle");
+    QTest::addColumn<CPoint3d>("rightMiddle");
+    QTest::addColumn<CPoint3d>("topRight");
+
+    QTest::newRow("straight sides") << CPoint3d(0, 450) << CPoint3d(2000, 450) << CPoint3d(2000, 900);
+    QTest::newRow("round sides") << CPoint3d(-100, 450) << CPoint3d(2100, 450) << CPoint3d(2000, 900);
+    QTest::newRow("hollow sides") << CPoint3d(100, 450) << CPoint3d(1900, 450) << CPoint3d(2000, 900);
+    QTest::newRow("pointed, hollow side") << CPoint3d(0, 450) << CPoint3d(900, 450) << CPoint3d(1, 900);
+}
+
+/** Checks that the triangles cover the panel exactly once and face the same way.
+ */
+void tst_SailCpp::testTriangles()
+{
+    QFETCH(CPoint3d, leftMiddle);
+    QFETCH(CPoint3d, rightMiddle);
+    QFETCH(CPoint3d, topRight);
+
+    CPanel panel;
+    panel.left.fill(CPoint3d(0, 0), leftMiddle, CPoint3d(0, 900));
+    panel.right.fill(CPoint3d(2000, 0), rightMiddle, topRight);
+    panel.bottom.fill(panel.left.front(), panel.right.front());
+    panel.top.fill(panel.left.back(), panel.right.back());
+
+    real area = 0;
+    for (const CTriangle &triangle : panel.triangles()) {
+        const real z = CVector3d::crossProduct(triangle[1] - triangle[0], triangle[2] - triangle[0]).z();
+        QVERIFY(z > 0);
+        area += z / 2;
+    }
+    QCOMPARE(area, projectedArea(panel));
+
+    // A panel which is reduced to a point has no triangles.
+    QVERIFY(CPanel().triangles().empty());
 }
 
 void tst_SailCpp::testTxt()

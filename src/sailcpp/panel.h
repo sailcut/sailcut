@@ -19,6 +19,7 @@
 #ifndef PANEL_H
 #define PANEL_H
 
+#include <array>
 #include <vector>
 #include <string>
 
@@ -121,6 +122,10 @@ public:
 };
 
 
+/** The three corners of a triangle. */
+typedef std::array<CPoint3d, 3> CTriangle;
+
+
 /*****************************************************************************
 
                           Panel class
@@ -179,6 +184,7 @@ public:
     void reframe();
     CPanel rotated(const CPoint3d &, real angle, enumAxis axis) const;
     CPanel transformed(const CMatrix4x4 &m) const;
+    std::vector<CTriangle> triangles() const;
     CPanel operator+ (const CVector3d &) const;
     CPanel& operator= (const CPanel &);
 

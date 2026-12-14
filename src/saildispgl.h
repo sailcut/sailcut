@@ -50,8 +50,6 @@ protected:
     void wheelEvent( QWheelEvent *event);
 
 private:
-    void putPoint(GLfloat **vertex, const CPoint3d &pt) const;
-
     QOpenGLShaderProgram *program;
     int colorAttr;
     int matrixAttr;

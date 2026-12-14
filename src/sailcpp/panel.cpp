@@ -812,6 +812,52 @@ CPanel CPanel::transformed(const CMatrix4x4 &m) const
 }
 
 
+/** Adds a triangle, unless some of its corners are the same point.
+ */
+static void addTriangle(std::vector<CTriangle> &triangles, const CPoint3d &p0, const CPoint3d &p1, const CPoint3d &p2)
+{
+    if (!qFuzzyCompare(p0, p1) && !qFuzzyCompare(p1, p2) && !qFuzzyCompare(p2, p0))
+        triangles.push_back({p0, p1, p2});
+}
+
+
+/** Returns triangles which cover the panel. They all face the same way, and
+ *  triangles which are next to each other have two points in common.
+ */
+std::vector<CTriangle> CPanel::triangles() const
+{
+    // Fill the panel with a grid of points which follows its four sides, as
+    // any of them can be round or hollow (this is known as a Coons patch).
+    const size_t columns = top.size(), rows = left.size();
+    std::vector<CSide> grid(rows, CSide(columns));
+    for (size_t row = 0; row < rows; row++)
+    {
+        const real v = real(row) / (rows - 1);
+        for (size_t col = 0; col < columns; col++)
+        {
+            const real u = real(col) / (columns - 1);
+            const CPoint3d betweenSides = left[row] * (1 - u) + right[row] * u;
+            const CPoint3d betweenSeams = bottom[col] * (1 - v) + top[col] * v;
+            const CPoint3d betweenCorners = (bottom.front() * (1 - u) + bottom.back() * u) * (1 - v)
+                                          + (top.front() * (1 - u) + top.back() * u) * v;
+            grid[row][col] = betweenSides + betweenSeams - betweenCorners;
+        }
+    }
+
+    std::vector<CTriangle> triangles;
+    for (size_t row = 1; row < rows; row++)
+    {
+        const CSide &lower = grid[row-1], &upper = grid[row];
+        for (size_t col = 1; col < columns; col++)
+        {
+            addTriangle(triangles, upper[col-1], lower[col-1], upper[col]);
+            addTriangle(triangles, upper[col], lower[col-1], lower[col]);
+        }
+    }
+    return triangles;
+}
+
+
 // operators
 
 /** Performs a 3D translation of the panel by a given vector.

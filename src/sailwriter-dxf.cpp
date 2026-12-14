@@ -75,28 +75,22 @@ static void writePoint(QByteArray &out, const CPoint3d &p, int index)
 }
 
 
-/** Write a triangular face, unless it is empty.
+/** Write a triangular face.
  *
  * @param out the output
- * @param p0 first point
- * @param p1 second point
- * @param p2 third point
+ * @param triangle
  * @param layer
  */
-static void writeFace(QByteArray &out, const CPoint3d &p0, const CPoint3d &p1, const CPoint3d &p2, unsigned int layer)
+static void writeFace(QByteArray &out, const CTriangle &triangle, unsigned int layer)
 {
-    const real area = CVector3d::crossProduct(p1 - p0, p2 - p0).length();
-    if (area <= EPS)
-        return;
-
     writeAtom(out, DXF_ENTITY, "3DFACE");
     writeAtom(out, DXF_LAYER, QString::number(layer));
-    writePoint(out, p0, 0);
-    writePoint(out, p1, 1);
-    writePoint(out, p2, 2);
+    writePoint(out, triangle[0], 0);
+    writePoint(out, triangle[1], 1);
+    writePoint(out, triangle[2], 2);
 
     // AutoCAD expects four points, so repeat the last one.
-    writePoint(out, p2, 3);
+    writePoint(out, triangle[2], 3);
 }
 
 
@@ -240,39 +234,6 @@ QByteArray toDxf2d(const CPanelGroup &sail)
 
 ***********************************/
 
-/** Write the faces of a 3D panel.
- *
- * @param out the output
- * @param panel the panel to write
- * @param layer the layer on which the panel is written
- */
-static void writePanel3d(QByteArray &out, const CPanel &panel, unsigned int layer)
-{
-    const CSide &top = panel.top;
-    const CSide &btm = panel.bottom;
-    const CSide &left = panel.left;
-    const CSide &right = panel.right;
-    unsigned int i;
-
-    // Left triangle fan.
-    CPoint3d center = (left.front() + left.back()) * 0.5;
-    for (i = 1; i < left.size(); i++)
-        writeFace(out, center, left[i-1], left[i], layer);
-
-    // Panel triangle strip.
-    for (i = 1; i < top.size(); i++)
-    {
-        writeFace(out, top[i-1], btm[i-1], top[i], layer);
-        writeFace(out, top[i], btm[i], btm[i-1], layer);
-    }
-
-    // Right triangle fan.
-    center = (right.front() + right.back()) * 0.5;
-    for (i = 1; i < right.size(); i++)
-        writeFace(out, center, right[i-1], right[i], layer);
-}
-
-
 /** Converts a 3D sail to a 3D DXF document, with one panel per layer.
  *
  * @param sail the sail to convert
@@ -287,7 +248,8 @@ QByteArray toDxf3d(const CPanelGroup &sail)
     QByteArray out;
     writeBegin(out, layerColors);
     for (unsigned int i = 0; i < sail.size(); i++)
-        writePanel3d(out, sail[i], i + 1);
+        for (const CTriangle &triangle : sail[i].triangles())
+            writeFace(out, triangle, i + 1);
     writeEnd(out);
     return out;
 }

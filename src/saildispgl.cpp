@@ -49,57 +49,21 @@ CSailDispGL::CSailDispGL(QWidget * parent)
 {
 }
 
-void CSailDispGL::putPoint(GLfloat **vertex, const CPoint3d &pt) const
-{
-    *((*vertex)++) = pt.x();
-    *((*vertex)++) = pt.y();
-    *((*vertex)++) = pt.z();
-}
-
 /** Draw a panel of a sail.
  *
  * @param panel
  */
 void CSailDispGL::draw( const CPanel &panel )
 {
-    unsigned int i;
-    const int mainCount = panel.top.size() * 2;
-    const int leftCount = panel.left.size() + 1;
-    const int rightCount = panel.right.size() + 1;
-    const int maxCount = qMax(mainCount, qMax(leftCount, rightCount));
-    const int vertexSize = 3;
-    GLfloat vertexArray[maxCount * vertexSize];
-    GLfloat *vertex;
+    std::vector<GLfloat> coordinates;
+    for (const CTriangle &triangle : panel.triangles())
+        for (const CPoint3d &point : triangle)
+            coordinates.insert(coordinates.end(), {GLfloat(point.x()), GLfloat(point.y()), GLfloat(point.z())});
 
-    // main
-    vertex = vertexArray;
-    for (i = 0; i < panel.top.size(); i++) {
-        putPoint(&vertex, panel.top[i]);
-        putPoint(&vertex, panel.bottom[i]);
-    }
+    const int pointSize = 3;
     program->enableAttributeArray(posAttr);
-    program->setAttributeArray(posAttr, vertexArray, vertexSize);
-    glDrawArrays(GL_TRIANGLE_STRIP, 0, mainCount);
-    program->disableAttributeArray(posAttr);
-
-    // left side
-    vertex = vertexArray;
-    putPoint(&vertex, (panel.left.front() + panel.left.back()) * 0.5);
-    for (i = 0; i < panel.left.size(); i++)
-        putPoint(&vertex, panel.left[i]);
-    program->enableAttributeArray(posAttr);
-    program->setAttributeArray(posAttr, vertexArray, vertexSize);
-    glDrawArrays(GL_TRIANGLE_FAN, 0, leftCount);
-    program->disableAttributeArray(posAttr);
-
-    // right side
-    vertex = vertexArray;
-    putPoint(&vertex, (panel.right.front() + panel.right.back()) * 0.5);
-    for (i =0; i < panel.right.size(); i++)
-        putPoint(&vertex, panel.right[i]);
-    program->enableAttributeArray(posAttr);
-    program->setAttributeArray(posAttr, vertexArray, vertexSize);
-    glDrawArrays(GL_TRIANGLE_FAN, 0, rightCount);
+    program->setAttributeArray(posAttr, coordinates.data(), pointSize);
+    glDrawArrays(GL_TRIANGLES, 0, coordinates.size() / pointSize);
     program->disableAttributeArray(posAttr);
 }
 
