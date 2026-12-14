@@ -46,11 +46,14 @@ public:
 
 protected:
     virtual DocumentType documentType() const = 0;
-    virtual bool read(const QString &filename) = 0;
-    virtual bool write(const QString &filename) = 0;
+    /** Reads a document, throws a read_error if this fails. */
+    virtual void read(const QString &filename) = 0;
+    /** Writes a document, throws a write_error if this fails. */
+    virtual void write(const QString &filename) = 0;
     void addFileMenu(QMenu *menu);
     void addViewAction(QAction *action);
     void closeEvent(QCloseEvent *e);
+    void showLoadError(const QString &filename);
 
 private slots:
     void slotAbout();
@@ -70,6 +73,7 @@ protected:
     CSailViewerTabs *tabs;
 
 private:
+    void save(const QString &newfilename);
     void setupMenuBar();
 
     /** The application */

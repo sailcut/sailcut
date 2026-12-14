@@ -28,16 +28,6 @@
 #include "sailcpp/saildef.h"
 #include "prefs.h"
 
-
-class doc_element_error : public std::runtime_error
-{
-public:
-    doc_element_error(const std::string &message) : std::runtime_error(message)
-    {
-        std::cout << what() << std::endl;
-    }
-};
-
 /** @defgroup FileIo File input and output
 */
 
@@ -145,7 +135,7 @@ protected:
     {
         QDomElement e = findElement( parent, "vector", name);
         if ( e.isNull() )
-            throw doc_element_error(QString("CSailDoc::get(vector, " + name + ") : did not find requested element").toStdString());
+            throw read_error(QString("CSailDoc::get(vector, " + name + ") : did not find requested element").toStdString());
 
         unsigned int size =   e.attributes().namedItem("size").nodeValue().toInt();
         v.resize(size);

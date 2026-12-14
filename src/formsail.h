@@ -38,8 +38,8 @@ public:
 protected:
     DocumentType documentType() const
     { return sailDocument; };
-    bool read(const QString &filename);
-    bool write(const QString &filename);
+    void read(const QString &filename);
+    void write(const QString &filename);
 
 private slots:
     void slotDef();

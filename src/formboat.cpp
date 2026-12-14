@@ -69,7 +69,7 @@ void CFormBoat::add(const QString &newfile)
     else if (isDocument(newfile, panelsDocument))
         element.type = PANELGROUP;
     else
-        throw std::invalid_argument("CFormBoat::add : unknown document type");
+        throw read_error("CFormBoat::add : unknown document type");
 
     loadPanels(element);
     def.push_back(element);
@@ -89,25 +89,15 @@ void CFormBoat::languageChange()
 }
 
 
-bool CFormBoat::read(const QString &filename)
+void CFormBoat::read(const QString &filename)
 {
-    try {
-        setDef(readBoatDef(filename));
-        return true;
-    } catch (read_error const&) {
-        return false;
-    }
+    setDef(readBoatDef(filename));
 }
 
 
-bool CFormBoat::write(const QString &filename)
+void CFormBoat::write(const QString &filename)
 {
-    try {
-        writeFile(filename, toXml(def));
-        return true;
-    } catch (write_error const&) {
-        return false;
-    }
+    writeFile(filename, toXml(def));
 }
 
 
@@ -158,8 +148,14 @@ void CFormBoat::slotAdd()
 {
     const QString filter = openFilter({sailDocument, hullDocument, rigDocument, panelsDocument});
     QString newfile = QFileDialog::getOpenFileName(0, tr("Open"), "", filter);
-    if ( !newfile.isNull() )
+    if (newfile.isNull())
+        return;
+
+    try {
         add(newfile);
+    } catch (read_error const&) {
+        showLoadError(newfile);
+    }
 }
 
 

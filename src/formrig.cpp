@@ -59,25 +59,15 @@ void CFormRig::languageChange()
 }
 
 
-bool CFormRig::read(const QString &filename)
+void CFormRig::read(const QString &filename)
 {
-    try {
-        setDef(readRigDef(filename));
-        return true;
-    } catch (read_error const&) {
-        return false;
-    }
+    setDef(readRigDef(filename));
 }
 
 
-bool CFormRig::write(const QString &filename)
+void CFormRig::write(const QString &filename)
 {
-    try {
-        writeFile(filename, toXml(def));
-        return true;
-    } catch (write_error const&) {
-        return false;
-    }
+    writeFile(filename, toXml(def));
 }
 
 

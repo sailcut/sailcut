@@ -114,25 +114,15 @@ void CFormSail::languageChange()
 }
 
 
-bool CFormSail::read(const QString &filename)
+void CFormSail::read(const QString &filename)
 {
-    try {
-        setDef(readSailDef(filename));
-        return true;
-    } catch (read_error const&) {
-        return false;
-    }
+    setDef(readSailDef(filename));
 }
 
 
-bool CFormSail::write(const QString &filename)
+void CFormSail::write(const QString &filename)
 {
-    try {
-        writeFile(filename, toXml(def));
-        return true;
-    } catch (write_error const&) {
-        return false;
-    }
+    writeFile(filename, toXml(def));
 }
 
 

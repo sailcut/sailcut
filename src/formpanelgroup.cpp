@@ -56,25 +56,15 @@ void CFormPanelGroup::languageChange()
 }
 
 
-bool CFormPanelGroup::read(const QString &filename)
+void CFormPanelGroup::read(const QString &filename)
 {
-    try {
-        setDef(readPanelGroup(filename));
-        return true;
-    } catch (read_error const&) {
-        return false;
-    }
+    setDef(readPanelGroup(filename));
 }
 
 
-bool CFormPanelGroup::write(const QString &filename)
+void CFormPanelGroup::write(const QString &filename)
 {
-    try {
-        writeFile(filename, toXml(def));
-        return true;
-    } catch (write_error const&) {
-        return false;
-    }
+    writeFile(filename, toXml(def));
 }
 
 

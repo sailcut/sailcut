@@ -58,25 +58,15 @@ void CFormHull::languageChange()
 }
 
 
-bool CFormHull::read(const QString &filename)
+void CFormHull::read(const QString &filename)
 {
-    try {
-        setDef(readHullDef(filename));
-        return true;
-    } catch (read_error const&) {
-        return false;
-    }
+    setDef(readHullDef(filename));
 }
 
 
-bool CFormHull::write(const QString &filename)
+void CFormHull::write(const QString &filename)
 {
-    try {
-        writeFile(filename, toXml(def));
-        return true;
-    } catch (write_error const&) {
-        return false;
-    }
+    writeFile(filename, toXml(def));
 }
 
 

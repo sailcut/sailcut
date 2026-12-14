@@ -102,7 +102,7 @@ QDomElement CSailDoc::findElement(const QDomNode &parent, const QString &type, c
     }
 
     // we didn't find the element, throw an exception
-    throw doc_element_error(QString("CSailDoc::findElement(" + type + "," + name + ") : did not find requested element").toStdString());
+    throw read_error(QString("CSailDoc::findElement(" + type + "," + name + ") : did not find requested element").toStdString());
 
     n.clear();
     return n.toElement();
@@ -234,7 +234,7 @@ void CSailDoc::get
     }
     else
     {
-        throw std::invalid_argument("CSailDoc::get : unknown panel group type");
+        throw read_error("CSailDoc::get : unknown panel group type");
     }
 }
 
@@ -440,7 +440,7 @@ void CSailDoc::get
         get(e, d.footHemW, "footHemW");
 
     }
-    catch (doc_element_error const&)
+    catch (read_error const&)
     {
         /** catch read error to avoid killing the program */
     }
@@ -512,7 +512,7 @@ void CSailDoc::get
     {
         get(e, g.type, "type");
     }
-    catch (doc_element_error const&)
+    catch (read_error const&)
     {
         // to avoid killing the program
     }
@@ -601,7 +601,7 @@ void CSailDoc::get
         get(e, p.mainWindowHeight, "mainWindowHeight");
         get(e, p.mainWindowWidth, "mainWindowWidth");
     }
-    catch (doc_element_error const&)
+    catch (read_error const&)
     {
         // we do not let this kill the program
     }
