@@ -24,6 +24,7 @@
 #include "sailwriter-xml.h"
 
 #include <QApplication>
+#include <QFileDialog>
 #include <QLayout>
 #include <QMenuBar>
 #include <QFileInfo>

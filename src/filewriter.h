@@ -21,10 +21,10 @@
 
 #include <stdexcept>
 
-#include <QFileDialog>
 #include <QMessageBox>
 
 #include "fileio.h"
+#include "savedialog.h"
 
 /** This is a generic class used as the base for various file
  *  input and output modules.
@@ -52,10 +52,7 @@ public:
 
     QString getSaveFileName(const QString &filename) const
     {
-        QString newfilename = QFileDialog::getSaveFileName(0, tr("Save"), filename, _desc + " (*" + _ext + ")");
-        if (!newfilename.isNull() && newfilename.right(_ext.length()).toLower() != _ext)
-            newfilename += _ext;
-        return newfilename;
+        return ::getSaveFileName(0, filename, _desc, _ext);
     };
 
     /** Perform the actual reading operation, may be overriden

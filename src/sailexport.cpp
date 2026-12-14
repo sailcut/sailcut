@@ -39,8 +39,24 @@ void exportSail(const CPanelGroup &sail, const QString &filename, const ExportFo
  * @param filename the file name from which the name of each file is derived
  * @param format the file format
  * @throws write_error if writing failed.
+ *
+ * @see panelFileNames
  */
 void exportPanels(const CPanelGroup &sail, const QString &filename, const ExportFormat &format)
+{
+    const QStringList filenames = panelFileNames(sail, filename, format);
+    for (unsigned int i = 0; i < sail.size(); i++)
+        exportSail(CPanelGroup(sail[i]), filenames[i], format);
+}
+
+
+/** Returns the names of the files when exporting a sail to one file per panel.
+ *
+ * @param sail the sail to export
+ * @param filename the file name from which the name of each file is derived
+ * @param format the file format
+ */
+QStringList panelFileNames(const CPanelGroup &sail, const QString &filename, const ExportFormat &format)
 {
     QString base = filename;
     QString ext = format.extension;
@@ -51,6 +67,8 @@ void exportPanels(const CPanelGroup &sail, const QString &filename, const Export
         base.chop(ext.length());
     }
 
-    for (unsigned int pn = 0; pn < sail.size(); pn++)
-        exportSail(CPanelGroup(sail[pn]), base + "-" + QString::number(pn) + ext, format);
+    QStringList filenames;
+    for (unsigned int i = 0; i < sail.size(); i++)
+        filenames.append(base + "-" + QString::number(i) + ext);
+    return filenames;
 }

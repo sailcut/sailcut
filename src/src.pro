@@ -71,6 +71,7 @@ HEADERS += \
     sailwriter-svg.h \
     sailwriter-txt.h \
     sailwriter-xml.h \
+    savedialog.h \
     widgetprofile.h \
     widgetprofilevert.h
 
@@ -124,6 +125,7 @@ SOURCES += \
     sailwriter-hand.cpp \
     sailwriter-svg.cpp \
     sailwriter-txt.cpp \
+    savedialog.cpp \
     widgetprofile.cpp \
     widgetprofilevert.cpp
 
