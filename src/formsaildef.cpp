@@ -86,6 +86,15 @@ CFormSailDef::CFormSailDef( QWidget* parent, CSailDef * sailptr )
 }
 
 
+/** Reads a dimension, unless its field is disabled as it may show a calculated value.
+ */
+static void readEnabled(const QLineEdit *field, real &value)
+{
+    if (field->isEnabled())
+        value = field->text().toDouble();
+}
+
+
 // member functions
 
 /**
@@ -263,8 +272,8 @@ void CFormSailDef::setSailType( enumSailType type )
         txtTriangHoist->setEnabled( true );
 
         txtGaffLen->setEnabled( true );
-        txtGaffRound->setEnabled( true );
-        txtGaffAngle->setEnabled( true );
+        txtGaffRound->setEnabled( false );
+        txtGaffAngle->setEnabled( false );
 
         txtDihedral->setEnabled( false );
         radioCross->setEnabled( true );
@@ -351,17 +360,17 @@ void CFormSailDef::readDimensions()
     saildef->LOA = txtLOA->text().toDouble();
     saildef->foreJ = txtTriangBase->text().toDouble();
     saildef->foreI = txtTriangHoist->text().toDouble();
-    saildef->tackX = txtTackDist->text().toDouble();
+    readEnabled(txtTackDist, saildef->tackX);
     saildef->tackY = txtTackHeight->text().toDouble();
-    saildef->rake = txtRake->text().toDouble();
+    readEnabled(txtRake, saildef->rake);
 
     saildef->luffL = txtLuffLen->text().toDouble();
     saildef->luffR = txtLuffRound->text().toDouble();
     saildef->luffRP = txtLuffRoundPos->text().toInt();
 
-    saildef->gaffDeg = txtGaffAngle->text().toDouble();
+    readEnabled(txtGaffAngle, saildef->gaffDeg);
     saildef->gaffL = txtGaffLen->text().toDouble();
-    saildef->gaffR = txtGaffRound->text().toDouble();
+    readEnabled(txtGaffRound, saildef->gaffR);
 
     saildef->leechL = txtLeechLen->text().toDouble();
     saildef->leechR = txtLeechRound->text().toDouble();
@@ -438,6 +447,31 @@ void CFormSailDef::showDimensions(const SailAdjustments &adjustments)
     showDimension(txtSections, saildef->nbSections, RADIAL_SECTIONS, adjustments);
     showDimension(txtGores, saildef->nbGores, RADIAL_GORES, adjustments);
     showDimension(txtLuffGores, saildef->nbLuffGores, LUFF_GORES, adjustments);
+
+    if (saildef->sailType == JIB)
+        showJibOnStay();
+}
+
+
+/**
+ *  Displays the dimensions of a jib which are calculated, as it is set on the stay.
+ */
+void CFormSailDef::showJibOnStay()
+{
+    txtTackDist->clear();
+    txtRake->clear();
+    txtGaffAngle->clear();
+    txtGaffRound->clear();
+
+    try {
+        const CSailWorker worker(*saildef);
+        txtTackDist->setText(QString::number(worker.tack.x()));
+        txtRake->setText(QString::number(worker.rake));
+        txtGaffAngle->setText(QString::number(worker.gaffDeg));
+        txtGaffRound->setText(QString::number(worker.gaffR));
+    } catch (std::exception const&) {
+        // Leave the results empty, the user needs the dialog to correct the dimensions.
+    }
 }
 
 
@@ -540,5 +574,8 @@ void CFormSailDef::showMeasurements()
  **/
 void CFormSailDef::slotSailType()
 {
-    setSailType( getSailType() );
+    // Read the dimensions first, as some of their fields are about to be disabled.
+    readDimensions();
+    setSailType( saildef->sailType );
+    showDimensions( SailAdjustments() );
 }

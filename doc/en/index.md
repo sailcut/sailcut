@@ -121,6 +121,10 @@ Select the type of sail by pressing the corresponding Radio Button:
 The rig data are used for displaying the sails in their proper relative
 position with the rig.
 
+A jib is set on the stay which goes from the stem to the top of the fore
+triangle, so the distance from its tack to the stem and its luff rake are
+calculated.
+
 ![Sailcut plan definition](sailplan.svg){#fig.sailplan}
 
 ### Sail identifier

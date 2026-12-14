@@ -62,6 +62,7 @@ protected:
 private:
     void readDimensions();
     void showDimensions(const SailAdjustments &adjustments);
+    void showJibOnStay();
     void showMeasurements();
 };
 

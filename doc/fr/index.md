@@ -125,6 +125,10 @@ correspondant:
 Les dimensions du gréement sont utilisées pour que les voiles
 s'affichent à la bonne position dans la vue d'un bateau.
 
+Un foc est monté sur l'étai qui va de l'étrave au sommet du triangle
+avant. La distance entre son point d'amure et l'étrave et la quête de son
+guindant sont donc calculées.
+
 ![Définition du plan des voiles dans Sailcut](sailplan.svg){#fig.sailplan}
 
 ### Identifiant de la voile

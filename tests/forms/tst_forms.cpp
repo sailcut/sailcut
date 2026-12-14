@@ -21,6 +21,7 @@
 #include <QDomDocument>
 #include <QLineEdit>
 #include <QPageSize>
+#include <QRadioButton>
 #include <QSpinBox>
 #include <QSvgGenerator>
 #include <QtTest>
@@ -55,6 +56,31 @@ static QDomDocument printDataSheet(const CSailDef &def)
     return document;
 }
 
+/** Returns the value which is printed after a title on the data sheet of a sail.
+ */
+static QString printedValue(const CSailDef &def, const QString &title)
+{
+    const QDomDocument document = printDataSheet(def);
+    const QDomNodeList nodes = document.elementsByTagName("text");
+    for (int i = 0; i + 1 < nodes.size(); i++)
+        if (nodes.at(i).toElement().text().trimmed() == title)
+            return nodes.at(i + 1).toElement().text().trimmed();
+    return QString();
+}
+
+/** Returns a jib on a stay which is 5 m long.
+ */
+static CSailDef jibDefinition()
+{
+    CSailDef def;
+    def.sailType = JIB;
+    def.foreI = 4000;
+    def.foreJ = 3000;
+    def.tackY = 400;
+    def.luffL = 4000;
+    return def;
+}
+
 /** Returns the color of the text in a field of a dialog.
  */
 static QColor textColor(const QDialog &dialog, const QString &field)
@@ -82,6 +108,7 @@ private slots:
     void testHullDefAdjusted();
     void testHullDefDeckAngle();
     void testHullDefUnchanged();
+    void testPrintJib();
     void testPrintRoundPositions();
     void testPrintWidth();
     void testRigDefAdjusted();
@@ -90,6 +117,7 @@ private slots:
     void testRigDefUnchanged();
     void testSailDefAdjusted();
     void testSailDefFractions();
+    void testSailDefJib();
     void testSailDefUnchanged();
     void testWarnOutOfLimits();
 };
@@ -185,6 +213,22 @@ void tst_Forms::testHullDefUnchanged()
     QCOMPARE(toXml(def), expected);
 }
 
+/** Checks that the data sheet of a jib has its position on the stay.
+ */
+void tst_Forms::testPrintJib()
+{
+    CSailDef def = jibDefinition();
+    QCOMPARE(printedValue(def, "Tack position X"), QString("300"));
+    QCOMPARE(printedValue(def, "Luff rake"), QString("2400"));
+    QCOMPARE(printedValue(def, "Gaff round"), QString("0"));
+
+    // The tack of a main sail is not on the stay.
+    def.sailType = MAINSAIL;
+    QCOMPARE(printedValue(def, "Tack position X"), QString("1972"));
+    QCOMPARE(printedValue(def, "Luff rake"), QString("161"));
+    QCOMPARE(printedValue(def, "Gaff round"), QString("150"));
+}
+
 /** Checks that the data sheet of a sail has the position of the round of each side.
  */
 void tst_Forms::testPrintRoundPositions()
@@ -195,16 +239,10 @@ void tst_Forms::testPrintRoundPositions()
     def.leechRP = 43;
     def.gaffRP = 44;
 
-    const QDomDocument document = printDataSheet(def);
-    const QDomNodeList nodes = document.elementsByTagName("text");
-    QStringList texts;
-    for (int i = 0; i < nodes.size(); i++)
-        texts << nodes.at(i).toElement().text().trimmed();
-
-    QCOMPARE(texts.value(texts.indexOf("Luff round position") + 1), QString("41"));
-    QCOMPARE(texts.value(texts.indexOf("Foot round position") + 1), QString("42"));
-    QCOMPARE(texts.value(texts.indexOf("Leech round position") + 1), QString("43"));
-    QCOMPARE(texts.value(texts.indexOf("Gaff round position") + 1), QString("44"));
+    QCOMPARE(printedValue(def, "Luff round position"), QString("41"));
+    QCOMPARE(printedValue(def, "Foot round position"), QString("42"));
+    QCOMPARE(printedValue(def, "Leech round position"), QString("43"));
+    QCOMPARE(printedValue(def, "Gaff round position"), QString("44"));
 }
 
 /** Checks that all the texts of the data sheet of a sail fit the width of the page.
@@ -351,6 +389,42 @@ void tst_Forms::testSailDefFractions()
     QCOMPARE(def.mould.profile[1].getDepth(), 0.085);
     QCOMPARE(def.mould.profile[0].getDepth(), 0.035);
     QCOMPARE(form.findChild<QLineEdit*>("txtMidDepth")->text(), QString("8.5"));
+}
+
+/** Checks that the position of a jib is calculated, without changing the one of other sails.
+ */
+void tst_Forms::testSailDefJib()
+{
+    CSailDef def = jibDefinition();
+    CFormSailDef form(nullptr, &def);
+    const QLineEdit *tackDistance = form.findChild<QLineEdit*>("txtTackDist");
+    const QLineEdit *rake = form.findChild<QLineEdit*>("txtRake");
+    const QLineEdit *gaffAngle = form.findChild<QLineEdit*>("txtGaffAngle");
+    const QLineEdit *gaffRound = form.findChild<QLineEdit*>("txtGaffRound");
+    for (const QLineEdit *field : { tackDistance, rake, gaffAngle, gaffRound })
+        QVERIFY(!field->isEnabled());
+    QCOMPARE(tackDistance->text(), QString("300"));
+    QCOMPARE(rake->text(), QString("2400"));
+    QCOMPARE(gaffAngle->text(), QString("43.1301"));
+    QCOMPARE(gaffRound->text(), QString("0"));
+
+    form.findChild<QRadioButton*>("radioMainSail")->click();
+    for (const QLineEdit *field : { tackDistance, rake, gaffAngle, gaffRound })
+        QVERIFY(field->isEnabled());
+    QCOMPARE(tackDistance->text(), QString("1972"));
+    QCOMPARE(rake->text(), QString("161"));
+    QCOMPARE(gaffAngle->text(), QString("45"));
+    QCOMPARE(gaffRound->text(), QString("150"));
+
+    // Keep the other dimensions which were entered before selecting a jib.
+    form.findChild<QLineEdit*>("txtRake")->setText("200");
+    form.findChild<QLineEdit*>("txtTackHeight")->setText("200");
+    form.findChild<QRadioButton*>("radioJib")->click();
+    QCOMPARE(tackDistance->text(), QString("150"));
+    QCOMPARE(rake->text(), QString("2400"));
+    form.findChild<QRadioButton*>("radioMainSail")->click();
+    QCOMPARE(rake->text(), QString("200"));
+    QCOMPARE(tackDistance->text(), QString("1972"));
 }
 
 /** Checks that a sail is kept as is if the user does not change anything.

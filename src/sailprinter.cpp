@@ -24,7 +24,7 @@
 #include "sailcpp/sailcalc.h"
 #include "sailcpp/saildef.h"
 #include "sailcpp/panelgroup.h"
-#include "sailcpp/sailcalc.h"
+#include "sailcpp/sailworker.h"
 
 
 double CPrinter::scaleToFit(QPaintDevice* device) const
@@ -97,11 +97,14 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
     }
     painter->printDataLine(tr("Sail layout"), text2, text3);
 
+    // Some dimensions depend on the type of sail.
+    const CSailWorker worker(saildef);
+
     // boat data
     painter->printDataSection(tr("Rig"));
     painter->printDataLine(tr("Boat LOA"), QString::number(saildef.LOA), "mm");
-    painter->printDataLine(tr("Luff rake"), QString::number(saildef.rake), "mm");
-    painter->printDataLine(tr("Tack position X"), QString::number(saildef.tackX), "mm");
+    painter->printDataLine(tr("Luff rake"), QString::number(worker.rake), "mm");
+    painter->printDataLine(tr("Tack position X"), QString::number(worker.tack.x()), "mm");
     painter->printDataLine(tr("Tack height Y"), QString::number(saildef.tackY), "mm");
     painter->printDataLine(tr("Fore triangle hoist I"), QString::number(saildef.foreI), "mm");
     painter->printDataLine(tr("Fore triangle base J"), QString::number(saildef.foreJ), "mm");
@@ -112,7 +115,7 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
     painter->printDataLine(tr("Foot length"), QString::number(saildef.footL), "mm");
     painter->printDataLine(tr("Leech length"), QString::number(saildef.leechL), "mm");
     painter->printDataLine(tr("Gaff length"), QString::number(saildef.gaffL), "mm");
-    painter->printDataLine(tr("Gaff angle wrt luff"), QString::number(saildef.gaffDeg), "deg");
+    painter->printDataLine(tr("Gaff angle wrt luff"), QString::number(worker.gaffDeg), "deg");
 
     // shape of sides
     painter->printDataSection(tr("Shape of edges"));
@@ -122,8 +125,8 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
     painter->printDataLine(tr("Foot round position"), QString::number(saildef.footRP), "%");
     painter->printDataLine(tr("Leech round"), QString::number(saildef.leechR), "mm");
     painter->printDataLine(tr("Leech round position"), QString::number(saildef.leechRP), "%");
-    painter->printDataLine(tr("Gaff round"), QString::number(saildef.gaffR), "mm");
-    painter->printDataLine(tr("Gaff round position"), QString::number(saildef.gaffRP), "%");
+    painter->printDataLine(tr("Gaff round"), QString::number(worker.gaffR), "mm");
+    painter->printDataLine(tr("Gaff round position"), QString::number(worker.gaffRP), "%");
 
     // sail setting
     painter->printDataSection(tr("Sail settings"));
