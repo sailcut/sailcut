@@ -22,6 +22,7 @@
 #include <map>
 #include <string>
 
+#include "sailcalc.h"
 #include "sailmould.h"
 
 
@@ -59,13 +60,9 @@ enum SailDimension {
     LUFF_GORES,
 };
 
-/** The reason why a dimension was adjusted.
- */
-enum SailLimit { TOO_LOW, TOO_HIGH };
-
 /** The dimensions which were adjusted.
  */
-typedef std::map<SailDimension, SailLimit> SailAdjustments;
+typedef std::map<SailDimension, Adjustment> SailAdjustments;
 
 /** The CSailDef class holds the parameters that define a sail
  *  and its default values.

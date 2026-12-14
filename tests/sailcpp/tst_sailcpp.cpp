@@ -49,7 +49,9 @@
 #include "sailwriter-hand.h"
 #include "sailwriter-txt.h"
 
+Q_DECLARE_METATYPE(CRigDef)
 Q_DECLARE_METATYPE(CSailDef)
+Q_DECLARE_METATYPE(RigAdjustments)
 Q_DECLARE_METATYPE(SailAdjustments)
 
 /** Returns the largest distance between the sides of a panel at its corners.
@@ -239,6 +241,10 @@ private slots:
     void testAdjustDimensions();
     void testAdjustDimensionsSamples();
     void testAdjustDimensionsWing();
+    void testAdjustRig_data();
+    void testAdjustRig();
+    void testAdjustRigHoist();
+    void testAdjustRigWithoutSpreaders();
     void testCarlson();
     void testDevelop();
     void testDxf();
@@ -619,6 +625,136 @@ void tst_SailCpp::testAdjustDimensionsWing()
     QCOMPARE(def.gaffR, 0.0);
     QCOMPARE(def.leechL, 5000.0);
     QCOMPARE(def.footR, 0.0);
+}
+
+void tst_SailCpp::testAdjustRig_data()
+{
+    QTest::addColumn<CRigDef>("def");
+    QTest::addColumn<RigAdjustments>("adjustments");
+
+    const CRigDef rig;
+    QTest::newRow("rig") << rig << RigAdjustments();
+
+    // Change a single dimension of a rig without spreaders.
+    const struct {
+        const char *name;
+        real CRigDef::*value;
+        RigDimension dimension;
+        real tooLow;
+        real tooHigh;
+    } rows[] = {
+        { "fore triangle base", &CRigDef::foreJ, RIG_FORETRIANGLE_BASE, 649, 13001 },
+        { "mast width", &CRigDef::MWidth, MAST_WIDTH, 27, 141 },
+        { "mast rake", &CRigDef::MRakeM, MAST_RAKE, -1601, 1601 },
+        { "mainsail tack height", &CRigDef::BAD, MAINSAIL_TACK_HEIGHT, -1, 4001 },
+        { "mainsail head height", &CRigDef::HAD, MAINSAIL_HEAD_HEIGHT, 759, 8001 },
+        { "cap shroud height", &CRigDef::CSH, CAP_SHROUD_HEIGHT, 4874, 8001 },
+    };
+    for (const auto &row : rows) {
+        // The limits of the spreaders depend on the height of the cap shroud.
+        CRigDef def = rig;
+        def.SPNB = 0;
+        def.LSB = 800;
+        def.*row.value = row.tooLow;
+        QTest::addRow("%s too low", row.name) << def << RigAdjustments{ { row.dimension, TOO_LOW } };
+        def.*row.value = row.tooHigh;
+        QTest::addRow("%s too high", row.name) << def << RigAdjustments{ { row.dimension, TOO_HIGH } };
+    }
+
+    CRigDef mast = rig;
+    mast.MHeight = 11701;
+    QTest::newRow("mast height too high") << mast << RigAdjustments{ { MAST_HEIGHT, TOO_HIGH } };
+    mast.MHeight = 6499;
+    mast.HAD = 6000;
+    mast.CSH = 6500;
+    QTest::newRow("mast height too low") << mast << RigAdjustments{ { MAST_HEIGHT, TOO_LOW } };
+    mast = rig;
+    mast.MRnd = 801;
+    QTest::newRow("mast round too high") << mast << RigAdjustments{ { MAST_ROUND, TOO_HIGH } };
+    mast = rig;
+    mast.MCord = 39;
+    mast.MWidth = 20;
+    QTest::newRow("mast cord too low") << mast << RigAdjustments{ { MAST_CORD, TOO_LOW } };
+    mast.MCord = 801;
+    mast.MWidth = 200;
+    QTest::newRow("mast cord too high") << mast << RigAdjustments{ { MAST_CORD, TOO_HIGH } };
+
+    CRigDef shrouds = rig;
+    shrouds.CSB = 399;
+    QTest::newRow("cap shroud base too low") << shrouds << RigAdjustments{ { CAP_SHROUD_BASE, TOO_LOW } };
+    shrouds.CSB = 801;
+    QTest::newRow("cap shroud base too high") << shrouds << RigAdjustments{ { CAP_SHROUD_BASE, TOO_HIGH } };
+    shrouds.LSB = 1401;
+    shrouds.CSB = 1500;
+    QTest::newRow("lower shroud base too high") << shrouds << RigAdjustments{ { LOWER_SHROUD_BASE, TOO_HIGH } };
+    shrouds.LSB = 174;
+    shrouds.CSB = 300;
+    QTest::newRow("lower shroud base too low") << shrouds << RigAdjustments{ { LOWER_SHROUD_BASE, TOO_LOW } };
+
+    // Spreaders which are too low, then too high.
+    const struct {
+        unsigned int spreader;
+        RigDimension dimension;
+        real tooLow;
+        real tooHigh;
+    } spreaders[] = {
+        { 1, SPREADER_HEIGHT_1, 2333, 4667 },
+        { 2, SPREADER_HEIGHT_2, 3533, 5267 },
+        { 3, SPREADER_HEIGHT_3, 4733, 7001 },
+    };
+    for (const auto &row : spreaders) {
+        CRigDef def = rig;
+        def.SPNB = row.spreader;
+        def.SPH[row.spreader] = row.tooLow;
+        QTest::addRow("spreader %u too low", row.spreader) << def << RigAdjustments{ { row.dimension, TOO_LOW } };
+        def.SPH[row.spreader] = row.tooHigh;
+        QTest::addRow("spreader %u too high", row.spreader) << def << RigAdjustments{ { row.dimension, TOO_HIGH } };
+    }
+
+    CRigDef number = rig;
+    number.SPNB = 4;
+    QTest::newRow("too many spreaders") << number << RigAdjustments{ { SPREADER_NUMBER, TOO_HIGH } };
+}
+
+void tst_SailCpp::testAdjustRig()
+{
+    QFETCH(CRigDef, def);
+    QFETCH(RigAdjustments, adjustments);
+
+    QCOMPARE(adjustDimensions(def), adjustments);
+
+    // The adjusted dimensions are within limits.
+    QCOMPARE(adjustDimensions(def), RigAdjustments());
+}
+
+/** Checks the fore triangle hoist, which all the other limits depend on.
+ */
+void tst_SailCpp::testAdjustRigHoist()
+{
+    CRigDef def;
+    def.foreI = 0;
+    QCOMPARE(adjustDimensions(def).at(RIG_FORETRIANGLE_HOIST), TOO_LOW);
+    QCOMPARE(def.foreI, 100.0);
+    QCOMPARE(adjustDimensions(def), RigAdjustments());
+
+    def.foreI = std::numeric_limits<real>::quiet_NaN();
+    QCOMPARE(adjustDimensions(def).at(RIG_FORETRIANGLE_HOIST), TOO_HIGH);
+    QCOMPARE(def.foreI, 100000.0);
+    QCOMPARE(adjustDimensions(def), RigAdjustments());
+}
+
+/** Checks the dimensions which are calculated for a rig.
+ */
+void tst_SailCpp::testAdjustRigWithoutSpreaders()
+{
+    CRigDef def;
+    def.MRakeM = 800;
+    def.SPNB = 0;
+    def.LSB = 800;
+    QCOMPARE(adjustDimensions(def), RigAdjustments());
+    QCOMPARE(def.MRakeD, radiansToDegrees(std::atan(0.1)));
+    QCOMPARE(def.MBase, 1350.0);
+    QCOMPARE(def.CSB, def.LSB);
 }
 
 void tst_SailCpp::testCarlson()

@@ -18,9 +18,8 @@
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
-#include "geocpp/geocpp.h"
+#include "sailcalc.h"
 #include "saildef.h"
 
 
@@ -76,28 +75,6 @@ CSailDef::CSailDef()
     nbSections = 5;      // radial sections
     nbGores = 5;         // radial gores
     nbLuffGores = 2;   // luff gores
-}
-
-static const real NO_MINIMUM = -std::numeric_limits<real>::infinity();
-
-/** Adjusts a dimension if it is out of limits.
- *
- * @param adjustments the adjustment is added to this list
- * @param dimension the dimension to check
- * @param value the value of the dimension
- * @param min the minimum value, rounded up if it is used
- * @param max the maximum value, rounded down if it is used, or if the value is not a number
- */
-template <typename T>
-static void limit(SailAdjustments &adjustments, SailDimension dimension, T &value, real min, real max)
-{
-    if (value < min) {
-        value = std::ceil(min);
-        adjustments[dimension] = TOO_LOW;
-    } else if (std::isnan(value) || value > max) {
-        value = std::floor(max);
-        adjustments[dimension] = TOO_HIGH;
-    }
 }
 
 /** Adjusts the dimensions of the boat and the position of the tack.

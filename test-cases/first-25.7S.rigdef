@@ -24,7 +24,7 @@
   <real value="1100" name="SPW1" />
   <real value="450" name="SPW2" />
   <real value="300" name="SPW3" />
-  <real value="0" name="BAD" />
-  <real value="10" name="HAD" />
+  <real value="800" name="BAD" />
+  <real value="10600" name="HAD" />
  </CRigDef>
 </CSailDoc>

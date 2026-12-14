@@ -725,10 +725,6 @@
         <translation>Les panneaux de cette voile ne peuvent pas être calculés. Vérifiez ses dimensions et la largeur du tissu, ou essayez une autre coupe.</translation>
     </message>
     <message>
-        <source>These dimensions were out of limits and have been adjusted: %1.</source>
-        <translation>Ces dimensions étaient hors limites et ont été ajustées&#xa0;: %1.</translation>
-    </message>
-    <message>
         <source>Sail corners coordinates</source>
         <translation>Coordonnées des coins de la voile</translation>
     </message>
@@ -1351,6 +1347,10 @@
     <message>
         <source>Sail definitions</source>
         <translation>Définitions de voiles</translation>
+    </message>
+    <message>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Ces dimensions étaient hors limites et ont été ajustées&#xa0;: %1.</translation>
     </message>
 </context>
 </TS>

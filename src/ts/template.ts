@@ -725,10 +725,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>These dimensions were out of limits and have been adjusted: %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Sail corners coordinates</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1350,6 +1346,10 @@
     </message>
     <message>
         <source>Sail definitions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

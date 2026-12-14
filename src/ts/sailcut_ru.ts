@@ -727,10 +727,6 @@
         <translation>Невозможно рассчитать панели этого паруса. Проверьте размеры и ширину ткани или попробуйте другой крой.</translation>
     </message>
     <message>
-        <source>These dimensions were out of limits and have been adjusted: %1.</source>
-        <translation>Эти размеры выходили за допустимые пределы и были изменены: %1.</translation>
-    </message>
-    <message>
         <source>Sail corners coordinates</source>
         <translation>Координаты углов паруса</translation>
     </message>
@@ -1355,6 +1351,10 @@
     <message>
         <source>Sail definitions</source>
         <translation>Характеристики парусов</translation>
+    </message>
+    <message>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Эти размеры выходили за допустимые пределы и были изменены: %1.</translation>
     </message>
 </context>
 </TS>

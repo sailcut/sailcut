@@ -725,10 +725,6 @@
         <translation>Não é possível calcular os painéis desta vela. Verifique as dimensões e a largura do tecido, ou experimente outro corte.</translation>
     </message>
     <message>
-        <source>These dimensions were out of limits and have been adjusted: %1.</source>
-        <translation>Estas dimensões estavam fora dos limites e foram ajustadas: %1.</translation>
-    </message>
-    <message>
         <source>Sail corners coordinates</source>
         <translation>Coordenadas dos punhos da vela</translation>
     </message>
@@ -1351,6 +1347,10 @@
     <message>
         <source>Sail definitions</source>
         <translation>Definições de velas</translation>
+    </message>
+    <message>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Estas dimensões estavam fora dos limites e foram ajustadas: %1.</translation>
     </message>
 </context>
 </TS>

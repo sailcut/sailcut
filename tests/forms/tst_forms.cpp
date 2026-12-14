@@ -18,6 +18,7 @@
 
 #include <QApplication>
 #include <QLineEdit>
+#include <QSpinBox>
 #include <QtTest>
 
 #include "formrigdef.h"
@@ -35,12 +36,57 @@ class tst_Forms : public QObject
     Q_OBJECT
 
 private slots:
+    void testRigDefAdjusted();
+    void testRigDefSpreaders();
     void testRigDefTyping();
     void testRigDefUnchanged();
     void testSailDefAdjusted();
     void testSailDefFractions();
     void testSailDefUnchanged();
 };
+
+/** Checks that the dimensions which are out of limits are adjusted and highlighted.
+ */
+void tst_Forms::testRigDefAdjusted()
+{
+    CRigDef def;
+    CFormRigDef form(nullptr, &def);
+    const QColor normal = textColor(form, "txt_MH");
+    form.findChild<QLineEdit*>("txt_foreJ")->clear();
+    form.findChild<QLineEdit*>("txt_MC")->setText("900");
+
+    const RigAdjustments expected = { { RIG_FORETRIANGLE_BASE, TOO_LOW }, { MAST_CORD, TOO_HIGH }, { MAST_WIDTH, TOO_LOW } };
+    QCOMPARE(form.check(), expected);
+    QCOMPARE(form.findChild<QLineEdit*>("txt_foreJ")->text(), QString("650"));
+    QCOMPARE(form.findChild<QLineEdit*>("txt_MC")->text(), QString("800"));
+    QCOMPARE(textColor(form, "txt_foreJ"), QColor(Qt::magenta));
+    QCOMPARE(textColor(form, "txt_MC"), QColor(Qt::red));
+    QCOMPARE(textColor(form, "txt_MH"), normal);
+
+    // The adjusted dimensions are accepted.
+    QCOMPARE(form.check(), RigAdjustments());
+    QCOMPARE(textColor(form, "txt_MC"), normal);
+}
+
+/** Checks that only the fields of the spreaders which are used can be edited.
+ */
+void tst_Forms::testRigDefSpreaders()
+{
+    CRigDef def;
+    def.SPNB = 2;
+    CFormRigDef form(nullptr, &def);
+    QVERIFY(form.findChild<QLineEdit*>("txt_SPH2")->isEnabled());
+    QVERIFY(form.findChild<QLineEdit*>("txt_SPW2")->isEnabled());
+    QVERIFY(!form.findChild<QLineEdit*>("txt_SPH3")->isEnabled());
+    QVERIFY(!form.findChild<QLineEdit*>("txt_SPW3")->isEnabled());
+
+    QSpinBox *number = form.findChild<QSpinBox*>("spinBox_SPNB");
+    number->setValue(0);
+    QVERIFY(!form.findChild<QLineEdit*>("txt_SPH1")->isEnabled());
+    number->setValue(3);
+    QVERIFY(form.findChild<QLineEdit*>("txt_SPH1")->isEnabled());
+    QVERIFY(form.findChild<QLineEdit*>("txt_SPH3")->isEnabled());
+}
 
 /** Checks that a dimension can be typed one digit at a time.
  */
@@ -68,7 +114,7 @@ void tst_Forms::testRigDefUnchanged()
     CFormRigDef form(nullptr, &def);
     QCOMPARE(form.findChild<QLineEdit*>("txt_BAD")->text(), QString("600"));
 
-    QVERIFY(form.check());
+    QCOMPARE(form.check(), RigAdjustments());
     QCOMPARE(def.MRndPos, expected.MRndPos);
     QCOMPARE(def.BAD, expected.BAD);
     QCOMPARE(def.HAD, expected.HAD);

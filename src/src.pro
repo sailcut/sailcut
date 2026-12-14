@@ -37,6 +37,7 @@ HEADERS += \
     sailcpp/saildef.h \
     sailcpp/sailmould.h \
     sailcpp/sailworker.h \
+    adjustments.h \
     app.h \
     boatdef-panel.h \
     document.h \
