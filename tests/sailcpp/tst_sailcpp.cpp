@@ -185,6 +185,7 @@ private slots:
     void testTriangles_data();
     void testTriangles();
     void testTxt();
+    void testWing();
     void testXml();
 };
 
@@ -845,6 +846,34 @@ void tst_SailCpp::testTxt()
     const QByteArray txt = toTxt(sail);
     QVERIFY(txt.startsWith("My sail\r\n===== CPanel : 0 ====\r\n"));
     QCOMPARE(txt.count("===== CPanel : "), 2);
+}
+
+/** Checks the second half of a wing, including with the narrowest cloth we accept.
+ */
+void tst_SailCpp::testWing()
+{
+    CSailDef def;
+    def.sailType = WING;
+    for (const real clothW : {def.clothW, def.leechL / 100 + 1}) {
+        def.clothW = clothW;
+        CPanelGroup flat, disp;
+        const CPanelGroup sail = CSailWorker(def).makeSail(flat, disp);
+        QCOMPARE(sail.size() % 2, 0);
+        QCOMPARE(flat.size(), sail.size());
+        QCOMPARE(disp.size(), sail.size());
+
+        const size_t half = sail.size() / 2;
+        CPanelGroup first, second;
+        for (size_t i = 0; i < half; i++) {
+            const CPoint3d point = sail[i].left.front();
+            QCOMPARE(sail[half + i].left.front(), CPoint3d(point.x(), -point.y(), point.z()));
+            first.push_back(disp[i]);
+            second.push_back(disp[half + i]);
+        }
+
+        // The developed halves must not overlap.
+        QVERIFY(second.boundingRect().min.y() > first.boundingRect().max.y());
+    }
 }
 
 /** Checks that an exported sail can be opened.
