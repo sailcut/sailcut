@@ -95,6 +95,10 @@ protected:
     enumEdgeType Edge;
      /** The intersection of a line defined by a point and a vector with an edge. */
     CPoint3d EdgeIntersect( const enumEdgeType &Edge, const CPoint3d &pt1, const CVector3d &v1 ) const;
+    /** Fills a panel's side with points which are all on the same edge. */
+    void fillSide( CSide &side, const CPoint3d &start, const CPoint3d &end, enumEdgeType edge, const CVector3d &v ) const;
+    /** Fills a panel's side which goes around a corner of the sail. */
+    void fillSide( CSide &side, const CPoint3d &start, const CPoint3d &corner, const CPoint3d &end, enumEdgeType lowerEdge, enumEdgeType upperEdge, const CVector3d &v ) const;
     /** The horizontal intersection with forward edge. */
     CPoint3d FwdIntersect( const CPoint3d &pt1 ) const;
     /** The horizontal intersection with aft edge. */
