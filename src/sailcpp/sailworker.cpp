@@ -83,6 +83,16 @@ static CPanel developNextPanel(const CPanel &panel, const std::vector<CVector3d>
     return developed;
 }
 
+/** Returns whether all the developed panels can be cut from the cloth.
+ */
+static bool fitCloth(const CPanelGroup &developed, real clothW)
+{
+    for (const CPanel &panel : developed)
+        if (panel.boundingRect().height() > clothW)
+            return false;
+    return true;
+}
+
 /** Returns a shorter distance to the next seam, so that the panel fits the cloth.
  *
  *  The distance is reduced by 80% of the excess of width + 1mm.
@@ -1503,78 +1513,28 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
                 npanel++;
             }
 
-            // luff side lower central
+            // Lower central panels, on both sides.
             pt0 = ( luffCatenary[nbSections] + leechCatenary[nbSections] ) * 0.5;
             ptFoot = EdgeIntersect( FOOT_EDGE,  ptCentre , CVector3d(ptCentre - pt0) );
-            a = int( (CVector3d (ptFoot - ptCentre).length()) / (clothW) );
-            if (a < 2)
-                a = 2;
+            // Intersections are less accurate when slanted, so put this point on the foot
+            // in the same way as the other points of the edge.
+            ptFoot = EdgeIntersect(FOOT_EDGE, ptFoot, footVP);
+            unsigned int footGores = std::max(2, int((ptFoot - ptCentre).length() / clothW));
 
-            for (j = 1 ; j <= a ; j++)
-            {   // from center to foot
-                pt1 = ptCentre + CVector3d (ptFoot - ptCentre) * (real(j-1) / a);
-                pt2 = tack;
-                pt3 = ptCentre + CVector3d (ptFoot - ptCentre) * (real(j) / a);
-                pt4 = pt2;
-
-                sail[npanel].left.fill( pt1 , pt3 );
-                sail[npanel].right.fill( pt2 , pt4 );
-                sail[npanel].bottom.fill( pt1 , pt2 );
-                sail[npanel].top.fill( pt3 , pt4 );
-
-                if ( j == a )
-                {
-                    for (k = 0; k < sail[npanel].top.size(); k++)
-                        sail[npanel].top[k] = EdgeIntersect(FOOT_EDGE, sail[npanel].top[k], CVector3d(ptFoot - ptCentre));
-                }
-
-                // compute Z
-                sail[npanel] = Zpanel(sail[npanel]);
-
-                // We develop the current panel
-                developed[npanel] = sail[npanel].develop(ALIGN_TOP);
-
-                // We add the seams and hems allowance
-                if ( j == a )
-                    developed[npanel].addHems(seamW, footHemW, 0, 0);
-                else
-                    developed[npanel].addHems(seamW, seamW, 0, 0);
-
-                nps[section]++;
-                npanel++;
+            // The seams, the foot round and the angle of the panels can make them wider
+            // than the cloth. Keep room for the panels which are left to lay.
+            CPanelGroup footSail, footDeveloped;
+            layRadialFoot(ptCentre, ptFoot, footGores, footSail, footDeveloped);
+            while (!fitCloth(footDeveloped, clothW) && npanel + 2 * footGores + centralGores + nbGores < MAX_PANELS)
+            {
+                footGores++;
+                layRadialFoot(ptCentre, ptFoot, footGores, footSail, footDeveloped);
             }
 
-            // leech side lower central
-            for (j = 1; j <= a; j++)
-            {   // from foot to center
-                pt1 = ptFoot + CVector3d ( ptCentre - ptFoot ) * (real(j-1) / a );
-                pt2 = clew;
-                pt3 = ptFoot + CVector3d ( ptCentre - ptFoot ) * (real(j) / a);
-                pt4 = pt2;
-
-                sail[npanel].left.fill( pt1, pt3 );
-                sail[npanel].right.fill( pt2, pt4 );
-                sail[npanel].bottom.fill( pt1, pt2 );
-                sail[npanel].top.fill( pt3, pt4 );
-
-                if ( j == 1 )
-                {
-                    for (k = 0; k < sail[npanel].bottom.size(); k++)
-                        sail[npanel].bottom[k] = EdgeIntersect(FOOT_EDGE, sail[npanel].bottom[k], CVector3d(ptFoot - ptCentre));
-                }
-
-                // compute Z
-                sail[npanel] = Zpanel(sail[npanel]);
-
-                // We develop the current panel
-                developed[npanel] = sail[npanel].develop(ALIGN_TOP);
-
-                // We add the seams and hems allowance
-                if ( j == 1 )
-                    developed[npanel].addHems(0, seamW, 0, footHemW);
-                else
-                    developed[npanel].addHems(0, seamW, 0, 0);
-
+            for (k = 0; k < footSail.size(); k++)
+            {
+                sail[npanel] = footSail[k];
+                developed[npanel] = footDeveloped[k];
                 nps[section]++;
                 npanel++;
             }
@@ -3053,3 +3013,54 @@ CPanel CSailWorker::Zpanel( const CPanel &p1 ) const
     return ret;
 }
 
+/** Creates the panels of a radial cut sail which go from the tack then from the clew
+ *  to the line between the centre of the lowest seam and the foot.
+ *
+ * @param centre the point at the centre of the lowest seam
+ * @param foot the point on the foot below it
+ * @param gores the number of panels on each side
+ * @param sail the CPanelGroup object that will hold the 3D panels
+ * @param developed the CPanelGroup object that will hold the developed panels
+ */
+void CSailWorker::layRadialFoot( const CPoint3d &centre, const CPoint3d &foot, unsigned int gores, CPanelGroup &sail, CPanelGroup &developed ) const
+{
+    const CVector3d step = (foot - centre) * (1 / real(gores));
+    sail.clear();
+    developed.clear();
+
+    for (unsigned int j = 0; j < 2 * gores; j++)
+    {
+        // Go from the centre to the foot on the luff side, then back on the leech side.
+        const bool isLuffSide = j < gores;
+        const CPoint3d corner = isLuffSide ? tack : clew;
+        const CPoint3d start = centre + step * (isLuffSide ? j : 2 * gores - j);
+        const CPoint3d end = isLuffSide ? start + step : start - step;
+
+        CPanel panel;
+        panel.left.fill(start, end);
+        panel.right.fill(corner, corner);
+        panel.bottom.fill(start, corner);
+        panel.top.fill(end, corner);
+
+        // The panels on either side of the foot's centre follow its round.
+        if (j == gores - 1)
+        {
+            for (CPoint3d &point : panel.top)
+                point = EdgeIntersect(FOOT_EDGE, point, footVP);
+        }
+        else if (j == gores)
+        {
+            for (CPoint3d &point : panel.bottom)
+                point = EdgeIntersect(FOOT_EDGE, point, footVP);
+        }
+
+        sail.push_back(Zpanel(panel));
+
+        CPanel flat = sail.back().develop(ALIGN_TOP);
+        if (isLuffSide)
+            flat.addHems(seamW, j == gores - 1 ? footHemW : seamW, 0, 0);
+        else
+            flat.addHems(0, seamW, 0, j == gores ? footHemW : 0);
+        developed.push_back(flat);
+    }
+}

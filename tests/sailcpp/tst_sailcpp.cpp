@@ -16,6 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
@@ -48,6 +49,18 @@
 #include "sailwriter-txt.h"
 
 Q_DECLARE_METATYPE(CSailDef)
+
+/** Returns the largest distance between the sides of a panel at its corners.
+ */
+static real cornerGap(const CPanel &panel)
+{
+    return std::max({
+        (panel.left.front() - panel.bottom.front()).length(),
+        (panel.left.back() - panel.top.front()).length(),
+        (panel.right.front() - panel.bottom.back()).length(),
+        (panel.right.back() - panel.top.back()).length(),
+    });
+}
 
 /** Returns whether all the points of a panel have valid coordinates.
  */
@@ -178,6 +191,7 @@ private slots:
     void testOpenFilter();
     void testPanelOutline();
     void testReadInvalidDocument();
+    void testRadialWidth();
     void testReadWriteFile();
     void testRotateNormalized();
     void testSaveError();
@@ -617,6 +631,32 @@ void tst_SailCpp::testMakeSail_data()
     def.leechHemW = 10;
     def.footHemW = 33;
     QTest::newRow("mitre2 deep foot round") << def;
+
+    // The foot is almost aligned with the line between its centre and the head.
+    def = CSailDef();
+    def.sailType = JIB;
+    def.sailCut = RADIAL;
+    def.LOA = 8300;
+    def.foreI = 9628;
+    def.foreJ = 2822;
+    def.tackX = 0;
+    def.tackY = 800;
+    def.rake = 2424;
+    def.luffL = 8619;
+    def.luffR = -146;
+    def.footL = 2154;
+    def.footR = 129;
+    def.leechL = 6550;
+    def.leechR = 124;
+    def.gaffL = 80;
+    def.gaffR = 0;
+    def.gaffDeg = 90;
+    def.clothW = 800;
+    def.seamW = 18;
+    def.hemsW = 19;
+    def.leechHemW = 13;
+    def.footHemW = 47;
+    QTest::newRow("radial steep foot") << def;
 }
 
 void tst_SailCpp::testMakeSail()
@@ -639,6 +679,8 @@ void tst_SailCpp::testMakeSail()
     QCOMPARE(disp.size(), sail.size());
     for (size_t i = 0; i < sail.size(); i++) {
         QVERIFY2(isFinite(sail[i]), qPrintable(QString("3D panel %1").arg(i)));
+        // The first panel of some wings is open.
+        QVERIFY2(def.sailType == WING || cornerGap(sail[i]) < 0.01, qPrintable(QString("3D panel %1 has a gap of %2 mm").arg(i).arg(cornerGap(sail[i]))));
         QVERIFY2(isFinite(flat[i]), qPrintable(QString("flat panel %1").arg(i)));
         QVERIFY2(isFinite(disp[i]), qPrintable(QString("display panel %1").arg(i)));
     }
@@ -704,6 +746,25 @@ void tst_SailCpp::testReadInvalidDocument()
     QVERIFY(panels.contains("\"SAIL\""));
     writeFile(filename, panels.replace("\"SAIL\"", "\"UNKNOWN\""));
     QCOMPARE(readPanelGroup(filename).type, SAIL);
+}
+
+/** Checks that the panels of a radial cut sail fit the cloth.
+ */
+void tst_SailCpp::testRadialWidth()
+{
+    CSailDef def;
+    def.sailCut = RADIAL;
+    for (const real clothW : {600, 700, 800}) {
+        def.clothW = clothW;
+        CPanelGroup flat, disp;
+        CSailWorker(def).makeSail(flat, disp);
+        for (const CPanel &panel : flat)
+            QVERIFY(panel.boundingRect().height() <= clothW);
+    }
+
+    // Most panels cannot fit the narrowest cloth we accept, stay below the maximum number.
+    def.clothW = def.leechL / 100 + 1;
+    QVERIFY(CSailWorker(def).makeSail().size() < 210);
 }
 
 void tst_SailCpp::testReadWriteFile()
