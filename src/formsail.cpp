@@ -30,8 +30,8 @@
 #include "sailwriter-hand.h"
 #include "sailwriter-svg.h"
 #include "sailwriter-txt.h"
+#include "savedialog.h"
 
-#include <QFileDialog>
 #include <QLayout>
 #include <QMenu>
 #include <QMessageBox>
@@ -145,18 +145,15 @@ bool CFormSail::write(const QString &filename)
  */
 void CFormSail::exportDialog(const CPanelGroup &group, const ExportFormat &format, ExportMode mode)
 {
-    const QString filter = format.description + " (*" + format.extension + ")";
-    QString filename = QFileDialog::getSaveFileName(this, tr("Save"), QString(), filter);
+    const QString filename = ::getSaveFileName(this, QString(), format.description, format.extension);
     if (filename.isNull())
         return;
-    if (!filename.endsWith(format.extension, Qt::CaseInsensitive))
-        filename += format.extension;
 
     try {
-        if (mode == ONE_FILE_PER_PANEL)
-            exportPanels(group, filename, format);
-        else
+        if (mode == SINGLE_FILE)
             exportSail(group, filename, format);
+        else if (confirmOverwrite(this, panelFileNames(group, filename, format)))
+            exportPanels(group, filename, format);
     } catch (write_error const&) {
         QMessageBox::information(this, tr("error"), tr("There was an error writing to the selected file."));
     }

@@ -186,7 +186,9 @@ void tst_SailCpp::testExportPanels()
     QVERIFY(root.mkpath("test.dxf.d"));
     const QDir dir(root.filePath("test.dxf.d"));
 
-    exportPanels(sail, dir.filePath(filename), { "DXF files", ".dxf", toDxf3d });
+    const ExportFormat format = { "DXF files", ".dxf", toDxf3d };
+    QCOMPARE(panelFileNames(sail, filename, format), expected);
+    exportPanels(sail, dir.filePath(filename), format);
     QCOMPARE(dir.entryList(QDir::Files, QDir::Name), expected);
     for (int i = 0; i < expected.size(); i++)
         QCOMPARE(readFile(dir.filePath(expected[i])), toDxf3d(CPanelGroup(sail[i])));
