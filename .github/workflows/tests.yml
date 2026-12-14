@@ -5,6 +5,7 @@ on: [push, pull_request]
 jobs:
 
   build:
+    name: build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -15,11 +16,14 @@ jobs:
           - os: macos-15
           - os: windows-latest
             arch: win64_mingw
+            # The compiler (MinGW 11.2.0) which was used to build Qt 6.5.
+            tools: tools_mingw90,qt.tools.win64_mingw900
     steps:
       - uses: actions/checkout@v7
       - uses: jurplel/install-qt-action@v4
         with:
           arch: ${{ matrix.arch }}
+          tools: ${{ matrix.tools }}
           version: 6.5.*
       - uses: msys2/setup-msys2@v2
         id: msys2
