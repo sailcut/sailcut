@@ -300,6 +300,7 @@ private slots:
     void testAdjustRigHoist();
     void testAdjustRigWithoutSpreaders();
     void testCarlson();
+    void testCornerNormals();
     void testDevelop();
     void testDxf();
     void testExportPanels_data();
@@ -917,6 +918,23 @@ void tst_SailCpp::testCarlson()
     QCOMPARE(carlson.count("\r\ndraw            56\r\n"), panelCount);
     QCOMPARE(carlson.count("\r\ncut             56\r\n"), panelCount);
     QVERIFY(!carlson.contains("\r\r\n"));
+}
+
+/** Checks that the normals of two triangles are averaged where they meet.
+ */
+void tst_SailCpp::testCornerNormals()
+{
+    // The triangles have the same area and are perpendicular.
+    const CPoint3d start(0, 0, 0), end(0, 1000, 0);
+    const CTriangle facingZ = {start, end, CPoint3d(-1000, 0, 0)};
+    const CTriangle facingX = {end, start, CPoint3d(0, 0, -1000)};
+    const CVector3d x(1, 0, 0), z(0, 0, 1), average = (x + z).normalized();
+
+    const std::vector<CVector3d> normals = cornerNormals({facingZ, facingX});
+    const std::vector<CVector3d> expected = {average, average, z, average, average, x};
+    QCOMPARE(normals.size(), expected.size());
+    for (size_t i = 0; i < normals.size(); i++)
+        QVERIFY(qFuzzyCompare(normals[i], expected[i]));
 }
 
 /** Checks that the ends of a bent panel are straight once it is flat.

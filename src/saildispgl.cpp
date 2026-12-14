@@ -25,19 +25,40 @@
 #include "saildispgl.h"
 
 static const char* vertexShader =
+    "attribute mediump vec3 normalAttr;\n"
     "attribute mediump vec4 posAttr;\n"
     "uniform mediump mat4 matrixAttr;\n"
+    "varying mediump vec3 normal;\n"
     "void main()\n"
     "{\n"
+    "   normal = normalAttr;\n"
     "   gl_Position = matrixAttr * posAttr;\n"
     "}\n";
 
+// The light stays above the left shoulder of the viewer when the object is rotated.
+// Both sides of a panel can be visible, so light the one which faces the viewer.
+// Surfaces which face away from the light still get some, to show how they curve.
 static const char* fragmentShader =
     "uniform mediump vec4 colorAttr;\n"
+    "varying mediump vec3 normal;\n"
     "void main()\n"
     "{\n"
-    "     gl_FragColor = colorAttr;\n"
+    "     mediump vec3 light = normalize(vec3(-0.6, 0.4, 0.7));\n"
+    "     mediump vec3 facing = normalize(normal.z < 0.0 ? -normal : normal);\n"
+    "     mediump float brightness = 0.55 + 0.45 * dot(facing, light);\n"
+    "     gl_FragColor = vec4(brightness * colorAttr.rgb, colorAttr.a);\n"
     "}\n";
+
+
+/** Returns the coordinates of some vectors in the format which OpenGL expects.
+ */
+static std::vector<GLfloat> toCoordinates(const std::vector<CVector3d> &vectors)
+{
+    std::vector<GLfloat> coordinates;
+    for (const CVector3d &vector : vectors)
+        coordinates.insert(coordinates.end(), {GLfloat(vector.x()), GLfloat(vector.y()), GLfloat(vector.z())});
+    return coordinates;
+}
 
 
 /** Construct an OpenGL view area.
@@ -55,16 +76,22 @@ CSailDispGL::CSailDispGL(QWidget * parent)
  */
 void CSailDispGL::draw( const CPanel &panel )
 {
-    std::vector<GLfloat> coordinates;
-    for (const CTriangle &triangle : panel.triangles())
-        for (const CPoint3d &point : triangle)
-            coordinates.insert(coordinates.end(), {GLfloat(point.x()), GLfloat(point.y()), GLfloat(point.z())});
+    const std::vector<CTriangle> triangles = panel.triangles();
+    std::vector<CPoint3d> corners;
+    for (const CTriangle &triangle : triangles)
+        corners.insert(corners.end(), triangle.begin(), triangle.end());
 
-    const int pointSize = 3;
+    const std::vector<GLfloat> positions = toCoordinates(corners);
+    const std::vector<GLfloat> normals = toCoordinates(cornerNormals(triangles));
+
+    const int vectorSize = 3;
+    program->enableAttributeArray(normalAttr);
     program->enableAttributeArray(posAttr);
-    program->setAttributeArray(posAttr, coordinates.data(), pointSize);
-    glDrawArrays(GL_TRIANGLES, 0, coordinates.size() / pointSize);
+    program->setAttributeArray(normalAttr, normals.data(), vectorSize);
+    program->setAttributeArray(posAttr, positions.data(), vectorSize);
+    glDrawArrays(GL_TRIANGLES, 0, corners.size());
     program->disableAttributeArray(posAttr);
+    program->disableAttributeArray(normalAttr);
 }
 
 
@@ -121,6 +148,7 @@ void CSailDispGL::initializeGL()
 
     colorAttr = program->uniformLocation("colorAttr");
     matrixAttr = program->uniformLocation("matrixAttr");
+    normalAttr = program->attributeLocation("normalAttr");
     posAttr = program->attributeLocation("posAttr");
 }
 
