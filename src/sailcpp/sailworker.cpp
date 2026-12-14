@@ -72,6 +72,43 @@ static CPanelGroup prepareDisplaySail(const CPanelGroup &flatsail, real vertical
 }
 
 
+/** Develops a panel, moving the points of its bottom edge by the same amount as
+ *  when the top edge of the previous panel was straightened, so that their seam matches.
+ */
+static CPanel developNextPanel(const CPanel &panel, const std::vector<CVector3d> &deviation)
+{
+    CPanel developed = panel.develop(ALIGN_BOTTOM);
+    for (size_t i = 1; i + 1 < developed.bottom.size(); i++)
+        developed.bottom[i] = developed.bottom[i] + deviation[i];
+    return developed;
+}
+
+/** Returns a shorter distance to the next seam, so that the panel fits the cloth.
+ *
+ *  The distance is reduced by 80% of the excess of width + 1mm.
+ */
+static real reduceStep(real step, real excess)
+{
+    return step - 0.8 * excess - 1;
+}
+
+/** Straightens the top edge of a developed panel.
+ *
+ * @return how much each point was moved
+ */
+static std::vector<CVector3d> straightenTopEdge(CPanel &panel)
+{
+    CSide &top = panel.top;
+    std::vector<CVector3d> deviation(top.size());
+    const CVector3d normal = rotateNormalized(M_PI/2, top.back() - top.front());
+    for (size_t i = 1; i + 1 < top.size(); i++)
+    {
+        deviation[i] = normal * -CVector3d::dotProduct(CVector3d(top[i] - top.front()), normal);
+        top[i] = top[i] + deviation[i];
+    }
+    return deviation;
+}
+
 /**
  *  The constructor does some preliminary calculations to set
  *  internal variables.
@@ -248,7 +285,7 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
     unsigned int npl = lay[0].right.size();   // number of right/left points
     unsigned int npb = lay[0].bottom.size();  // number of bottom/top points
 
-    unsigned int j = 0, k = 0, cnt = 0;
+    unsigned int k = 0, cnt = 0;
     bool flag = false;  // to check if top of sail is reached
 
     /* create arrays t1 and t2 of type of intersection of upper seam
@@ -267,18 +304,9 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
     else  // define seamV as the vector perpendicular to the leech vector (peak-clew)
         seamV = leechVP;  // for classical cross cut
 
-    /* create variables for the development and edge corrections */
-    CPoint3d top(0, 0, 0);
-    CPoint3d bot(0, 0, 0);
-    CVector3d v(0, 0, 0);
-    CVector3d vb(0, 0, 0);
-    CVector3d vk(0, 0, 0);
-
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation;
-    deviation.resize(npb);
-    std::vector<CVector3d> deviaPrev;
-    deviaPrev.resize(npb);
+    std::vector<CVector3d> deviation(npb);
+    std::vector<CVector3d> deviaPrev(npb);
 
     /* Other edge hem width */
     real luffHemW = hemsW;
@@ -294,14 +322,16 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
 
     for (npanel = 1 ; npanel < MAX_PANELS -1 ; npanel++)
     {
-        real exc = 0; // current excess of width
-        real exb = 0; // total correction
+        // Current excess of width.
+        real exc = 0;
+        // Distance to the next seam.
+        real step = clothW - seamW;
         cnt = 0; // counter of iterations
 
         do  /* Loop for optimising the seam position to fit cloth width */
         {
             cnt++;
-            p2[npanel] = p2[npanel-1] + (clothW - seamW - exb) * leechV.normalized();
+            p2[npanel] = p2[npanel-1] + step * leechV.normalized();
             t2[npanel] = LeechIntersection;
             seamL = CSubSpace::line( p2[npanel] , seamV );
 
@@ -314,34 +344,24 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
                 { // previous seam on foot
                     p1[npanel] = head;
                     t1[npanel] = LuffIntersection;
-                    // left points on foot-tack-luff
-                    lay[npanel-1].left.fill(p1[npanel-1], tack, p1[npanel]);
-                    for (k = 0 ; k < npl / 2 ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k] , seamV);
-                    for (k = npl / 2 +1 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k] , seamV);
+                    // Left points on foot-tack-luff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], tack, p1[npanel], FOOT_EDGE, LUFF_EDGE, seamV);
                 }
                 else if (t1[npanel-1] == LuffIntersection)
                 { // left points on luff
                     p1[npanel] = head;
                     t1[npanel] = LuffIntersection;
-                    lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-                    for (k = 0 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
                 }
                 else
                 { // left points on gaff
                     p1[npanel] = p1[npanel-1];
                     t1[npanel] = GaffIntersection;
-                    lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-                    for (k = 0 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], seamV);
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
                 }
 
-                // fill right points on leech
-                lay[npanel-1].right.fill(p2[npanel-1],p2[npanel]);
-                for (k = 0 ; k < npl ; k++)
-                    lay[npanel-1].right[k]=EdgeIntersect( LEECH_EDGE, lay[npanel-1].right[k], seamV);
+                // Fill right points on leech.
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
 
                 // fill bottom points
                 lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
@@ -392,38 +412,29 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
                 *  on t1 for the top side and bottom side
                 */
                 if (t1[npanel-1] == FootIntersection && t1[npanel] == FootIntersection)
-                {   // full foot
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], seamV);
+                {
+                    // Full foot.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], FOOT_EDGE, seamV);
                 }
                 else if (t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection)
-                {   // full luff
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k] , seamV);
+                {
+                    // Full luff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
                 }
                 else if (t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection)
-                {   // full gaff
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k] , seamV);
+                {
+                    // Full gaff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
                 }
                 else if (t1[npanel-1] == FootIntersection && t1[npanel] == LuffIntersection)
-                {   // foot-tack-luff
-                    lay[npanel-1].left.fill(p1[npanel-1], tack, p1[npanel]);
-                    for (k = 0 ; k < npl / 2 ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], seamV);
-                    for (k = npl / 2 +1 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
+                {
+                    // Foot-tack-luff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], tack, p1[npanel], FOOT_EDGE, LUFF_EDGE, seamV);
                 }
                 else if (t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection)
-                {   // luff-head-gaff
-                    lay[npanel-1].left.fill(p1[npanel-1], head, p1[npanel]);
-                    for (k = 0 ; k < npl/2 ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
-                    for (k = npl / 2 +1 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], seamV);
+                {
+                    // Luff-head-gaff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], head, p1[npanel], LUFF_EDGE, GAFF_EDGE, seamV);
                 } // end IF ELSE for left side
 
                 /* Below is the code for the intermediate points of the right side
@@ -433,9 +444,7 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
                 if (CVector3d::dotProduct(p2[npanel] - p2[npanel-1], leechV) < 0)
                     p2[npanel] = p2[npanel-1];
 
-                lay[npanel-1].right.fill(p2[npanel-1] , p2[npanel]);
-                for (k = 0 ; k < npl ; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LEECH_EDGE, lay[npanel-1].right[k], seamV);
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
 
                 /* Below is the code for the intermediate points of the top and bottom sides.
                 *  The first point is identical to the last point of the left side
@@ -477,30 +486,14 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
 #endif
 
             /** Develop the current panel */
-            if ( npanel == 1 ) {
+            if ( npanel == 1 )
                 dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
-            }
-            else {
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_BOTTOM);
-                // add deviation of previous panel top edge to bottom edge
-                for (k = 1; k < npb-1; k ++)
-                    dev[npanel-1].bottom[k] = dev[npanel-1].bottom[k] + deviaPrev[k];
-            }
+            else
+                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
 
-            /**  Compute and store the deviation of top edge of
-            *   the developed panel and straighten this top edge
-            *   except if this is the top panel
-            */
-            if ( flag == false ) {
-                vb= rotateNormalized(M_PI/2, dev[npanel-1].top[npb-1] - dev[npanel-1].top[0]);
-                for (k = 1 ; k < npb -1 ; k ++)
-                {
-                    vk = CVector3d (dev[npanel-1].top[k] - dev[npanel-1].top[0]);
-                    v = vb * -CVector3d::dotProduct(vk, vb);
-                    deviation[k] = v;
-                    dev[npanel-1].top[k] = dev[npanel-1].top[k] + deviation[k];
-                }
-            }
+            /* Straighten the top edge, except if this is the last panel. */
+            if ( flag == false )
+                deviation = straightenTopEdge(dev[npanel-1]);
 
             /** Add the seam and hems allowance */
             if ( npanel == 1 ) {
@@ -518,8 +511,7 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
             /* Check the width of developed panel and store the excess */
             exc = dev[npanel-1].boundingRect().height() - clothW;
 
-            /* Sum previous correction + 80% of current excess of width + 1mm */
-            exb += 0.8 * exc + 1;
+            step = reduceStep(step, exc);
         }
         while ( exc > 0  &&  cnt < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
@@ -539,26 +531,14 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
     if ( npanel == MAX_PANELS-1 )
         throw layout_error("CSailWorker::Layout0 : MAX_PANELS without reaching head, do increase cloth width ");
 
-    /* Copy the sails for 3D display */
-    CPanelGroup sail(npanel);
-
-    for (j = 0 ; j < npanel ; j ++)
-        sail[j] = lay[j];
-
-
-    /** Create the displays version of the developed sail  */
-
-    /* Copy the developed sail */
-    flatsail = CPanelGroup(npanel);
-
-    for (j = 0 ; j < npanel ; j++)
-    {
-        flatsail[j] = dev[j];
-    }
+    /* Drop the unused panels. */
+    lay.resize(npanel);
+    dev.resize(npanel);
+    flatsail = dev;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 20, RotatePanels);
 
-    return sail;
+    return lay;
 } /* end layout0 = cross cut or horizontal //////////////// */
 
 
@@ -585,7 +565,7 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
     unsigned int npl = lay[0].right.size();  // number of right/left points
     unsigned int npb = lay[0].bottom.size(); // number of bottom/top points
 
-    unsigned int j = 0, k = 0, cnt = 0;
+    unsigned int k = 0, cnt = 0;
     bool flag = false;
 
     /* create arrays t1 and t2 of type of intersection
@@ -602,18 +582,9 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
     CVector3d seamVT; // seam vector twisted
     CSubSpace seamLT; // seam line twisted
 
-    /* create variables for the development and edge corrections */
-    CPoint3d top(0, 0, 0);
-    CPoint3d bot(0, 0, 0);
-    CVector3d v(0, 0, 0);
-    CVector3d vb(0, 0, 0);
-    CVector3d vk(0, 0, 0);
-
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation;
-    deviation.resize(npb);
-    std::vector<CVector3d> deviaPrev;
-    deviaPrev.resize(npb);
+    std::vector<CVector3d> deviation(npb);
+    std::vector<CVector3d> deviaPrev(npb);
 
     /* seam 0 is on the foot of the sail ending at the clew */
     p1[0] = tack; // initialised at tack point
@@ -628,15 +599,17 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
     /** Start laying the panels from foot upward to the peak */
     for (npanel = 1; npanel < MAX_PANELS-1; npanel++)
     {
-        real exb = 0; // total correction
-        real exc = 0; // current excess of width
+        // Current excess of width.
+        real exc = 0;
+        // Distance to the next seam.
+        real step = clothW - seamW;
         cnt = 0;
 
         /* Loop for optimising the seam position to fit cloth width */
         do
         {
             cnt++;
-            p2[npanel] = p2[npanel-1] + leechV.normalized() * (clothW - seamW - exb);
+            p2[npanel] = p2[npanel-1] + leechV.normalized() * step;
             t2[npanel] = LeechIntersection;
             seamL = CSubSpace::line( p2[npanel] , seamV );
 
@@ -650,23 +623,17 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
                 { // left points on luff
                     p1[npanel] = head;
                     t1[npanel] = LuffIntersection;
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0; k < npl; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
                 }
                 else
                 { // left points on gaff
                     p1[npanel] = p1[npanel-1];
                     t1[npanel] = GaffIntersection;
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0; k < npl; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], seamV);
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
                 }
 
-                // fill right points on leech
-                lay[npanel-1].right.fill(p2[npanel-1] , p2[npanel]);
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LEECH_EDGE, lay[npanel-1].right[k], seamV);
+                // Fill right points on leech.
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
 
                 // fill bottom points
                 lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
@@ -720,25 +687,19 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
                  *  on t1 for the top side and bottom side
                  */
                 if (t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection)
-                { // full luff
-                    lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-
-                    for (k = 0; k < npl; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamVT);
+                {
+                    // Full luff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamVT);
                 }
                 else if (t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection)
-                { // full gaff
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0; k < npl; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], seamV);
+                {
+                    // Full gaff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
                 }
                 else if (t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection)
-                { // luff-head-gaff
-                    lay[npanel-1].left.fill(p1[npanel-1] , head, p1[npanel]);
-                    for (k = 0; k < npl/2; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
-                    for (k = npl/2 +1; k < npl; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], seamV);
+                {
+                    // Luff-head-gaff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], head, p1[npanel], LUFF_EDGE, GAFF_EDGE, seamV);
                 }
 
                 /*  Compute the intermediate points of the right side
@@ -748,9 +709,7 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
                 if (CVector3d::dotProduct(p2[npanel] - p2[npanel-1], leechV) < 0)
                     p2[npanel] = p2[npanel-1];
 
-                lay[npanel-1].right.fill(p2[npanel-1] , p2[npanel]);
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LEECH_EDGE, lay[npanel-1].right[k], seamV);
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
 
                 /*  Compute the intermediate points of the top and bottom sides.
                  *  The first point is identical to the last point of the left side
@@ -783,26 +742,11 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
             if ( npanel == 1 )
                 dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
             else
-            {
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_BOTTOM);
-                // add deviation of previous panel top edge to this bottom edge
-                for (k = 1 ; k < npb-1 ; k++)
-                    dev[npanel-1].bottom[k] = dev[npanel-1].bottom[k] + deviaPrev[k];
-            }
+                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
 
-            /*  Compute and store the deviation of top edge of developed panel
-             *  and straighten this top edge Except if this is the top panel. */
-            if (flag == false)
-            {
-                vb= rotateNormalized(M_PI/2, dev[npanel-1].top[npb-1] - dev[npanel-1].top[0]);
-                for (k = 1 ; k < npb-1 ; k++)
-                {
-                    vk = CVector3d (dev[npanel-1].top[k] - dev[npanel-1].top[0]);
-                    v = vb * -CVector3d::dotProduct(vk, vb);
-                    deviation[k] = v;
-                    dev[npanel-1].top[k] = dev[npanel-1].top[k] + deviation[k];
-                }
-            }
+            /* Straighten the top edge, except if this is the last panel. */
+            if ( flag == false )
+                deviation = straightenTopEdge(dev[npanel-1]);
 
             /* Add the seam and hems allowance */
             if (npanel == 1)
@@ -830,8 +774,7 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
             /* Check the width of developed panel */
             exc = dev[npanel-1].boundingRect().height() - clothW;
 
-            /* Sum previous correction + 80% of current excess of width + 1mm */
-            exb += 0.8 * exc + 1;
+            step = reduceStep(step, exc);
         }
         while ( exc > 0 && cnt < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
@@ -850,20 +793,14 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
     if (npanel == MAX_PANELS-1)
         throw layout_error("CSailWorker::LayoutTwist -5 : MAX_PANELS without reaching head, do increase cloth width ");
 
-    /* Copy the sails for display */
-    CPanelGroup sail(npanel);
-    for (j = 0; j < npanel; j++)
-        sail[j] = lay[j];
-
-    /* Copy the developed sail */
-    flatsail = CPanelGroup(npanel);
-
-    for (j = 0; j < npanel; j++)
-        flatsail[j] = dev[j];
+    /* Drop the unused panels. */
+    lay.resize(npanel);
+    dev.resize(npanel);
+    flatsail = dev;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 20, RotatePanels);
 
-    return sail;
+    return lay;
 } /* end layout twist foot //////////// */
 
 
@@ -889,7 +826,7 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
     unsigned int npl = lay[0].right.size();  // number of right/left points
     unsigned int npb = lay[0].bottom.size(); // number of bottom/top points
 
-    unsigned int j=0, k=0, cnt=0;
+    unsigned int k = 0, cnt = 0;
     bool flag=false;
 
     /* create arrays t1 and t2 of type of intersection
@@ -897,26 +834,16 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
      */
     IntersectionType t1[MAX_PANELS], t2[MAX_PANELS];
 
-    /* define point ip for intersections */
-    CPoint3d ip;
-
     /* define seamV as the vector parrallel to the leech vector (peak-clew)*/
     CVector3d seamV = leechV.normalized();
     CSubSpace seamL; // seam Line
 
     /* create variables for the development and edge corrections */
     CPoint3d pt(0, 0, 0); // test point
-    CPoint3d top(0, 0, 0);
-    CPoint3d bot(0, 0, 0);
-    CVector3d v(0, 0, 0);
-    CVector3d vb(0, 0, 0);
-    CVector3d vk(0, 0, 0);
 
     /* create variable for panel width correction */
-    std::vector<CVector3d> deviation;
-    deviation.resize(npb);
-    std::vector<CVector3d> deviaPrev;
-    deviaPrev.resize(npb);
+    std::vector<CVector3d> deviation(npb);
+    std::vector<CVector3d> deviaPrev(npb);
 
     /* Other edge hem width */
     real luffHemW = hemsW;
@@ -932,8 +859,10 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
 
     for (npanel = 1; npanel < MAX_PANELS-1; npanel++)
     {
-        real exb = 0; // total correction
-        real exc = 0; // current excess of width
+        // Current excess of width.
+        real exc = 0;
+        // Distance to the next seam.
+        real step = clothW - seamW;
         cnt = 0;
         //if (npanel==3) flag=true;
 
@@ -943,7 +872,6 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
             cnt++;
             flag = false;
 
-            real step = clothW - seamW - exb;
             pt = p1[npanel-1] + step * leechVP;
             seamL = CSubSpace::line(pt, seamV);
             p1[npanel] = seamL.intersectionPoint(footLine, "seam and foot");
@@ -976,34 +904,21 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
             // fill right side points
             if (t2[npanel-1] == LuffIntersection && t2[npanel] == LuffIntersection)
             {
-                // printf ("full luff \n");
-                lay[npanel-1].right.fill(p2[npanel-1], p2[npanel]);
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].right[k], seamV);
+                // Full luff.
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LUFF_EDGE, seamV);
             }
             else if (t2[npanel-1] == GaffIntersection && t2[npanel] == LuffIntersection)
             {
-                // printf ("gaff-head-luff \n");
-                lay[npanel-1].right.fill(p2[npanel-1], head, p2[npanel]);
-
-                for (k = 0; k < npl/2; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].right[k], seamV);
-
-                for (k = npl/2+1; k < npl; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].right[k], seamV);
+                // Gaff-head-luff.
+                fillSide(lay[npanel-1].right, p2[npanel-1], head, p2[npanel], GAFF_EDGE, LUFF_EDGE, seamV);
             }
             else
             {
-                // printf ("full gaff \n");
-                lay[npanel-1].right.fill(p2[npanel-1], p2[npanel]);
-
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].right[k], seamV);
+                // Full gaff.
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], GAFF_EDGE, seamV);
             }
-            // fill left side points which are all on foot
-            lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-            for (k = 0; k < npl; k++)
-                lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], leechV);
+            // Fill left side points which are all on foot.
+            fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], FOOT_EDGE, leechV);
 
             // fill bottom points
             lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
@@ -1026,26 +941,11 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
             if ( npanel == 1 )
                 dev[npanel-1] = lay[npanel-1].develop(flag ? ALIGN_BOTTOM : ALIGN_TOP);
             else
-            {
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_BOTTOM);
-                // add deviation of previous panel top edge to bottom edge
-                for (k = 1; k < npb-1; k ++)
-                    dev[npanel-1].bottom[k] = dev[npanel-1].bottom[k] + deviaPrev[k];
-            }
+                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
 
-            /*  Now we compute the deviation of top edge of developed panel
-            *   and straighten this top edge except if this is the top panel */
+            /* Straighten the top edge, except if this is the last panel. */
             if ( flag == false )
-            {
-                vb = rotateNormalized(M_PI/2, dev[npanel-1].top[npb-1] - dev[npanel-1].top[0]);
-                for (k = 1; k < npb-1; k ++)
-                {
-                    vk = CVector3d (dev[npanel-1].top[k] - dev[npanel-1].top[0]);
-                    v = vb * -CVector3d::dotProduct(vk, vb);
-                    deviation[k] = v;
-                    dev[npanel-1].top[k] = dev[npanel-1].top[k] + deviation[k];
-                }
-            }
+                deviation = straightenTopEdge(dev[npanel-1]);
 
             /* Width of the last panel, without the corners of hems. */
             const real bottomHemW = npanel == 1 ? leechHemW : 0;
@@ -1066,11 +966,8 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
             /* Check the width of developed panel and store excess */
             exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
 
-            /* If the last panel is too wide split it, otherwise reduce the width
-             * by 80% of current excess of width + 1mm.
-             */
-            step = flag ? step / 2 : step - 0.8 * exc - 1;
-            exb = clothW - seamW - step;
+            // If the last panel is too wide, split it.
+            step = flag ? step / 2 : reduceStep(step, exc);
 
         }
         while ( exc > 0 && cnt < 9 );
@@ -1090,20 +987,14 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
     if ( npanel == MAX_PANELS-1 )
         throw layout_error("CSailWorker::LayoutVertical -4 : MAX_PANELS without reaching tack, do increase cloth width ");
 
-    /* Copy the sails for display */
-    CPanelGroup sail( npanel );
-    for (j = 0; j < npanel; j++)
-        sail[j] = lay[j];
-
-    /* Copy the developed sail into flatsail */
-    flatsail = CPanelGroup( npanel );
-
-    for (j = 0; j < npanel; j++)
-        flatsail[j] = dev[j];
+    /* Drop the unused panels. */
+    lay.resize(npanel);
+    dev.resize(npanel);
+    flatsail = dev;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 10);
 
-    return sail;
+    return lay;
 } /* end layout vertical cut //////// */
 
 
@@ -1147,18 +1038,9 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
     CVector3d seamV(-1,0,0);
     CSubSpace seamL;
 
-    /* create variables for the development and edge corrections */
-    CPoint3d top(0, 0, 0);
-    CPoint3d bot(0, 0, 0);
-    CVector3d v(0, 0, 0);
-    CVector3d vb(0, 0, 0);
-    CVector3d vk(0, 0, 0);
-
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation;
-    deviation.resize(npb);
-    std::vector<CVector3d> deviaPrev;
-    deviaPrev.resize(npb);
+    std::vector<CVector3d> deviation(npb);
+    std::vector<CVector3d> deviaPrev(npb);
 
     /* Other edge hem width */
     real luffHemW = hemsW;
@@ -1186,34 +1068,24 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
             { // previous seam on foot
                 p1[npanel] = head;
                 t1[npanel] = LuffIntersection;
-                // left points on foot-tack-luff
-                lay[npanel-1].left.fill(p1[npanel-1], tack, p1[npanel]);
-                for (k = 0; k < npl/2; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], seamV);
-                for (k = npl/2 +1; k < npl; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
+                // Left points on foot-tack-luff.
+                fillSide(lay[npanel-1].left, p1[npanel-1], tack, p1[npanel], FOOT_EDGE, LUFF_EDGE, seamV);
             }
             else if (t1[npanel-1] == LuffIntersection)
             { // left points on luff
                 p1[npanel] = head;
                 t1[npanel] = LuffIntersection;
-                lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
+                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
             }
             else
             { // left points on gaff
                 p1[npanel] = p1[npanel-1];
                 t1[npanel] = GaffIntersection;
-                lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], seamV);
+                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
             }
 
-            // fill right points on leech
-            lay[npanel-1].right.fill(p2[npanel-1],p2[npanel]);
-            for (k = 0; k < npl; k++)
-                lay[npanel-1].right[k] = EdgeIntersect( LEECH_EDGE, lay[npanel-1].right[k], seamV);
+            // Fill right points on leech.
+            fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
 
             // fill bottom points
             lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
@@ -1267,50 +1139,34 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
             */
             if (t1[npanel-1] == FootIntersection && t1[npanel] == FootIntersection)
             {
-                // full foot
-                lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], seamV);
+                // Full foot.
+                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], FOOT_EDGE, seamV);
             }
             else if (t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection)
             {
-                // full luff
-                lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
+                // Full luff.
+                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
             }
             else if (t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection)
             {
-                // full gaff
-                lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-                for (k = 0; k < npl; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], seamV);
+                // Full gaff.
+                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
             }
             else if (t1[npanel-1] == FootIntersection && t1[npanel] == LuffIntersection)
             {
-                // foot-tack-luff
-                lay[npanel-1].left.fill(p1[npanel-1], tack, p1[npanel]);
-                for (k = 0; k < npl/2; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], seamV);
-                for (k = npl/2 +1; k < npl; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
+                // Foot-tack-luff.
+                fillSide(lay[npanel-1].left, p1[npanel-1], tack, p1[npanel], FOOT_EDGE, LUFF_EDGE, seamV);
             }
             else if (t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection)
             {
-                // luff-head-gaff
-                lay[npanel-1].left.fill(p1[npanel-1], head, p1[npanel]);
-                for (k = 0; k < npl / 2; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], seamV);
-                for (k = npl/2 +1; k < npl; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], seamV);
+                // Luff-head-gaff.
+                fillSide(lay[npanel-1].left, p1[npanel-1], head, p1[npanel], LUFF_EDGE, GAFF_EDGE, seamV);
             } // end IF ELSE for left side
 
             /* Below is the code for the intermediate points of the right side
             *  which are all on the leech for a crosscut layout.
             */
-            lay[npanel-1].right.fill(p2[npanel-1],p2[npanel]);
-            for (k = 0; k < npl; k++)
-                lay[npanel-1].right[k] = EdgeIntersect( LEECH_EDGE, lay[npanel-1].right[k], seamV);
+            fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
 
             /* Below is the code for the intermediate points of the top and bottom sides.
             *  The first point is identical to the last point of the left side
@@ -1345,32 +1201,13 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
 
         /* Develop the current panel */
         if ( npanel == 1 )
-        {
             dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
-        }
         else
-        {
-            dev[npanel-1] = lay[npanel-1].develop(ALIGN_BOTTOM);
-            // add deviation of previous panel top edge to bottom edge
-            for (k = 1; k < npb-1; k ++)
-                dev[npanel-1].bottom[k] = dev[npanel-1].bottom[k] + deviaPrev[k];
-        }
+            dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
 
-        /* Now we compute and store the deviation of top edge of
-        *   the developed panel and straighten this top edge
-        *   except if this is the top panel
-        */
+        /* Straighten the top edge, except if this is the last panel. */
         if ( flag == false )
-        {
-            vb= rotateNormalized(M_PI/2, dev[npanel-1].top[npb-1] -dev[npanel-1].top[0]);
-            for (k = 1; k < npb-1; k ++)
-            {
-                vk = CVector3d (dev[npanel-1].top[k] - dev[npanel-1].top[0]);
-                v = vb * -CVector3d::dotProduct(vk, vb);
-                deviation[k] = v;
-                dev[npanel-1].top[k] = dev[npanel-1].top[k] + deviation[k];
-            }
-        }
+            deviation = straightenTopEdge(dev[npanel-1]);
 
         /* Add the seam and hems allowance to wing horizontal layout */
         if ( npanel == 1 )
@@ -1469,15 +1306,7 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
     unsigned int nps[10];   // number of panels per sections
 
     /* create variables for the development and edge corrections */
-    CPoint3d top(0, 0, 0);
-    CPoint3d bot(0, 0, 0);
     CVector3d v(0, 0, 0);
-    CVector3d vb(0, 0, 0);
-    CVector3d vk(0, 0, 0);
-
-    /* create variable for edge correction */
-    std::vector<CVector3d> deviation;
-    deviation.resize(npb);
 
     /* Other edge hem width */
     // real footHemW = hemsW;
@@ -1604,7 +1433,6 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
 
             // We develop the current panel
             dev[npanel] = lay[npanel].develop(ALIGN_TOP);
-
 
             // We add the seams and hems allowance
             if ( h == nbSections )
@@ -1885,16 +1713,10 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
         }
     }
 
-    /* Copy 3d lay into 3d sail */
-    CPanelGroup sail(npanel);
-    for (j = 0 ; j < npanel ; j ++)
-        sail[j] = lay[j];
-
-    /* Copy from temporary developed sail into flatsail */
-    flatsail = CPanelGroup(npanel);
-
-    for (j = 0; j < npanel; j++)
-        flatsail[j] = dev[j];
+    /* Drop the unused panels. */
+    lay.resize(npanel);
+    dev.resize(npanel);
+    flatsail = dev;
 
     /* Prepare the displays version of the developed sail */
     dispsail = flatsail;
@@ -1929,7 +1751,7 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
         k++;
     }
 
-    return sail;
+    return lay;
 } /* end layout radial cut ///////////// */
 
 
@@ -1957,7 +1779,7 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
     unsigned int npl= lay[0].right.size();  // number of right/left points
     unsigned int npb= lay[0].bottom.size(); // number of bottom/top points
 
-    unsigned int j = 0, k = 0, cnt = 0;
+    unsigned int k = 0, cnt = 0;
     bool flag = false;
 
     /* create arrays t1 and t2 of type of intersection
@@ -1972,17 +1794,10 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
 
     /* create variables for the development and edge corrections */
     CPoint3d pt(0, 0, 0); // test point
-    CPoint3d top(0, 0, 0);
-    CPoint3d bot(0, 0, 0);
-    CVector3d v(0, 0, 0);
-    CVector3d vb(0, 0, 0);
-    CVector3d vk(0, 0, 0);
 
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation;
-    deviation.resize(npb);
-    std::vector<CVector3d> deviaPrev;
-    deviaPrev.resize(npb);
+    std::vector<CVector3d> deviation(npb);
+    std::vector<CVector3d> deviaPrev(npb);
 
     /** Mitre Hem Width is set at twice the Seam Width. */
     real mitreHemW = 2 * seamW;
@@ -2015,8 +1830,10 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
 
     for ( npanel = 1 ; npanel < (MAX_PANELS / 2) -1 ; npanel++ )
     {
-        real exb = 0; // total correction
-        real exc = 0; // current excess of width
+        // Current excess of width.
+        real exc = 0;
+        // Distance to the next seam.
+        real step = clothW - seamW;
         cnt = 0;
 
         /* Loop for optimising the seam position to fit cloth width */
@@ -2026,7 +1843,6 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
 
             // Move base point along the foot.
             const real prevDist = CVector3d::dotProduct(clew - p1[npanel-1], footU);
-            real step = clothW - seamW - exb;
             flag = prevDist + step >= footEnd;
             if ( flag )
                 step = footEnd - prevDist;
@@ -2090,9 +1906,7 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
             // fill right side points
             if (t2[npanel-1] == LuffIntersection && t2[npanel] == LuffIntersection)
             {
-                lay[npanel-1].right.fill(p2[npanel-1] , p2[npanel]);
-                for (k=0; k<npl; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].right[k], footVP);
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LUFF_EDGE, footVP);
             }
             else if (t2[npanel-1] == MitreIntersection && t2[npanel] == LuffIntersection)
             {
@@ -2110,9 +1924,7 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
             // as the luff can be close to parallel to the seam.
             if (t1[npanel-1] == LuffIntersection)
             {
-                lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                for (k = 0 ; k < npl ; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], footV);
+                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, footV);
                 if ( flag )
                     lay[npanel-1].left[npl-1] = mitreLuffPt;
             }
@@ -2126,9 +1938,7 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
             }
             else
             {
-                lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                for (k = 0 ; k < npl ; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], footVP);
+                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], FOOT_EDGE, footVP);
             }
 
             // fill the intermediate points of bottom side
@@ -2149,26 +1959,11 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
             if ( npanel == 1 )
                 dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
             else
-            {
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_BOTTOM);
-                // add deviation of previous panel top edge to bottom edge
-                for (k = 1 ; k < npb-1 ; k++)
-                    dev[npanel-1].bottom[k] = dev[npanel-1].bottom[k] + deviaPrev[k];
-            }
+                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
 
-            /* Compute the deviation of top edge of developed panel
-             *   and straighten this top edge except if this is the top panel flag==true */
+            /* Straighten the top edge, except if this is the last panel. */
             if ( flag == false )
-            {
-                vb= rotateNormalized(M_PI/2, dev[npanel-1].top[npb-1] - dev[npanel-1].top[0]);
-                for (k = 1 ; k < npb-1 ; k++)
-                {
-                    vk = CVector3d (dev[npanel-1].top[k] - dev[npanel-1].top[0]);
-                    v = vb * -CVector3d::dotProduct(vk, vb);
-                    deviation[k] = v;
-                    dev[npanel-1].top[k] = dev[npanel-1].top[k] + deviation[k];
-                }
-            }
+                deviation = straightenTopEdge(dev[npanel-1]);
 
             /* Width of the last panel. It does not include the corners of hems,
              * which can extend far from the panel.
@@ -2192,11 +1987,8 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
             /* Check the width of developed foot panel. */
             exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
 
-            /* If the last panel is too wide split it, otherwise reduce the width
-             * by 80% of current excess of width + 1mm.
-             */
-            step = flag ? step / 2 : step - 0.8 * exc - 1;
-            exb = clothW - seamW - step;
+            // If the last panel is too wide, split it.
+            step = flag ? step / 2 : reduceStep(step, exc);
         }
         while ( exc > 0 && cnt < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
@@ -2227,8 +2019,10 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
     flag = false;
     for ( npanel = npanel +1 ; npanel < MAX_PANELS -1 ; npanel++ )
     {
-        real exb = 0; // total correction
-        real exc = 0; // current excess of width
+        // Current excess of width.
+        real exc = 0;
+        // Distance to the next seam.
+        real step = clothW - seamW;
         cnt = 0; // reset counter of iterations
 
         /* Loop for optimising the seam position to fit cloth width */
@@ -2236,7 +2030,6 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
         {
             cnt++;
             flag = false;
-            real step = clothW - seamW - exb;
             p2[npanel] = p2[npanel-1] + step * leechV.normalized();
             t2[npanel] = LeechIntersection;
             seamL = CSubSpace::line(p2[npanel] , leechVP);
@@ -2263,9 +2056,7 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                 { // left points on luff
                     p1[npanel] = head;
                     t1[npanel] = LuffIntersection;
-                    lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-                    for (k=0; k<npl; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], leechVP);
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, leechVP);
                 }
                 else
                 { // left points on gaff
@@ -2276,10 +2067,8 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                         lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], leechVP);
                 }
 
-                // fill right points on leech
-                lay[npanel-1].right.fill(p2[npanel-1],p2[npanel]);
-                for (k = 0 ; k < npl ; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LEECH_EDGE, lay[npanel-1].right[k], leechVP);
+                // Fill right points on leech.
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, leechVP);
 
                 // fill bottom points
                 lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
@@ -2326,24 +2115,19 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                  *  on t1 for the top side and bottom side
                  */
                 if ( t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection )
-                { // full luff
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], leechVP);
+                {
+                    // Full luff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, leechVP);
                 }
                 else if ( t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection )
-                { // full gaff
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k] , leechVP);
+                {
+                    // Full gaff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, leechVP);
                 }
                 else if ( t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection )
-                { // luff-head-gaff
-                    lay[npanel-1].left.fill(p1[npanel-1] , head , p1[npanel]);
-                    for (k = 0 ; k < npl/2 ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k] , leechVP);
-                    for (k = npl/2 +1 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k] , leechVP);
+                {
+                    // Luff-head-gaff.
+                    fillSide(lay[npanel-1].left, p1[npanel-1], head, p1[npanel], LUFF_EDGE, GAFF_EDGE, leechVP);
                 }
                 else if ( t1[npanel-1] == MitreIntersection && t1[npanel] == LuffIntersection )
                 { // mitre-luff
@@ -2358,10 +2142,8 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                     lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
                 }
 
-                // Fill the intermediate points of the right side
-                lay[npanel-1].right.fill(p2[npanel-1] , p2[npanel]);
-                for (k = 0 ; k < npl ; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LEECH_EDGE, lay[npanel-1].right[k] , leechVP);
+                // Fill the intermediate points of the right side.
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, leechVP);
 
                 // Fill the intermediate points of the top side of the leech panel
                 lay[npanel-1].top.fill(lay[npanel-1].left[npl-1] , lay[npanel-1].right[npl-1]);
@@ -2378,26 +2160,11 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
             if ( npanel == npanelFoot +1 )
                 dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
             else
-            {
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_BOTTOM);
-                // add deviation of previous panel top edge to bottom edge
-                for (k = 1 ; k < npb -1 ; k++)
-                    dev[npanel-1].bottom[k] = dev[npanel-1].bottom[k] + deviaPrev[k];
-            }
+                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
 
-            /* Now we compute the deviation of top edge of the developed leech panel
-             *   and straighten this top edge except if this is the top panel */
+            /* Straighten the top edge, except if this is the last panel. */
             if ( flag == false )
-            {
-                vb = rotateNormalized(M_PI/2, dev[npanel-1].top[npb-1] - dev[npanel-1].top[0]);
-                for (k = 1 ; k < npb -1 ; k++)
-                {
-                    vk = CVector3d (dev[npanel-1].top[k] - dev[npanel-1].top[0]);
-                    v = vb * -CVector3d::dotProduct(vk, vb);
-                    deviation[k] = v;
-                    dev[npanel-1].top[k] = dev[npanel-1].top[k] + deviation[k];
-                }
-            }
+                deviation = straightenTopEdge(dev[npanel-1]);
 
             /* Width of the last panel, without the corners of hems. */
             const real lastPanelW = dev[npanel-1].boundingRect().height() + hemsW;
@@ -2416,17 +2183,13 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
             /* Check the width of developed leech panel. */
             exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
 
-            /* If the last panel is too wide split it, otherwise reduce the width
-             * by 80% of current excess of width + 1mm.
-             */
-            step = flag ? step / 2 : step - 0.8 * exc - 1;
-            exb = clothW - seamW - step;
+            // If the last panel is too wide, split it.
+            step = flag ? step / 2 : reduceStep(step, exc);
         }
         while ( exc > 0 && cnt < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
 
-        for (k = 0 ; k < npb ; k++)
-            deviaPrev[k] = deviation[k];
+        deviaPrev = deviation;
 
         /* Now we reposition the developed panel such that bottom left is X=0 Y=0 */
         dev[npanel-1].reframe();
@@ -2439,20 +2202,14 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
     if ( npanel == MAX_PANELS-1 )
         throw layout_error("CSailWorker::LayoutMitre -3 : Leech got to MAX_PANELS without reaching head, you need to increase cloth width ");
 
-    /* Copy the sails for display */
-    CPanelGroup sail(npanel);
-    for (j = 0; j < npanel; j++)
-        sail[j] = lay[j];
-
-    /* Copy the developed sail into flatsail */
-    flatsail = CPanelGroup(npanel);
-
-    for (j = 0 ; j < npanel ; j++)
-        flatsail[j] = dev[j];
+    /* Drop the unused panels. */
+    lay.resize(npanel);
+    dev.resize(npanel);
+    flatsail = dev;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 10);
 
-    return sail;
+    return lay;
 } /* end layoutMitre cut //////////////////// */
 
 
@@ -2481,7 +2238,7 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
     unsigned int npl = lay[0].right.size();  // number of right/left points
     unsigned int npb = lay[0].bottom.size(); // number of bottom/top points
 
-    unsigned int j = 0, k = 0, cnt = 0, cntMax = 9;
+    unsigned int k = 0, cnt = 0, cntMax = 9;
     bool flag = false;
 
     /* create arrays t1 and t2 of type of intersection
@@ -2489,27 +2246,15 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
      */
     IntersectionType t1[MAX_PANELS], t2[MAX_PANELS];
 
-    /* define point ip for intersections */
-    CPoint3d ip;
     /* define seam line */
     CSubSpace seamL;
 
     /* create variables for the development and edge corrections */
     CPoint3d pt(0, 0, 0); // test point
-    CPoint3d top(0, 0, 0);
-    CPoint3d bot(0, 0, 0);
-    CVector3d v(0, 0, 0);
-    CVector3d vb(0, 0, 0);
-    CVector3d vk(0, 0, 0);
 
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation;
-    deviation.resize(npb);
-    std::vector<CVector3d> deviaPrev;
-    deviaPrev.resize(npb);
-
-    /* create variable to monitor excess over cloth width */
-    real exb = 0, exc = 0;
+    std::vector<CVector3d> deviation(npb);
+    std::vector<CVector3d> deviaPrev(npb);
 
     /** Mitre Hem Width is set at twice the Seam Width. */
     real mitreHemW = 2 * seamW;
@@ -2529,8 +2274,10 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
     for ( npanel = 1; npanel < MAX_PANELS/2-1; npanel++ )
     {
         // std::cout << " ----- FOR LOOP foot npanel = " << npanel << std::endl;
-        exb = 0;
-        exc = 0;
+        // Current excess of width.
+        real exc = 0;
+        // Distance to the next seam.
+        real step = clothW - seamW;
         cnt = 0; // reset counter
 
         /* begin the loop for optimising the seam position to fit cloth width */
@@ -2539,7 +2286,6 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
             flag = false;
 
             // Move base point perpendicular to foot.
-            real step = clothW - seamW - exb;
             pt = p1[npanel-1] + step * footVP.normalized();
             seamL = CSubSpace::line( pt, footV );
 
@@ -2566,10 +2312,8 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
             for ( k = 0; k < npl; k++ )
                 lay[npanel-1].right[k] = MitreIntersect( lay[npanel-1].right[k], footV );
 
-            // fill left side points which are all on luff
-            lay[npanel-1].left.fill( p1[npanel-1], p1[npanel] );
-            for ( k = 0; k < npl; k++ )
-                lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], footV );
+            // Fill left side points which are all on luff.
+            fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, footV);
 
             // fill bottom points
             lay[npanel-1].bottom.fill( lay[npanel-1].left[0], lay[npanel-1].right[0] );
@@ -2590,25 +2334,12 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
              */
             if ( npanel == 1 )
                 dev[npanel-1] = lay[npanel-1].develop(flag ? ALIGN_BOTTOM : ALIGN_TOP);
-            else {
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_BOTTOM);
-                // add deviation of previous panel top edge to bottom edge
-                for( k = 1; k < npb-1; k ++)
-                    dev[npanel-1].bottom[k] = dev[npanel-1].bottom[k] + deviaPrev[k];
-            }
+            else
+                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
 
-            /* Now we compute the deviation of top edge of developed panel
-            *   and straighten this top edge except if this is the top panel
-            */
-            if ( flag == false ) {
-                vb = rotateNormalized(M_PI/2, dev[npanel-1].top[npb-1] - dev[npanel-1].top[0]);
-                for( k = 1; k < npb-1; k ++) {
-                    vk = CVector3d (dev[npanel-1].top[k] - dev[npanel-1].top[0]);
-                    v = vb * -CVector3d::dotProduct(vk, vb);
-                    deviation[k] = v;
-                    dev[npanel-1].top[k] = dev[npanel-1].top[k] + deviation[k];
-                }
-            }
+            /* Straighten the top edge, except if this is the last panel. */
+            if ( flag == false )
+                deviation = straightenTopEdge(dev[npanel-1]);
 
             /* Now we add the seam and hems allowance to the foot panels */
             const real bottomHemW = npanel == 1 ? footHemW : 0;
@@ -2625,17 +2356,14 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
             /* Now we check the width of developed panel */
             exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
 
-            /* If the last panel is too wide split it, otherwise reduce the width
-             * by 80% of current excess of width + 1mm.
-             */
-            step = flag ? step / 2 : step - 0.8 * exc - 1;
+            // If the last panel is too wide, split it.
+            step = flag ? step / 2 : reduceStep(step, exc);
 
             /* If the foot round is as deep as the cloth, the first seam joins
              * the tack and the clew.
              */
             if ( npanel == 1 )
                 step = std::max(step, real(0));
-            exb = clothW - seamW - step;
 
             if (cnt == cntMax)
                 std::cout << "CSailcorker::LayoutMitre2  Foot panel " << npanel << " may be wider than cloth by " << exc << "mm." << std::endl;
@@ -2670,8 +2398,10 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
     for (npanel = npanelFoot+1; npanel < MAX_PANELS-1; npanel++)
     {
         // printf(" ----- FOR panel = %d \n" , npanel);
-        exb = 0;
-        exc = 0;
+        // Current excess of width.
+        real exc = 0;
+        // Distance to the next seam.
+        real step = clothW - seamW;
         cnt = 0; // reset loop counter
 
         /* begin the loop for optimising the seam position to fit cloth width */
@@ -2680,7 +2410,6 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
             flag = false;
 
             /* Determine width of Panel Perpendicular to Leech side. */
-            real step = clothW - seamW - exb;
             pt = p1[npanel-1] + step * leechVP.normalized();
             seamL = CSubSpace::line(pt, leechV);
 
@@ -2715,27 +2444,16 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
 
             // fill right side points
             if (t2[npanel-1] == LuffIntersection && t2[npanel] == LuffIntersection) {
-                 // std::cout << "CSailWorker::LayoutMitre2 full luff" << std::endl;
-                lay[npanel-1].right.fill(p2[npanel-1], p2[npanel]);
-                for ( k = 0; k < npl; k++ )
-                    lay[npanel-1].right[k]=EdgeIntersect( LUFF_EDGE, lay[npanel-1].right[k], leechV);
+                 // Full luff.
+                 fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LUFF_EDGE, leechV);
             }
             else if (t2[npanel-1] == GaffIntersection && t2[npanel] == LuffIntersection) {
-                // std::cout << "CSailWorker::LayoutMitre2 gaff-head-luff" << std::endl;
-                lay[npanel-1].right.fill(p2[npanel-1], head, p2[npanel]);
-
-                for ( k = 0; k < npl/2; k++ )
-                    lay[npanel-1].right[k] = EdgeIntersect( GAFF_EDGE,lay[npanel-1].right[k], leechV);
-
-                for ( k = npl/2+1; k < npl; k++ )
-                    lay[npanel-1].right[k] = EdgeIntersect( LUFF_EDGE,lay[npanel-1].right[k], leechV);
+                // Gaff-head-luff.
+                fillSide(lay[npanel-1].right, p2[npanel-1], head, p2[npanel], GAFF_EDGE, LUFF_EDGE, leechV);
             }
             else {
-                // std::cout << "CSailWorker::LayoutMitre2 full gaff << std::endl;
-                lay[npanel-1].right.fill(p2[npanel-1], p2[npanel]);
-
-                for ( k = 0; k < npl; k++ )
-                    lay[npanel-1].right[k] = EdgeIntersect( GAFF_EDGE,lay[npanel-1].right[k], leechV);
+                // Full gaff.
+                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], GAFF_EDGE, leechV);
             }
 
             // fill left side points which are all on the mitre
@@ -2762,25 +2480,12 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
              */
             if ( npanel == npanelFoot +1 )
                 dev[npanel-1] = lay[npanel-1].develop(flag ? ALIGN_BOTTOM : ALIGN_TOP);
-            else {
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_BOTTOM);
-                // add deviation of previous panel top edge to bottom edge
-                for( k = 1; k < npb-1; k ++)
-                    dev[npanel-1].bottom[k] = dev[npanel-1].bottom[k] + deviaPrev[k];
-            }
+            else
+                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
 
-            /* Now we compute the deviation of top edge of developed panel
-            *  and straighten this top edge except if this is the top panel */
-            if ( flag == false ) {
-                vb = rotateNormalized(M_PI/2, dev[npanel-1].top[npb-1] - dev[npanel-1].top[0]);
-                for( k = 1; k < npb-1; k++ )
-                {
-                    vk = CVector3d (dev[npanel-1].top[k] - dev[npanel-1].top[0]);
-                    v = vb * -CVector3d::dotProduct(vk, vb);
-                    deviation[k] = v;
-                    dev[npanel-1].top[k] = dev[npanel-1].top[k] + deviation[k];
-                }
-            }
+            /* Straighten the top edge, except if this is the last panel. */
+            if ( flag == false )
+                deviation = straightenTopEdge(dev[npanel-1]);
 
             /* Now we add the seam and hems allowance to the leech panels*/
             const real bottomHemW = npanel == npanelFoot +1 ? leechHemW : 0;
@@ -2797,11 +2502,8 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
             /* Now we check the width of developed panel and correct for the next loop */
             exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
 
-            /* If the last panel is too wide split it, otherwise reduce the width
-             * by 80% of current excess of width + 1mm.
-             */
-            step = flag ? step / 2 : step - 0.8 * exc - 1;
-            exb = clothW - seamW - step;
+            // If the last panel is too wide, split it.
+            step = flag ? step / 2 : reduceStep(step, exc);
 
             if (cnt == cntMax)
                 std::cout << "CSailWorker::LayoutMitre2  Leech panel " << npanel << " may be wider than cloth by " << exc << "mm." << std::endl;
@@ -2823,34 +2525,14 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
     if ( npanel == MAX_PANELS -1 )
         throw layout_error("CSailWorker::LayoutMitre2 -f : MAX_PANELS without reaching Miter Intersect Point at Luff. Please increase cloth width.");
 
-    /* Copy the sails for display */
-    CPanelGroup sail(npanel);
-    for( j = 0; j < npanel; j++ )
-        sail[j] = lay[j];
+    /* Drop the unused panels. */
+    lay.resize(npanel);
+    dev.resize(npanel);
+    flatsail = dev;
 
-    /* Copy the developed sail into flatsail */
-    flatsail = CPanelGroup(npanel);
+    dispsail = prepareDisplaySail(flatsail, 2 * seamW + 10);
 
-    for ( j = 0; j < npanel; j++ )
-        flatsail[j] = dev[j];
-
-    /*  Prepare the displays version of the developed sail */
-    dispsail = flatsail;
-
-    for ( j = 1; j < npanel; j++ )
-    {
-        top = dispsail[j-1].top[0];
-        bot = dispsail[j].bottom[0];
-
-        // translation v to align panel bottom edge origin to previous panel upper edge origin
-        v = top;
-        v.setX(v.x() - bot.x());
-        v.setY(v.y() + 2 * seamW + 10); // adding offset to separate panels vertically
-
-        dispsail[j] = dispsail[j] + v;
-    }
-
-    return sail;
+    return lay;
 } /* end LayoutMitre2 ////////////////// */
 
 
@@ -3273,6 +2955,46 @@ CPoint3d CSailWorker::EdgeIntersect( const enumEdgeType &Edge, const CPoint3d &p
     //
     return p2;
 } /* end  EdgeIntersect //////////////////// */
+
+
+/** Fills a panel's side with points which are all on the same edge of the sail.
+ *
+ * @param side the side to fill
+ * @param start the first point, on the straight edge
+ * @param end the last point, on the straight edge
+ * @param edge the edge of the sail
+ * @param v the direction in which the points are moved to the edge
+ */
+void CSailWorker::fillSide( CSide &side, const CPoint3d &start, const CPoint3d &end, enumEdgeType edge, const CVector3d &v ) const
+{
+    side.fill(start, end);
+    for (CPoint3d &point : side)
+        point = EdgeIntersect(edge, point, v);
+}
+
+
+/** Fills a panel's side which goes around a corner of the sail.
+ *
+ *  The middle point is the corner.
+ *
+ * @param side the side to fill
+ * @param start the first point, on the straight lower edge
+ * @param corner the corner between the two edges
+ * @param end the last point, on the straight upper edge
+ * @param lowerEdge the edge of the sail before the corner
+ * @param upperEdge the edge of the sail after the corner
+ * @param v the direction in which the points are moved to the edges
+ */
+void CSailWorker::fillSide( CSide &side, const CPoint3d &start, const CPoint3d &corner, const CPoint3d &end, enumEdgeType lowerEdge, enumEdgeType upperEdge, const CVector3d &v ) const
+{
+    side.fill(start, corner, end);
+
+    const size_t middle = side.size() / 2;
+    for (size_t i = 0; i < middle; i++)
+        side[i] = EdgeIntersect(lowerEdge, side[i], v);
+    for (size_t i = middle + 1; i < side.size(); i++)
+        side[i] = EdgeIntersect(upperEdge, side[i], v);
+}
 
 
 /**
