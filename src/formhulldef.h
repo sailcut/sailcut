@@ -33,17 +33,19 @@ class CFormHullDef : public QDialog, private Ui::CFormHullDefBase
 public:
     CFormHullDef( QWidget *, CHullDef* );
 
-    bool check();
+    HullAdjustments check();
     virtual void accept();
 
 protected slots:
-    void slotAutoPlank();
-    void slotCheck();
+    bool slotCheck();
 
 protected:
     /** a pointer to the hull definion */
     CHullDef *hulldef;
 
+private:
+    void readDimensions();
+    void showDimensions(const HullAdjustments &adjustments);
 };
 
 #endif

@@ -67,6 +67,37 @@
     </message>
 </context>
 <context>
+    <name>CFormHullDef</name>
+    <message>
+        <source>Bottom length</source>
+        <translation>Длина днища</translation>
+    </message>
+    <message>
+        <source>Bottom forward height</source>
+        <translation>Высота носа днища</translation>
+    </message>
+    <message>
+        <source>Bottom aft height</source>
+        <translation>Высота кормы днища</translation>
+    </message>
+    <message>
+        <source>Bottom max width</source>
+        <translation>Макс. ширина днища</translation>
+    </message>
+    <message>
+        <source>Bottom aft width</source>
+        <translation>Ширина кормы днища</translation>
+    </message>
+    <message>
+        <source>Deck forward height</source>
+        <translation>Высота носа палубы</translation>
+    </message>
+    <message>
+        <source>Deck aft height</source>
+        <translation>Высота кормы палубы</translation>
+    </message>
+</context>
+<context>
     <name>CFormHullDefBase</name>
     <message>
         <source>Dialog</source>

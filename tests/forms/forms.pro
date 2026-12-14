@@ -1,7 +1,8 @@
 include(../tests.pri)
 TARGET = tst_forms
 
-QT += widgets
+# Needed to compare definitions.
+QT += widgets xml
 
 HEADERS += \
     ../../src/formhulldef.h \
@@ -9,6 +10,7 @@ HEADERS += \
     ../../src/formsaildef.h
 
 SOURCES += \
+    ../../src/fileio.cpp \
     ../../src/formhulldef.cpp \
     ../../src/formrigdef.cpp \
     ../../src/formsaildef.cpp \
@@ -17,7 +19,10 @@ SOURCES += \
     ../../src/geocpp/rect.cpp \
     ../../src/geocpp/subspace.cpp \
     ../../src/geocpp/vector.cpp \
+    ../../src/prefs.cpp \
+    ../../src/sailcpp/boatdef.cpp \
     ../../src/sailcpp/hulldef.cpp \
+    ../../src/sailcpp/hullworker.cpp \
     ../../src/sailcpp/panel.cpp \
     ../../src/sailcpp/panelgroup.cpp \
     ../../src/sailcpp/rigdef.cpp \
@@ -26,6 +31,7 @@ SOURCES += \
     ../../src/sailcpp/saildef.cpp \
     ../../src/sailcpp/sailmould.cpp \
     ../../src/sailcpp/sailworker.cpp \
+    ../../src/saildoc.cpp \
     tst_forms.cpp
 
 FORMS += \

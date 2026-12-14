@@ -49,8 +49,10 @@
 #include "sailwriter-hand.h"
 #include "sailwriter-txt.h"
 
+Q_DECLARE_METATYPE(CHullDef)
 Q_DECLARE_METATYPE(CRigDef)
 Q_DECLARE_METATYPE(CSailDef)
+Q_DECLARE_METATYPE(HullAdjustments)
 Q_DECLARE_METATYPE(RigAdjustments)
 Q_DECLARE_METATYPE(SailAdjustments)
 
@@ -241,6 +243,9 @@ private slots:
     void testAdjustDimensions();
     void testAdjustDimensionsSamples();
     void testAdjustDimensionsWing();
+    void testAdjustHull_data();
+    void testAdjustHull();
+    void testAdjustHullSamples();
     void testAdjustRig_data();
     void testAdjustRig();
     void testAdjustRigHoist();
@@ -629,6 +634,87 @@ void tst_SailCpp::testAdjustDimensionsWing()
     QCOMPARE(def.gaffR, 0.0);
     QCOMPARE(def.leechL, 5000.0);
     QCOMPARE(def.footR, 0.0);
+}
+
+void tst_SailCpp::testAdjustHull_data()
+{
+    QTest::addColumn<CHullDef>("def");
+    QTest::addColumn<HullAdjustments>("adjustments");
+
+    QTest::newRow("hull") << CHullDef() << HullAdjustments();
+
+    // The other dimensions of this hull remain within limits when changing a single one.
+    CHullDef hull;
+    hull.BaftW = 0;
+    hull.DfwdHeight = 1750;
+    hull.DaftHeight = 1750;
+    const struct {
+        const char *name;
+        real CHullDef::*value;
+        HullDimension dimension;
+        real tooLow;
+        real tooHigh;
+    } rows[] = {
+        { "bottom max width", &CHullDef::BBW, BOTTOM_MAX_WIDTH, 349, 3501 },
+        { "bottom aft width", &CHullDef::BaftW, BOTTOM_AFT_WIDTH, -1, 2501 },
+        { "deck forward height", &CHullDef::DfwdHeight, DECK_FORWARD_HEIGHT, 449, 1751 },
+        { "deck aft height", &CHullDef::DaftHeight, DECK_AFT_HEIGHT, 549, 1751 },
+    };
+    for (const auto &row : rows) {
+        CHullDef def = hull;
+        def.*row.value = row.tooLow;
+        QTest::addRow("%s too low", row.name) << def << HullAdjustments{ { row.dimension, TOO_LOW } };
+        def.*row.value = row.tooHigh;
+        QTest::addRow("%s too high", row.name) << def << HullAdjustments{ { row.dimension, TOO_HIGH } };
+    }
+
+    CHullDef bottom = hull;
+    bottom.BfwdHeight = 1401;
+    bottom.BaftHeight = 1402;
+    QTest::newRow("bottom too high") << bottom << HullAdjustments{ { BOTTOM_FORWARD_HEIGHT, TOO_HIGH }, { BOTTOM_AFT_HEIGHT, TOO_HIGH } };
+
+    CHullDef length;
+    length.BLWL = 99;
+    length.BfwdHeight = length.BaftHeight = 10;
+    length.BBW = length.BaftW = 40;
+    length.DfwdHeight = length.DaftHeight = 20;
+    QTest::newRow("bottom length too low") << length << HullAdjustments{ { BOTTOM_LENGTH, TOO_LOW } };
+    length.BLWL = 100001;
+    length.BBW = 30000;
+    length.DfwdHeight = length.DaftHeight = 20000;
+    QTest::newRow("bottom length too high") << length << HullAdjustments{ { BOTTOM_LENGTH, TOO_HIGH } };
+
+    // Without rounding the limits, the height of the deck could not satisfy both of them.
+    CHullDef fractions = length;
+    fractions.BLWL = 103;
+    fractions.BfwdHeight = 20.6;
+    fractions.BBW = fractions.BaftW = 40;
+    fractions.DfwdHeight = 0;
+    fractions.DaftHeight = 20;
+    QTest::newRow("fractions") << fractions << HullAdjustments{ { BOTTOM_FORWARD_HEIGHT, TOO_HIGH }, { DECK_FORWARD_HEIGHT, TOO_LOW } };
+}
+
+void tst_SailCpp::testAdjustHull()
+{
+    QFETCH(CHullDef, def);
+    QFETCH(HullAdjustments, adjustments);
+
+    QCOMPARE(adjustDimensions(def), adjustments);
+
+    // The adjusted dimensions are within limits.
+    QCOMPARE(adjustDimensions(def), HullAdjustments());
+}
+
+/** Checks that the dimensions of the sample hulls are within limits.
+ */
+void tst_SailCpp::testAdjustHullSamples()
+{
+    const QFileInfoList files = QDir(QFINDTESTDATA("../../test-cases")).entryInfoList(QStringList("*.hulldef"));
+    QVERIFY(!files.isEmpty());
+    for (const QFileInfo &file : files) {
+        CHullDef def = readHullDef(file.filePath());
+        QVERIFY2(adjustDimensions(def).empty(), qPrintable(file.fileName()));
+    }
 }
 
 void tst_SailCpp::testAdjustRig_data()

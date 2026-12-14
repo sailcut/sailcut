@@ -67,6 +67,37 @@
     </message>
 </context>
 <context>
+    <name>CFormHullDef</name>
+    <message>
+        <source>Bottom length</source>
+        <translation>Bunnens lengde</translation>
+    </message>
+    <message>
+        <source>Bottom forward height</source>
+        <translation>Bunnens høyde forut</translation>
+    </message>
+    <message>
+        <source>Bottom aft height</source>
+        <translation>Bunnens høyde akterut</translation>
+    </message>
+    <message>
+        <source>Bottom max width</source>
+        <translation>Bunnens maks. bredde</translation>
+    </message>
+    <message>
+        <source>Bottom aft width</source>
+        <translation>Bunnens bredde akterut</translation>
+    </message>
+    <message>
+        <source>Deck forward height</source>
+        <translation>Dekkets høyde forut</translation>
+    </message>
+    <message>
+        <source>Deck aft height</source>
+        <translation>Dekkets høyde akterut</translation>
+    </message>
+</context>
+<context>
     <name>CFormHullDefBase</name>
     <message>
         <source>Dialog</source>

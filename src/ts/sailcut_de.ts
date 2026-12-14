@@ -67,6 +67,37 @@
     </message>
 </context>
 <context>
+    <name>CFormHullDef</name>
+    <message>
+        <source>Bottom length</source>
+        <translation>Länge des Bodens</translation>
+    </message>
+    <message>
+        <source>Bottom forward height</source>
+        <translation>Bug-Höhe des Bodens</translation>
+    </message>
+    <message>
+        <source>Bottom aft height</source>
+        <translation>Heck-Höhe des Bodens</translation>
+    </message>
+    <message>
+        <source>Bottom max width</source>
+        <translation>Max. Breite des Bodens</translation>
+    </message>
+    <message>
+        <source>Bottom aft width</source>
+        <translation>Heck-Breite des Bodens</translation>
+    </message>
+    <message>
+        <source>Deck forward height</source>
+        <translation>Bug-Höhe des Decks</translation>
+    </message>
+    <message>
+        <source>Deck aft height</source>
+        <translation>Heck-Höhe des Decks</translation>
+    </message>
+</context>
+<context>
     <name>CFormHullDefBase</name>
     <message>
         <source>Dialog</source>
