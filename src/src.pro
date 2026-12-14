@@ -185,7 +185,12 @@ mac {
         docs.commands = $$SAILCUT_SOURCE_TREE/doc/makedocs $$BUILD_DOC_PATH
         docs.files = $$BUILD_DOC_PATH
         docs.path = $$PREFIX/share/doc/sailcut
-        QMAKE_EXTRA_TARGETS += docs
+
+        # Make `distclean` remove the documentation, as qmake does not track its files.
+        docs_clean.commands = $$QMAKE_DEL_TREE $$shell_quote($$BUILD_DOC_PATH)
+        distclean.depends = docs_clean
+
+        QMAKE_EXTRA_TARGETS += distclean docs docs_clean
         INSTALLS += docs
     }
 }
