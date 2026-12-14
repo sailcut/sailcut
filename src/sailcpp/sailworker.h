@@ -109,6 +109,8 @@ protected:
     /** The mitre intersection point with luff. */
     CPoint3d mitreLuffPt;
 
+    /** The length of the profile between two points of the flat sail. */
+    real ProfileLength( const CPoint3d &fwd, const CPoint3d &aft ) const;
     /** The depth of the sail at a point. */
     CPoint3d Zpoint( const CPoint3d &p1 ) const;
     /** The depth of the sail at all points of a panel. */

@@ -181,6 +181,8 @@ private slots:
     void testReadInvalidDocument();
     void testReadWriteFile();
     void testRotateNormalized();
+    void testSailWidth_data();
+    void testSailWidth();
     void testSaveError();
     void testSaveReadOnlyDirectory();
     void testSide();
@@ -748,6 +750,38 @@ void tst_SailCpp::testRotateNormalized()
     };
     for (const auto &test : tests)
         QVERIFY(qFuzzyCompare(rotateNormalized(test.angle, test.input), test.expected));
+}
+
+void tst_SailCpp::testSailWidth_data()
+{
+    QTest::addColumn<real>("height");
+
+    QTest::newRow("25%") << real(0.25);
+    QTest::newRow("50%") << real(0.5);
+    QTest::newRow("75%") << real(0.75);
+}
+
+void tst_SailCpp::testSailWidth()
+{
+    QFETCH(real, height);
+
+    // The sail is flat and turns around a vertical luff, so distances are easy to calculate.
+    CSailDef def;
+    def.footR = def.gaffR = def.leechR = def.luffR = 0;
+    def.mould.profile.assign(3, CProfile(0, 0, 0));
+    def.rake = 0;
+    def.sheetDeg = 10;
+    def.twistDeg = 0;
+    CSailWorker worker(def);
+
+    const CVector3d luff = worker.head - worker.tack;
+    const CPoint3d leechPoint = worker.clew + CVector3d(worker.peak - worker.clew) * height;
+    const CPoint3d luffPoint = worker.tack + luff * height;
+    const CVector3d luffNormal = rotateNormalized(M_PI / 2, luff);
+    const real distanceToLuff = std::fabs(CVector3d::dotProduct(leechPoint - worker.tack, luffNormal));
+
+    QVERIFY(std::fabs(worker.IRCwidth(height) - distanceToLuff) < 0.1);
+    QVERIFY(std::fabs(worker.SailWidth(height) - CVector3d(leechPoint - luffPoint).length()) < 0.1);
 }
 
 /** Checks that the existing file is left untouched if saving fails.

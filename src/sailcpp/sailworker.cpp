@@ -2538,9 +2538,7 @@ real CSailWorker::Diagonal()
  */
 real CSailWorker::IRCwidth( const real &HL )
 {
-    unsigned int i, imax=10;
-    real h1=0, h2=0, LL=0, l1=0, w=0;
-    CPoint3d p, p1, p2, p3;
+    real h1=0, h2=0, LL=0, l1=0;
     //printf ("IRC height = %f \n", HL);
 
     /// compute the leech edge length LL
@@ -2564,23 +2562,9 @@ real CSailWorker::IRCwidth( const real &HL )
     //while ( fabs(h1-h2)>.001 );
 
     /* compute the shortest distance to the real luff */
-    p1 = clew + leechV*h2;
-    p2 = Zpoint(EdgeIntersect( LEECH_EDGE, p1, leechVP));
-
-    p1 = Zpoint(EdgeIntersect( LUFF_EDGE, p2, luffVP));
-
-    w = 0;
-    p3 = p1;
-
-    for (i = 1; i <= imax; i++)
-    {
-        h1 = real(i) / imax;
-        p = Zpoint(p1 +CVector3d(p2 - p1) * h1);
-        w = w + CVector3d(p - p3).length();
-        p3 = p;
-    }
-
-    return ( w );
+    const CPoint3d leechPoint = EdgeIntersect(LEECH_EDGE, clew + leechV * h2, leechVP);
+    const CPoint3d luffPoint = EdgeIntersect(LUFF_EDGE, leechPoint, luffVP);
+    return ProfileLength(luffPoint, leechPoint);
 }
 
 
@@ -2590,9 +2574,7 @@ real CSailWorker::IRCwidth( const real &HL )
  */
 real CSailWorker::SailWidth( const  real  &HL )
 {
-    unsigned int i, imax=10;
-    real h=0, h1=0, h2=0, LeL=0, LuL=0, l1=0, w=0;
-    CPoint3d p, p1, p2, p3;
+    real h=0, h1=0, h2=0, LeL=0, LuL=0, l1=0;
     //printf ("IRC height = %f \n", HL);
 
     // compute the leech edge length LeL
@@ -2637,23 +2619,9 @@ real CSailWorker::SailWidth( const  real  &HL )
 
 
     /* compute the shortest distance real leech to the real luff */
-    p = clew + leechV * h2;
-    p2 = Zpoint(EdgeIntersect( LEECH_EDGE, p , leechVP) );
-
-    p = tack + luffV * h1;
-    p1 = Zpoint(EdgeIntersect( LUFF_EDGE, p , luffVP) );
-
-    w = 0;
-    p3 = p1;
-
-    for (i = 1; i <= imax; i++)
-    {
-        h1 = real(i) / imax;
-        p = Zpoint( p1 + CVector3d(p2 - p1) * h1 );
-        w = w + CVector3d(p - p3).length();
-        p3 = p;
-    }
-    return ( w );
+    const CPoint3d leechPoint = EdgeIntersect(LEECH_EDGE, clew + leechV * h2, leechVP);
+    const CPoint3d luffPoint = EdgeIntersect(LUFF_EDGE, tack + luffV * h1, luffVP);
+    return ProfileLength(luffPoint, leechPoint);
 }
 
 
@@ -2663,27 +2631,7 @@ real CSailWorker::SailWidth( const  real  &HL )
  */
 real CSailWorker::SailLP( )
 {
-    unsigned int i, imax=10;
-    real h1=0, w=0;
-    CPoint3d p, p1, p2, p3;
-    CVector3d v;
-
-    p1 = Zpoint( EdgeIntersect( LUFF_EDGE, clew , luffVP) );
-    v = CVector3d(clew - p1);
-    p2 = p1;
-
-    // compute the distance from the real luff to clew
-    for (i = 1 ; i <= imax ; i++)
-    {
-        h1 = real(i) / imax;
-        p =  p1 + v * h1 ;
-        p.setZ(0);
-        p3 = Zpoint( p );
-        w = w + CVector3d(p3 - p2).length();
-        p2 = p3;
-    }
-    //
-    return ( w );
+    return ProfileLength(EdgeIntersect(LUFF_EDGE, clew, luffVP), clew);
 }
 
 
@@ -2697,7 +2645,7 @@ real CSailWorker::LeechLength( const real &h )
     CPoint3d p1, p2, p3;
     real l=0, h1=0;
 
-    p1 = clew;
+    p1 = Zpoint(clew);
 
     for (i = 1; i <= imax; i++)
     {
@@ -2961,6 +2909,26 @@ CPoint3d CSailWorker::MitreIntersect( const CPoint3d &pt1, const CVector3d &v1 )
         p2 = ptv1.intersectionPoint(mitreLine, "with mitre");
     }
     return p2;
+}
+
+
+/** Returns the length of the sail's profile between two points.
+ *
+ * @param fwd the forward point, on the flat sail
+ * @param aft the aft point, on the flat sail
+ */
+real CSailWorker::ProfileLength( const CPoint3d &fwd, const CPoint3d &aft ) const
+{
+    const unsigned int steps = 10;
+    real length = 0;
+    CPoint3d previous = Zpoint(fwd);
+    for (unsigned int i = 1; i <= steps; i++)
+    {
+        const CPoint3d point = Zpoint(fwd + CVector3d(aft - fwd) * (real(i) / steps));
+        length += CVector3d(point - previous).length();
+        previous = point;
+    }
+    return length;
 }
 
 
