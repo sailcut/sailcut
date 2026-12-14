@@ -23,6 +23,8 @@
 #include "sailcalc.h"
 
 #define MAX_PANELS 210
+// Maximum number of sections of a radial sail.
+#define MAX_SECTIONS 9
 
 /* To enable debugging */
 // #define DEBUG 1
@@ -1245,6 +1247,12 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
  */
 CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
 {
+    // Files can hold numbers which the dialog does not allow.
+    if (nbSections < 1 || nbSections > MAX_SECTIONS)
+        throw layout_error("CSailWorker::LayoutRadial : the number of sections is out of range");
+    if (nbLuffGores >= nbGores || nbGores > MAX_PANELS)
+        throw layout_error("CSailWorker::LayoutRadial : the number of gores is out of range");
+
     unsigned int section = 0, j = 0, k = 0, a = 1, b = 1;
     // Limit of luff gores.
     unsigned int luffGores = nbLuffGores;
@@ -1264,15 +1272,15 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
     unsigned int sidePoints = sail[0].right.size();
     // Number of bottom/top points.
     unsigned int seamPoints = sail[0].bottom.size();
-    unsigned int nps[10];   // number of panels per sections
+    // Number of panels of each section.
+    unsigned int nps[MAX_SECTIONS + 1];
 
     /* create variables for the development and edge corrections */
     CVector3d v(0, 0, 0);
 
-    /* Create arrays of points at horizontal seams ends (10 maximum) */
-    CPoint3d luffH[10];    // point at the luff end of the horizontal seam
-    CPoint3d leechH[10];   // point at the leech end of the horizontal seam
-    CSubSpace seamH[10];   // corresponding seam lines
+    // Ends of the horizontal seams on the luff and on the leech, and the matching lines.
+    CPoint3d luffH[MAX_SECTIONS + 1], leechH[MAX_SECTIONS + 1];
+    CSubSpace seamH[MAX_SECTIONS + 1];
     CSubSpace seamLine;
 
     section = 0;
@@ -1304,7 +1312,7 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
     *     panels from top to bottom while in the central zone
     *     the number of panels increase by one at each section.
     */
-    CPoint3d luffCatenary[11] , leechCatenary[11];
+    CPoint3d luffCatenary[MAX_SECTIONS + 1], leechCatenary[MAX_SECTIONS + 1];
 
     // top point on luff catenary
     pt0 = head + gaffV * ( real(luffGores) / real(nbGores) );
@@ -1344,6 +1352,10 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
     /** Lay the panels from the top section downward to the foot section. */
     for (section = nbSections; section > 0; section--)
     {
+        // The section has one more central panel than the one above, and one less side panel than gores.
+        if (npanel + centralGores + nbGores > MAX_PANELS)
+            throw layout_error("CSailWorker::LayoutRadial : too many panels, do reduce the number of gores or sections");
+
         // Counter of panels in current section.
         nps[section] = 0;
         /* Cutting the luff side panels
@@ -1519,13 +1531,20 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
             // Intersections are less accurate when slanted, so put this point on the foot
             // in the same way as the other points of the edge.
             ptFoot = EdgeIntersect(FOOT_EDGE, ptFoot, footVP);
-            unsigned int footGores = std::max(2, int((ptFoot - ptCentre).length() / clothW));
+
+            // Keep room for the panels which are left to lay.
+            const unsigned int leechPanels = centralGores - centralGores / 2 + nbGores - luffGores - 1;
+            const unsigned int maxFootGores = (MAX_PANELS - npanel - leechPanels) / 2;
+            const real minFootGores = std::max(real(2), std::floor((ptFoot - ptCentre).length() / clothW));
+            if (minFootGores > maxFootGores)
+                throw layout_error("CSailWorker::LayoutRadial : too many foot panels, do increase cloth width");
 
             // The seams, the foot round and the angle of the panels can make them wider
-            // than the cloth. Keep room for the panels which are left to lay.
+            // than the cloth.
+            unsigned int footGores = minFootGores;
             CPanelGroup footSail, footDeveloped;
             layRadialFoot(ptCentre, ptFoot, footGores, footSail, footDeveloped);
-            while (!fitCloth(footDeveloped, clothW) && npanel + 2 * footGores + centralGores + nbGores < MAX_PANELS)
+            while (footGores < maxFootGores && !fitCloth(footDeveloped, clothW))
             {
                 footGores++;
                 layRadialFoot(ptCentre, ptFoot, footGores, footSail, footDeveloped);
