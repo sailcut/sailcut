@@ -3,7 +3,7 @@ title: The Sailcut CAD Handbook
 author:
 - Robert Lainé
 - Jeremy Lainé
-date: Sailcut CAD 1.5.0 - 23 March 2025
+date: Sailcut CAD 1.5.1 - 23 April 2025
 lang: en
 toc-title: Table of Contents
 ---
@@ -33,10 +33,9 @@ home page at <https://www.sailcut.org/>.
 ## Technical information on the code
 
 Sailcut CAD is written with portability in mind. As such it is written
-in C++ and uses the Qt library from Trolltech for the graphical user
-interface. Sailcut CAD uses OpenGL to display the 3D view of the sail.
-Sailcut CAD is known to compile and run on GNU/Linux, Microsoft Windows
-and MacOS/X.
+in C++ and uses the Qt library for the graphical user interface. Sailcut
+CAD uses OpenGL to display the 3D view of the sail. Sailcut CAD is known
+to compile and run on GNU/Linux, Microsoft Windows and macOS.
 
 # Using Sailcut CAD
 
@@ -53,17 +52,16 @@ will be preserved. Redefine your sail mould, then save the file.
 
 ### Preferences file
 
-Your preferences are stored in a file called `.sailcutrc`. On UNIX-like
-platforms, this file is located in your `HOME` directory. On Windows
-this file is located in your `Documents and Settings\USER` directory.
+Your preferences are stored in a file called `.sailcutrc`. This file is
+located in your home directory, which is `C:\Users\USER` on Windows.
 
 ### Internationalisation
 
 As of release 0.5.5, Sailcut CAD has support for internationalisation.
 Translations of the user interface in various languages are currently
-provided. On startup, Sailcut selects the language corresponding to your
-locale. You can use the **Language** submenu of the **View** menu to switch to
-another language.
+provided. Sailcut CAD is in English until you choose another language in
+the **Language** submenu of the **View** menu. Your choice is saved in your
+preferences.
 
 # Creating a sail
 
@@ -78,8 +76,8 @@ of the **View** menu.
 You can modify the profile of the sail through the **Mould** entry of the
 **View** menu.
 
-You can display several sails on the same rig through the **Rig** entry of
-the **View** menu.
+You can display several sails on the same rig by
+[creating a boat](#creating-a-boat).
 
 ## Dimensions dialog screen
 
@@ -94,7 +92,7 @@ The surface of the sail is generated from a single set of equations
 defining the profile of the sail at all levels. The profiles rest on the
 edges of the sails which are defined by their length and the amount of
 round (also called roach) in each side and the twist of the sail. The
-**Definition** window is divided into a number of boxes which group the
+**Sail definition** window is divided into a number of boxes which group the
 parameters defining the sail.
 
 You can use the **Compute** button to compute and display ancillary data
@@ -136,8 +134,7 @@ This is where the dimensions of the sail are entered.
 
 On a main sail the minimum value for the gaff length (headboard) is
 constrained to 5 mm. Value smaller than that will default back to 5 mm.
-The gaff angle is constrained to 90 degrees maximum between the gaff and
-the luff.
+The gaff angle is measured from the direction of the luff.
 
 Positive round (roach) of the luff, foot, leech and gaff extend the sail
 outside of the straight edge line.
@@ -234,9 +231,9 @@ Sailcut reflects the reality of the shape of the leech when sailing in
 an average wind.
 
 The sheeting angle value is the actual sheeting angle measured from the
-boat centerline when the sail is set on the boat. For a jib the minimum
-value is 5 degrees. The value is of importance to ensure that the sail
-is properly positioned when displayed in the rig viewer. You can then
+boat centerline when the sail is set on the boat. It can be from 0 to 45
+degrees. The value is of importance to ensure that the sail is properly
+positioned when displayed in the boat viewer. You can then
 visualise for example the slot between a jib and the main sail as set on
 the boat. Note that the sheeting angle is added to the twist to give the
 angle of the profile at every height of the sail.
@@ -488,7 +485,7 @@ The mast is assumed to have a constant section from foot to tip. The
 heights are refered to the stem fitting horizontal plane.
 
 *Mast height = MH* is the straight line height of the mast top above the
-stem. It shall be greater than J.
+stem. It shall not be less than the height I of the fore triangle.
 
 *Mast round = MRnd* is the maximum deviation from the straight line.
 

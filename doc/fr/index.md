@@ -3,7 +3,7 @@ title: Manuel de Sailcut CAD
 author:
 - Robert Lainé
 - Jeremy Lainé
-date: Sailcut CAD 1.5.0 - 23 mars 2025
+date: Sailcut CAD 1.5.1 - 23 avril 2025
 lang: fr
 toc-title: Table des matières
 ---
@@ -33,10 +33,9 @@ page du projet à <https://www.sailcut.org/>.
 ## Informations techniques sur le code
 
 Sailcut CAD est écrit dans le but d'être portable. Le code est donc du
-C++ qui utilise la librairie Qt de Trolltech pour l'interface
-graphique. Sailcut CAD utilise OpenGL pour tous les affichages 3D.
-Sailcut se compile et tourne sur GNU/Linux, Microsoft Windows et
-MacOS/X.
+C++ qui utilise la librairie Qt pour l'interface graphique. Sailcut CAD
+utilise OpenGL pour tous les affichages 3D. Sailcut se compile et tourne
+sur GNU/Linux, Microsoft Windows et macOS.
 
 # Utilisation de Sailcut CAD
 
@@ -53,18 +52,17 @@ vous devrez redéfinir avant de sauvegarder les données.
 
 ### Fichier des préférences
 
-Vos préférences sount enregistrées dans le fichier `.sailcutrc`. Sur les
-plateformes Unix ce fichier est placé dans votre répertoire `HOME`. Sous
-Windows ce fichier se trouve généralement dans le répertoire
-`Documents and Settings\UTILISATEUR`.
+Vos préférences sont enregistrées dans le fichier `.sailcutrc`. Ce
+fichier est placé dans votre répertoire personnel, qui est
+`C:\Users\UTILISATEUR` sous Windows.
 
 ### Internationalisation
 
 A partir de la version 0.5.5, Sailcut CAD est internationalisé. La
 traduction des interfaces utilisateur est disponibles dans plusieurs
-languages. Au démarrage Sailcut utilise la langue correspondante à vos
-paramètres locaux. Vous pouvez changer la langue en utilisant le
-sous-menu **Langue** du menu **Vue**.
+langues. Sailcut CAD est en anglais tant que vous n'avez pas choisi une
+autre langue dans le sous-menu **Langue** du menu **Vue**. Votre choix est
+enregistré dans vos préférences.
 
 # Créer une voile
 
@@ -79,8 +77,8 @@ Vous pouvez changer les dimensions de la voile à partir de l'entrée
 Vous pouvez modifier le profil de la voile à partir de l'entrée **Moule**
 du menu déroulant **Vue**.
 
-Vous pouvez visualiser plusieurs voiles sur le même gréement à partir de
-l'entrée **Gréement** du menu déroulant **Vue**.
+Vous pouvez visualiser plusieurs voiles sur le même gréement en
+[créant un bateau](#créer-un-bateau).
 
 ## Définition de la voile
 
@@ -125,7 +123,7 @@ correspondant:
   à la bordure.
 
 Les dimensions du gréement sont utilisée pour que les voiles
-s'affichent à la bonne position dans la fenêtre **Gréement**.
+s'affichent à la bonne position dans la vue d'un bateau.
 
 ![Définition du plan des voiles dans Sailcut](sailplan.svg){#fig.sailplan}
 
@@ -140,8 +138,8 @@ C'est ici que vous entrez les dimensions de la voile.
 
 Pour une Grand-voile la longueur minimum de la vergue est de 5mm. Cette
 vergue peut aussi être la têtière. Une longueur inférieur à 5mm sera
-corrigée automatiquement par Sailcut. L'angle de la vergue par rapport
-au guindant est limité à 90 degrés.
+corrigée automatiquement par Sailcut. L'angle de la vergue est mesuré par
+rapport à la direction du guindant.
 
 Une valeur positive du rond de guindant, bordure, chute ou vergue fait
 que le bord de la voile est à l'extérieur de la ligne droite joignant
@@ -242,11 +240,11 @@ vrillage qui reflète la réalité de la forme de la voile sur le bateau
 dans les conditions de vent attendues.
 
 L'angle d'**Ouverture** est l'angle que fait la ligne joignant le point
-d'amure au point d'écoute par rapport à l'axe du bateau. Pour un foc
-la valeur minimum est de 5 degrés. Il est important de donner la bonne
-valeur de facon à ce que l'ensemble grand-voile + foc soit bien
-positionné dans la vue **Gréement**. ceci vous permettra de bien visualiser
-la fente entre le foc et la grand voile, comme sur le bateau. Notez que
+d'amure au point d'écoute par rapport à l'axe du bateau. Il peut être de
+0 à 45 degrés. Il est important de donner la bonne valeur de façon à ce
+que l'ensemble grand-voile + foc soit bien positionné dans la vue d'un
+bateau. Ceci vous permettra de bien visualiser la fente entre le foc et la
+grand-voile, comme sur le bateau. Notez que
 cet angle d'ouverture s'ajoute au vrillage pour donner l'angle du
 profile de la voile à toutes les hauteurs dans la voile.
 
@@ -508,8 +506,8 @@ le mât est incliné.
 Le mât a une section constante du haut en bas. Les hauteurs sont
 référencées au plan horizontal passant par la ferrure d"étrave.
 
-*Hauteur du mât = MH* hauteur du sommet du mât, elle doit être
-supérieure à J.
+*Hauteur du mât = MH* hauteur du sommet du mât, elle ne doit pas être
+inférieure à la hauteur I du triangle avant.
 
 *Rond du mât = MRnd* déviation maximum par rapport à la ligne droite
 joingant le sommet du ma à son pied.
