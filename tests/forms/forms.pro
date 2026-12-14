@@ -1,13 +1,14 @@
 include(../tests.pri)
 TARGET = tst_forms
 
-# Needed to compare definitions.
-QT += widgets xml
+# Needed to compare definitions and to read printed data.
+QT += printsupport svg widgets xml
 
 HEADERS += \
     ../../src/formhulldef.h \
     ../../src/formrigdef.h \
-    ../../src/formsaildef.h
+    ../../src/formsaildef.h \
+    ../../src/sailprinter.h
 
 SOURCES += \
     ../../src/fileio.cpp \
@@ -32,6 +33,8 @@ SOURCES += \
     ../../src/sailcpp/sailmould.cpp \
     ../../src/sailcpp/sailworker.cpp \
     ../../src/saildoc.cpp \
+    ../../src/sailpainter.cpp \
+    ../../src/sailprinter.cpp \
     tst_forms.cpp
 
 FORMS += \

@@ -17,8 +17,11 @@
  */
 
 #include <QApplication>
+#include <QBuffer>
+#include <QDomDocument>
 #include <QLineEdit>
 #include <QSpinBox>
+#include <QSvgGenerator>
 #include <QtTest>
 
 #include "adjustments.h"
@@ -26,6 +29,28 @@
 #include "formrigdef.h"
 #include "formsaildef.h"
 #include "saildoc.h"
+#include "sailprinter.h"
+
+/** Returns the texts which are printed on the data sheet of a sail.
+ */
+static QStringList printDataSheet(const CSailDef &def)
+{
+    // Texts can be read back from an SVG file.
+    QBuffer buffer;
+    QSvgGenerator generator;
+    generator.setOutputDevice(&buffer);
+    CTextPainter painter(&generator);
+    CSailDataPrinter(def).print(&painter, 0, 1, 10);
+    painter.end();
+
+    QDomDocument document;
+    document.setContent(buffer.data());
+    const QDomNodeList nodes = document.elementsByTagName("text");
+    QStringList texts;
+    for (int i = 0; i < nodes.size(); i++)
+        texts << nodes.at(i).toElement().text().trimmed();
+    return texts;
+}
 
 /** Returns the color of the text in a field of a dialog.
  */
@@ -54,6 +79,7 @@ private slots:
     void testHullDefAdjusted();
     void testHullDefDeckAngle();
     void testHullDefUnchanged();
+    void testPrintRoundPositions();
     void testRigDefAdjusted();
     void testRigDefSpreaders();
     void testRigDefTyping();
@@ -153,6 +179,23 @@ void tst_Forms::testHullDefUnchanged()
     CFormHullDef form(nullptr, &def);
     QCOMPARE(form.check(), HullAdjustments());
     QCOMPARE(toXml(def), expected);
+}
+
+/** Checks that the data sheet of a sail has the position of the round of each side.
+ */
+void tst_Forms::testPrintRoundPositions()
+{
+    CSailDef def;
+    def.luffRP = 41;
+    def.footRP = 42;
+    def.leechRP = 43;
+    def.gaffRP = 44;
+
+    const QStringList texts = printDataSheet(def);
+    QCOMPARE(texts.value(texts.indexOf("Luff round position") + 1), QString("41"));
+    QCOMPARE(texts.value(texts.indexOf("Foot round position") + 1), QString("42"));
+    QCOMPARE(texts.value(texts.indexOf("Leech round position") + 1), QString("43"));
+    QCOMPARE(texts.value(texts.indexOf("Gaff round position") + 1), QString("44"));
 }
 
 /** Checks that the dimensions which are out of limits are adjusted and highlighted.
