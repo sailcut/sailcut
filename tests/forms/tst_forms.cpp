@@ -20,6 +20,7 @@
 #include <QBuffer>
 #include <QDomDocument>
 #include <QLineEdit>
+#include <QPageSize>
 #include <QSpinBox>
 #include <QSvgGenerator>
 #include <QtTest>
@@ -31,25 +32,27 @@
 #include "saildoc.h"
 #include "sailprinter.h"
 
-/** Returns the texts which are printed on the data sheet of a sail.
+// The size of an A4 page in points.
+static const QSize PAGE_SIZE = QPageSize::sizePoints(QPageSize::A4);
+
+/** Prints the data sheet of a sail on an A4 page.
+ *
+ * @return an SVG document, as its texts can be read back
  */
-static QStringList printDataSheet(const CSailDef &def)
+static QDomDocument printDataSheet(const CSailDef &def)
 {
-    // Texts can be read back from an SVG file.
     QBuffer buffer;
     QSvgGenerator generator;
     generator.setOutputDevice(&buffer);
+    generator.setResolution(72);
+    generator.setSize(PAGE_SIZE);
     CTextPainter painter(&generator);
     CSailDataPrinter(def).print(&painter, 0, 1, 10);
     painter.end();
 
     QDomDocument document;
     document.setContent(buffer.data());
-    const QDomNodeList nodes = document.elementsByTagName("text");
-    QStringList texts;
-    for (int i = 0; i < nodes.size(); i++)
-        texts << nodes.at(i).toElement().text().trimmed();
-    return texts;
+    return document;
 }
 
 /** Returns the color of the text in a field of a dialog.
@@ -80,6 +83,7 @@ private slots:
     void testHullDefDeckAngle();
     void testHullDefUnchanged();
     void testPrintRoundPositions();
+    void testPrintWidth();
     void testRigDefAdjusted();
     void testRigDefSpreaders();
     void testRigDefTyping();
@@ -191,11 +195,37 @@ void tst_Forms::testPrintRoundPositions()
     def.leechRP = 43;
     def.gaffRP = 44;
 
-    const QStringList texts = printDataSheet(def);
+    const QDomDocument document = printDataSheet(def);
+    const QDomNodeList nodes = document.elementsByTagName("text");
+    QStringList texts;
+    for (int i = 0; i < nodes.size(); i++)
+        texts << nodes.at(i).toElement().text().trimmed();
+
     QCOMPARE(texts.value(texts.indexOf("Luff round position") + 1), QString("41"));
     QCOMPARE(texts.value(texts.indexOf("Foot round position") + 1), QString("42"));
     QCOMPARE(texts.value(texts.indexOf("Leech round position") + 1), QString("43"));
     QCOMPARE(texts.value(texts.indexOf("Gaff round position") + 1), QString("44"));
+}
+
+/** Checks that all the texts of the data sheet of a sail fit the width of the page.
+ */
+void tst_Forms::testPrintWidth()
+{
+    // Without fonts, characters are replaced by wide boxes which all have the same width.
+    const QFontMetrics metrics{QFont()};
+    if (metrics.horizontalAdvance("i") == metrics.horizontalAdvance("W"))
+        QSKIP("This platform has no fonts to measure texts.");
+
+    const QDomDocument document = printDataSheet(CSailDef());
+    const QDomNodeList nodes = document.elementsByTagName("text");
+    QVERIFY(!nodes.isEmpty());
+    for (int i = 0; i < nodes.size(); i++) {
+        const QDomElement element = nodes.at(i).toElement();
+        QFont font(element.attribute("font-family"));
+        font.setPixelSize(element.attribute("font-size").toInt());
+        const double right = element.attribute("x").toDouble() + QFontMetrics(font).horizontalAdvance(element.text());
+        QVERIFY2(right <= PAGE_SIZE.width(), qPrintable(QString("\"%1\" ends at %2").arg(element.text()).arg(right)));
+    }
 }
 
 /** Checks that the dimensions which are out of limits are adjusted and highlighted.
