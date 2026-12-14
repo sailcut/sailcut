@@ -43,6 +43,9 @@ public:
     void writeLayer(std::ofstream &out, unsigned int layer, const QString &color) const;
     void writePolyline(std::ofstream &out, unsigned int layer, const QString &color) const;
     void writeVertex(std::ofstream &out, CPoint3d p0, unsigned int layer) const;
+
+protected:
+    QString panelFileName(const QString &filename, unsigned int panel) const;
 };
 
 

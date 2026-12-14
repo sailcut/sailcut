@@ -22,12 +22,14 @@
 
 #include <QDir>
 #include <QObject>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include "geocpp/geocpp.h"
 #include "sailcpp/panel.h"
 #include "sailcpp/sailcalc.h"
 #include "sailcpp/sailworker.h"
+#include "sailwriter-dxf.h"
 #include "sailwriter-xml.h"
 
 Q_DECLARE_METATYPE(CSailDef)
@@ -52,6 +54,9 @@ class tst_SailCpp : public QObject
     Q_OBJECT
 
 private slots:
+    void testDxfSplit_data();
+    void testDxfSplit();
+    void testDxfWriteError();
     void testMakeSail_data();
     void testMakeSail();
     void testRotateNormalized();
@@ -59,6 +64,63 @@ private slots:
     void testTriangle();
     void testTriangle3d();
 };
+
+void tst_SailCpp::testDxfSplit_data()
+{
+    QTest::addColumn<QString>("filename");
+    QTest::addColumn<QStringList>("expected");
+
+    QTest::newRow("lower case") << "sail.dxf" << QStringList({"sail-0.dxf", "sail-1.dxf"});
+    QTest::newRow("upper case") << "sail.DXF" << QStringList({"sail-0.DXF", "sail-1.DXF"});
+    QTest::newRow("no extension") << "sail" << QStringList({"sail-0.dxf", "sail-1.dxf"});
+    QTest::newRow("repeated extension") << "sail.dxf.dxf" << QStringList({"sail.dxf-0.dxf", "sail.dxf-1.dxf"});
+}
+
+/** Checks that there is one file per panel, next to the requested file.
+ */
+void tst_SailCpp::testDxfSplit()
+{
+    QFETCH(QString, filename);
+    QFETCH(QStringList, expected);
+
+    CPanelGroup flatsail, dispsail;
+    CPanelGroup sail = CSailWorker(CSailDef()).makeSail(flatsail, dispsail);
+    sail.resize(2);
+    flatsail.resize(2);
+
+    // The extension also appears in the directory's name.
+    const QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir root(temp.path());
+    QVERIFY(root.mkpath("2d.dxf.d") && root.mkpath("3d.dxf.d"));
+    const QDir dir2d(root.filePath("2d.dxf.d")), dir3d(root.filePath("3d.dxf.d"));
+
+    CSailDxfWriter2d(CSailDxfWriter2d::SPLIT).write(flatsail, dir2d.filePath(filename));
+    QCOMPARE(dir2d.entryList(QDir::Files, QDir::Name), expected);
+
+    CSailDxfWriter3d(CSailDxfWriter3d::SPLIT).write(sail, dir3d.filePath(filename));
+    QCOMPARE(dir3d.entryList(QDir::Files, QDir::Name), expected);
+}
+
+void tst_SailCpp::testDxfWriteError()
+{
+    // Writing to this device always fails because it is full.
+    const QString filename("/dev/full");
+    if (!QFile::exists(filename))
+        QSKIP("This platform does not have /dev/full.");
+
+    // A single panel fits in the stream's buffer, so the error only occurs when closing the file.
+    CPanelGroup sail;
+    sail.resize(1);
+    QVERIFY_THROWS_EXCEPTION(write_error, CSailDxfWriter2d(CSailDxfWriter2d::NORMAL).write(sail, filename));
+    QVERIFY_THROWS_EXCEPTION(write_error, CSailDxfWriter3d(CSailDxfWriter3d::NORMAL).write(sail, filename));
+
+    // A whole sail does not, so the error occurs earlier.
+    CPanelGroup flatsail, dispsail;
+    sail = CSailWorker(CSailDef()).makeSail(flatsail, dispsail);
+    QVERIFY_THROWS_EXCEPTION(write_error, CSailDxfWriter2d(CSailDxfWriter2d::NORMAL).write(dispsail, filename));
+    QVERIFY_THROWS_EXCEPTION(write_error, CSailDxfWriter3d(CSailDxfWriter3d::NORMAL).write(sail, filename));
+}
 
 /** Lays out the default sail and all the sample sails using every cut.
  */
