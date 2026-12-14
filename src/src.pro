@@ -158,7 +158,8 @@ QMAKE_TARGET_COPYRIGHT="Copyright (c) Robert Lainé & Jeremy Lainé"
 QMAKE_TARGET_PRODUCT="Sailcut CAD"
 mac {
     ICON = ../icons/sailcut.icns
-    QMAKE_POST_LINK += $$[QT_INSTALL_BINS]/macdeployqt $$shell_quote($$DESTDIR/$${TARGET}.app)
+    # Without at least an ad-hoc signature, macOS reports the application as damaged.
+    QMAKE_POST_LINK += $$[QT_INSTALL_BINS]/macdeployqt $$shell_quote($$DESTDIR/$${TARGET}.app) -codesign=-
 } else:win32 {
     RC_ICONS = ../icons/sailcut.ico
     QMAKE_POST_LINK += $$[QT_INSTALL_BINS]/windeployqt $$shell_quote($$DESTDIR/$${TARGET}.exe)
