@@ -4,10 +4,12 @@ TARGET = tst_forms
 QT += widgets
 
 HEADERS += \
+    ../../src/formhulldef.h \
     ../../src/formrigdef.h \
     ../../src/formsaildef.h
 
 SOURCES += \
+    ../../src/formhulldef.cpp \
     ../../src/formrigdef.cpp \
     ../../src/formsaildef.cpp \
     ../../src/geocpp/matrix.cpp \
@@ -15,6 +17,7 @@ SOURCES += \
     ../../src/geocpp/rect.cpp \
     ../../src/geocpp/subspace.cpp \
     ../../src/geocpp/vector.cpp \
+    ../../src/sailcpp/hulldef.cpp \
     ../../src/sailcpp/panel.cpp \
     ../../src/sailcpp/panelgroup.cpp \
     ../../src/sailcpp/rigdef.cpp \
@@ -26,5 +29,6 @@ SOURCES += \
     tst_forms.cpp
 
 FORMS += \
+    ../../src/formhulldefbase.ui \
     ../../src/formrigdefbase.ui \
     ../../src/formsaildefbase.ui

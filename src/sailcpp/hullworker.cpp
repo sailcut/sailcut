@@ -30,7 +30,7 @@ CHullWorker::CHullWorker(const CHullDef &d) : CHullDef(d)
 {
     ptFwdChine = CPoint3d( 0 , BfwdHeight , 0 );
     ptAftChine = CPoint3d( BLWL , BaftHeight , BaftW/2 ); // transom end of lower chine
-    xBmax = real(DBWPos) * BLWL / 100;
+    xBmax = real(BBWPos) * BLWL / 100;
     ptFwdDeck = CPoint3d( 0 , DfwdHeight , 0 );
     CPoint3d p1, p2;
 
@@ -95,7 +95,11 @@ CPoint3d CHullWorker::ptLowChine( const real &x )
     real x1 = 0 , y = 0 , z = 0;
 
     /* compute width z function of x */
-    if (x > xBmax)
+    if (x == xBmax)
+    {
+        z  = .5 * BBW;
+    }
+    else if (x > xBmax)
     {   // aft part of chine
         x1 = (x - xBmax) / (ptAftChine.x() - xBmax);
         z  = (.5 * BBW) + .5* (BaftW - BBW)* pow(x1 , BaftShape);

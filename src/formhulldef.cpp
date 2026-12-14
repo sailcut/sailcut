@@ -48,6 +48,7 @@ CFormHullDef::CFormHullDef( QWidget* parent, CHullDef * hullptr )
     txt_BLWL->setText( QString::number(hulldef->BLWL) );
     txt_DfwdHeight->setText( QString::number(hulldef->DfwdHeight) );
     txt_DaftHeight->setText( QString::number(hulldef->DaftHeight) );
+    spinBox_DSlopeA->setValue(hulldef->DSlopeA);
     txt_BBW->setText( QString::number(hulldef->BBW) );
     txt_BaftW->setText( QString::number(hulldef->BaftW) );
     spinBox_BSlopeA->setValue(hulldef->BSlopeA);
@@ -288,6 +289,8 @@ bool CFormHullDef::check()
         txt_DaftHeight->setPalette(palStd);
     }
     txt_DaftHeight->setText(QString::number(hulldef->DaftHeight));
+
+    hulldef->DSlopeA = spinBox_DSlopeA->value();
 
     /// planking parameters
     hulldef->NBPlank = spinBox_NBPlank->value();
