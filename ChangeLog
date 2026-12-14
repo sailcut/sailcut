@@ -1,3 +1,23 @@
+Sailcut CAD 1.6.0
+ * added - Export 3D sails to 3MF.
+ * improved - Light the 3D view, to show the depth of sails and hulls.
+ * improved - Allow lug sails to have a longer luff, foot and gaff.
+ * improved - Warn about files whose dimensions are out of limits.
+ * improved - List the dimensions which are adjusted by the sail, rig and hull dialogs.
+ * improved - Ask before replacing any file when saving or exporting.
+ * improved - Correct the English and French handbooks, and drop the Spanish one.
+ * improved - Complete the translations.
+ * fixed - Fix IRC and IOR widths, which were a few percent too small for sails with twist.
+ * fixed - Fix hulls whose maximum width is not at 50% of their length, this setting was ignored.
+ * fixed - Close the bow and the stern of hulls.
+ * fixed - Fix missing or badly shaped panels in mitre, vertical, radial and wing layouts.
+ * fixed - Fix hems which extended far from the corners of panels.
+ * fixed - Keep the fractions of the angles and depths of sails.
+ * fixed - Do not lose rig dimensions when opening the rig dialog.
+ * fixed - Do not crash when a file cannot be read or a sail cannot be laid out.
+ * fixed - Do not damage existing files when saving fails.
+ * fixed - Fix macOS reporting that the application is damaged.
+
 Sailcut CAD 1.5.1
  * improved - Install desktop files for Linux distributions.
  * improved - Strip non-deterministic output from xfig-generated SVG.
