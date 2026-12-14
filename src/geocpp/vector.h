@@ -24,10 +24,16 @@
 #include <vector>
 
 
-// types and constants
+// Types and constants.
 typedef double real;
 
+/** Tolerance for dimensionless values, such as the pivots of a matrix. */
 const real EPS = 1E-14;
+
+/** Tolerance for distances in mm. Points which are closer are considered
+ *  identical. It needs to be larger than the rounding errors on coordinates.
+ */
+const real EPS_DISTANCE = 1E-6;
 
 /** 3d real-valued vector.
  *

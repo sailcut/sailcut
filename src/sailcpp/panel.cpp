@@ -430,14 +430,15 @@ void CPanel::add6Hems( const real &lolW, const real &hilW, const real &topW, con
     ///* Move the basic bottom edge points to the cut line */
     //std::cout << "CPanel::add6Hems move basic bottom edge" << std::endl;
 
-    if ( botW > EPS ) { // width of material is not too small
+    // Check the width of material is not too small.
+    if ( botW > EPS_DISTANCE ) {
         for (i = 0 ; i < npb ; i++) {
             if ( i == 0 )
                 v = bottom[1] - bottom[0];
             else
                 v = bottom[i] - bottom[i-1];
 
-            if ( v.length() <= EPS )
+            if ( v.length() <= EPS_DISTANCE )
                 v = v5;
 
             cutBottom[i] = bottom[i] + rotateNormalized(-M_PI / 2, v) * botW;
@@ -445,7 +446,8 @@ void CPanel::add6Hems( const real &lolW, const real &hilW, const real &topW, con
     }
 
     ///* Move the basic top edge points to the cut line */
-    if ( topW > EPS ) { // width of material is not too small
+    // Check the width of material is not too small.
+    if ( topW > EPS_DISTANCE ) {
         for (i = 0 ; i < npb ; i++) {
             if ( i == 0 )
                 v = top[1] - top[0];
