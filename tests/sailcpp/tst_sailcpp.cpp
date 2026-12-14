@@ -298,8 +298,9 @@ void tst_SailCpp::compareLayout(const CSailDef &def, const CPanelGroup &flat)
         return;
     }
 
-    QCOMPARE(flat.size(), expected.size());
-    for (int i = 0; i < expected.size(); i++) {
+    const qsizetype panelCount = flat.size();
+    QCOMPARE(panelCount, expected.size());
+    for (qsizetype i = 0; i < panelCount; i++) {
         const QList<real> values = measurePanel(flat[i]);
         const QStringList fields = expected[i].split(' ');
         QCOMPARE(values.size(), fields.size());
@@ -765,12 +766,13 @@ void tst_SailCpp::testCarlson()
     CSailWorker(CSailDef()).makeSail(flatsail, dispsail);
 
     // Each panel has a draw line and a cut line.
+    const qsizetype panelCount = flatsail.size();
     const QByteArray carlson = toCarlson(flatsail);
     QVERIFY(carlson.startsWith("Sailcut Carlson plotter development: Test1\r\npanel, 0, "));
     QVERIFY(carlson.endsWith("\r\nEOF\r\n"));
-    QCOMPARE(carlson.count("\r\npanel, "), flatsail.size());
-    QCOMPARE(carlson.count("\r\ndraw            56\r\n"), flatsail.size());
-    QCOMPARE(carlson.count("\r\ncut             56\r\n"), flatsail.size());
+    QCOMPARE(carlson.count("\r\npanel, "), panelCount);
+    QCOMPARE(carlson.count("\r\ndraw            56\r\n"), panelCount);
+    QCOMPARE(carlson.count("\r\ncut             56\r\n"), panelCount);
     QVERIFY(!carlson.contains("\r\r\n"));
 }
 
@@ -802,18 +804,19 @@ void tst_SailCpp::testDxf()
     const CPanelGroup sail = CSailWorker(CSailDef()).makeSail(flatsail, dispsail);
 
     // Each panel has a draw line and a cut line.
+    const qsizetype panelCount = sail.size();
     const QByteArray dxf2d = toDxf2d(dispsail);
     QVERIFY(dxf2d.startsWith("999\r\nDXF created by Sailcut CAD\r\n0\r\nSECTION\r\n"));
     QVERIFY(dxf2d.endsWith("0\r\nENDSEC\r\n0\r\nEOF\r\n"));
-    QCOMPARE(dxf2d.count("\r\nLAYER\r\n2\r\n"), dispsail.size());
-    QCOMPARE(dxf2d.count("\r\nPOLYLINE\r\n"), 2 * dispsail.size());
-    QCOMPARE(dxf2d.count("\r\nSEQEND\r\n"), 2 * dispsail.size());
+    QCOMPARE(dxf2d.count("\r\nLAYER\r\n2\r\n"), panelCount);
+    QCOMPARE(dxf2d.count("\r\nPOLYLINE\r\n"), 2 * panelCount);
+    QCOMPARE(dxf2d.count("\r\nSEQEND\r\n"), 2 * panelCount);
     QCOMPARE(dxf2d.count("\r\n3DFACE\r\n"), 0);
 
     const QByteArray dxf3d = toDxf3d(sail);
     QVERIFY(dxf3d.startsWith("999\r\nDXF created by Sailcut CAD\r\n0\r\nSECTION\r\n"));
     QVERIFY(dxf3d.endsWith("0\r\nENDSEC\r\n0\r\nEOF\r\n"));
-    QCOMPARE(dxf3d.count("\r\nLAYER\r\n2\r\n"), sail.size());
+    QCOMPARE(dxf3d.count("\r\nLAYER\r\n2\r\n"), panelCount);
     QCOMPARE(dxf3d.count("\r\nPOLYLINE\r\n"), 0);
     QVERIFY(dxf3d.count("\r\n3DFACE\r\n") > 0);
 }
@@ -1536,7 +1539,7 @@ void tst_SailCpp::testWing()
         def.clothW = clothW;
         CPanelGroup flat, disp;
         const CPanelGroup sail = CSailWorker(def).makeSail(flat, disp);
-        QCOMPARE(sail.size() % 2, 0);
+        QVERIFY(sail.size() % 2 == 0);
         QCOMPARE(flat.size(), sail.size());
         QCOMPARE(disp.size(), sail.size());
 
