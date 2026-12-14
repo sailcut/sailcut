@@ -18,9 +18,38 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 
 #include "panel.h"
 #include "sailcalc.h"
+
+/** Returns the normal of the surface at each corner of the given triangles.
+ *
+ *  Triangles which share a point have the same normal there, so that the
+ *  surface looks round instead of faceted when it is lit.
+ */
+std::vector<CVector3d> cornerNormals(const std::vector<CTriangle> &triangles)
+{
+    // The length of a cross product is proportional to the area of the
+    // triangle, so larger triangles have more influence.
+    typedef std::array<real, 3> Position;
+    std::map<Position, CVector3d> sums;
+    for (const CTriangle &triangle : triangles)
+    {
+        const CVector3d normal = CVector3d::crossProduct(triangle[1] - triangle[0], triangle[2] - triangle[0]);
+        for (const CPoint3d &point : triangle)
+        {
+            CVector3d &sum = sums[Position{point.x(), point.y(), point.z()}];
+            sum = sum + normal;
+        }
+    }
+
+    std::vector<CVector3d> normals;
+    for (const CTriangle &triangle : triangles)
+        for (const CPoint3d &point : triangle)
+            normals.push_back(sums[Position{point.x(), point.y(), point.z()}].normalized());
+    return normals;
+}
 
 /** Normalize the given vector then rotate it about the Z axis.
  */

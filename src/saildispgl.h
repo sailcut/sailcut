@@ -53,6 +53,7 @@ private:
     QOpenGLShaderProgram *program;
     int colorAttr;
     int matrixAttr;
+    int normalAttr;
     int posAttr;
 };
 

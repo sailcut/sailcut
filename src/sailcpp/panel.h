@@ -196,6 +196,7 @@ std::ostream& operator<< (std::ostream &, const CPanel &);
 std::ostream& operator<< (std::ostream &, const CSide &);
 std::ostream& operator<< (std::ostream &, const CPanelLabel &);
 
+std::vector<CVector3d> cornerNormals(const std::vector<CTriangle> &triangles);
 CVector3d rotateNormalized(real angle, const CVector3d &v);
 
 #endif
