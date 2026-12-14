@@ -16,6 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+#include <algorithm>
 #include <cmath>
 
 #include "panel.h"
@@ -354,6 +355,25 @@ void CPanel::addHems( const real &lw, const real &tw, const real &rw, const real
     add6Hems( lw, lw, tw, rw, rw, bw );
 }
 
+/** Returns the point where the cut lines of the two halves of a side meet.
+ *
+ *  If the side is almost straight the lines are almost parallel, so they may
+ *  not meet or meet very far from the side. In this case return the middle
+ *  point of the side moved by the width of the hem.
+ *
+ * @param line1 cut line of the lower half
+ * @param line2 cut line of the upper half
+ * @param offset middle point of the side moved by the width of the hem
+ * @param hemW width of the widest hem
+ */
+static CPoint3d hemMidPoint(const CSubSpace &line1, const CSubSpace &line2, const CPoint3d &offset, real hemW)
+{
+    const CSubSpace meeting = line1.intersect(line2);
+    if (meeting.getdim() == 0 && (meeting.getp() - offset).length() <= 2 * hemW)
+        return meeting.getp();
+    return offset;
+}
+
 /** Add the cloth for stitching to the 6 edges of the panel.
  *  This create the panel to be cut (outside the basic panel)
  *   lolW, hilW = width to be added on lo-hi left side
@@ -483,9 +503,7 @@ void CPanel::add6Hems( const real &lolW, const real &hilW, const real &topW, con
                 if ( i == npl/2 +1 ) {   // compute mid side break point
                     Line2 = CSubSpace::line( cutLeft[i] , v2 );
 
-                    if ( Line1.intersect(Line2).getdim() == 0 )
-                        cutLeft[npl/2] = Line1.intersect(Line2).getp();
-                    // else std::cout << "CPanel::add6Hems = no mid left side intersection point" << std::endl;
+                    cutLeft[npl/2] = hemMidPoint(Line1, Line2, left[npl/2] + rotateNormalized(M_PI/2, v0) * lolW, std::max(lolW, hilW));
 
                     // check adjacent points relative to mid side point
                     if (CVector3d::dotProduct(cutLeft[npl/2] - cutLeft[npl/2 -1], v0) <= 0)
@@ -568,9 +586,7 @@ void CPanel::add6Hems( const real &lolW, const real &hilW, const real &topW, con
                 if ( i == npl/2 +1 ) {   // compute mid side break point
                     Line2 = CSubSpace::line( cutRight[i] , v4 );
 
-                    if (Line1.intersect(Line2).getdim() == 0)
-                        cutRight[npl/2] = Line1.intersect(Line2).getp();
-                    // else std::cout << "CPanel::add6Hems = no mid right side intersection point" << std::endl;
+                    cutRight[npl/2] = hemMidPoint(Line1, Line2, right[npl/2] + rotateNormalized(-M_PI/2, v0) * lorW, std::max(lorW, hirW));
 
                     // check adjacent points relative to mid side point
                     if (CVector3d::dotProduct(cutRight[npl/2] - cutRight[npl/2 -1], v0) <= 0)
