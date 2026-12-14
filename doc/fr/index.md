@@ -10,9 +10,7 @@ toc-title: Table des matières
 
 # Introduction
 
-Ce manuel est en cours de rédaction.
-
-## A propos de Sailcut CAD
+## À propos de Sailcut CAD
 
 Sailcut is est un logiciel de tracé de voiles et de développement à plat
 des laizes. Les voiles peuvent être à 3 cotés ou à 4 cotés pour les
@@ -62,7 +60,7 @@ Windows ce fichier se trouve généralement dans le répertoire
 
 ### Internationalisation
 
-A partir de la version 0.6.5, Sailcut CAD est internationalisé. La
+A partir de la version 0.5.5, Sailcut CAD est internationalisé. La
 traduction des interfaces utilisateur est disponibles dans plusieurs
 languages. Au démarrage Sailcut utilise la langue correspondante à vos
 paramètres locaux. Vous pouvez changer la langue en utilisant le
@@ -87,6 +85,7 @@ l'entrée **Gréement** du menu déroulant **Vue**.
 ## Définition de la voile
 
 Dans cette fenêtre vous définissez toutes les dimensions de la voile.
+Vous pouvez y accéder avec l'entrée **Dimensions** du menu **Vue**.
 
 Le programme est conçu pour traiter les voiles triangulaires et
 quadrangulaires. Une voile triangulaire peut être vue comme une voile
@@ -228,7 +227,7 @@ dans la boite **Tissus**.
 Vous entrez ici le creux de la voile à trois hauteurs dans la voile: à
 la bordure, au milieu (la position exacte est définie dans le moule de
 la voile) et en haut de la voile. Ces valeurs se retrouvent dans la
-fenêtre **Moule de la voile**.
+fenêtre **Moule de voile**.
 
 L'angle de vrillage exprimé en degrés est l'ouverture du haut de la
 voile par rapport à la bordure. Le vrillage est essentiel pour tenir
@@ -272,6 +271,9 @@ adjacent d'une section.
 
 ## Moule de la voile
 
+Vous pouvez accéder au moule de la voile avec l'entrée **Moule** du menu
+**Vue**.
+
 La profondeur et la forme de la voile sont définies par trois profiles
 situés au niveau de la bordure, au milieu et en haut de la voile. Ces
 profiles peuvent être ajusté avec les 3 curseurs placé en dessous de
@@ -285,8 +287,8 @@ situé à 34% de la corde en partant du guindant.
 
 La forme du profile coté guidant et coté chute peuvent être modifiés
 avec les curseurs correspondants. Dans le cas d'une voile à bordure
-libre, il est recommandé de mettre le coefficient de forme guidant à 1
-et celui de la chute à 0 pour avoir un arc de cercle.
+libre, il est recommandé de mettre les coefficients de forme du guindant
+et de la chute du profile bas à 0 pour avoir un arc de cercle.
 
 Sous les coefficients de forme du guidant et de la chute, les valeurs
 correspondantes de l'angle d'entrée et de sortie du profile sont
@@ -306,7 +308,7 @@ augmente, il est recommandé de donner un coefficient de forme du
 guindant qui augmente avec la hauteur du profile et que par contre, le
 coefficient de forme de la chute diminue avec la hauteur du profile.
 
-## Controle des vues
+## Contrôle des vues
 
 Il est possible de faire un zoom, déplacer (pan) ou tourner les voiles
 dans une zone d'affichage graphique:
@@ -318,8 +320,8 @@ dans une zone d'affichage graphique:
   centre de la zone d'affichage graphique.
 
 - **Zoom** : Utilisez les touches CTRL + pour agrandir la vue et CTRL -
-  pour la réduire. Vous pouvez aussi utiliser la molette de la souris
-  pour ces fonctions de zoom avant et arrière.
+  pour la réduire. Vous pouvez aussi utiliser les boutons **Zoom avant**
+  et **Zoom arrière** ou la molette de la souris.
 
 ## Développement des laizes
 
@@ -333,7 +335,7 @@ Vous pouvez exporter les points qui définissent les lignes de tracé et
 de découpe des laizes aux formats suivants à l'aide du sous-menu
 **Export développement** du menu déroulant **Fichier**:
 
-- Fichier pour table traçante Carlson Design avec l'entrée
+- Fichier pour table traçante Carlson Design (.sp4) avec l'entrée
   **table traçante Carlson**.
 
 - Fichier AutoCAD DXF avec l'entrée **DXF**. Tous les panneaux sont dans
@@ -345,14 +347,15 @@ de découpe des laizes aux formats suivants à l'aide du sous-menu
   (0,1,2,...).
 
 - Fichier pouvant être lu avec un éditeur de texte pour le traçage à
-  la main avec l'entrée **traçage manuel**.
+  la main avec l'entrée **pour traçage manuel**.
 
 - Fichier XML de toutes les laizes avec l'entrée **voile XML** (voir
-  [XML representation of a sail](#s.format_xml_sail) pour les détails
+  [Représentation XML d'une voile](#s.format_xml_sail) pour les détails
   du format du fichier).
 
 - Fichier texte ASCII ordinaire de toutes les laizes avec l'entrée
-  **voile TXT** (voir [Text representation of 3D sail](#s.format_text_sail)
+  **voile TXT** (voir
+  [Représentation textuelle d'une voile développée](#s.format_text_flat)
   pour les détails du format du fichier).
 
 - Fichier SVG (Scalable Vector Graphics) avec l'entrée **SVG**.
@@ -393,19 +396,21 @@ l'aide du sous-menu **Export voile 3D** du menu déroulant **Fichier**:
   panneau.
 
 - Fichier XML avec l'entrée **voile XML** (voir
-  [XML representation of a sail](#s.format_xml_sail) pour les détails
+  [Représentation XML d'une voile](#s.format_xml_sail) pour les détails
   du format du fichier).
 
 - Fichier texte ASCII ordinaire avec l'entrée **voile TXT** (voir
-  [Text representation of 3D sail](#s.format_text_sail) pour les détails du
-  format du fichier).
+  [Représentation textuelle d'une voile 3D](#s.format_text_sail) pour
+  les détails du format du fichier).
+
+- Fichier SVG (Scalable Vector Graphics) avec l'entrée **SVG**.
 
 ## Imprimer les données et dessins
 
 Le sous-menu **Imprimer** du menu **Fichier** offre plusieurs possibilités
 d'impression:
 
-- L'entrée **donnés** permet d'imprimer les caractéristiques de la
+- L'entrée **données** permet d'imprimer les caractéristiques de la
   voile.
 
 - L'entrée **dessin** permet d'imprimer un dessin de la voile complète.
@@ -460,9 +465,9 @@ de la hauteur du point d'amure et de la hauteur de la têtière.
 
 ![Définitions du gréement Sailcut](rigplan.svg){#fig.rigplan}
 
-## Sauvegarder et Charger un fichier de gréement
+## Sauvegarder et charger un fichier de gréement
 
-L'entrée **Sauvegarder** du menu **Fichier** est utilisée pour sauvegarder les
+L'entrée **Enregistrer** du menu **Fichier** est utilisée pour sauvegarder les
 données d'un gréement.
 
 Tout gréement qui est sauvegardé peut ensuite être chargé en utilisant
@@ -550,7 +555,7 @@ la barre la plus basse.
 
 *Longeur barre de flèche SPW* mesurée depuis la ligne centrale du mât.
 
-### Vérifier et Valider les données
+### Vérifier et valider les données
 
 Utilisez le bouton **Vérifier** pour afficher les données auxilliaires et
 vérifier que les données entrées sont cohérentes avec une géometrie
@@ -563,13 +568,13 @@ Une fois que vous avez entré le données, cliquer sur le bouton **OK** pour
 fermer l'écran dimensions et afficher le dessin. L'écran dimensions ne
 se fermera qu'une fois toutes les anomalies de dimensions corrigées.
 
-## Courbe de guindant de la Grandvoile
+## Courbe de guindant de la grandvoile
 
 Dans certains cas, vous aurez dessiné des voiles indépendemment du
 gréement et défini la courbe du guindant à partir d'observations de
 celle ci sur un bateau. Il se peut aussi que vous vouliez définir une
 grand voile qui se monte sur un gréement dont les dimensions sont
-entrées dans le module gréement de Sailcut. Le cadre **Grandvoile** permet
+entrées dans le module gréement de Sailcut. Le cadre **Grand-voile** permet
 de calculer la position exacte du point d'amure de la grandvoile, de la
 têtière, la quête du guidant et sa courbe correspondant au mât. Ces
 données sont à entrer dans le module voile ou peuvent être utilisées
@@ -594,9 +599,9 @@ bord de la fenêtre graphique, faire un zoom avec la roulette de la
 souris, recentrer la vue avec un clic gauche sur un point, afficher la
 coque en surfaces colorées ou vue fil de fer.
 
-## Sauvegarder et Charger un fichier de coque
+## Sauvegarder et charger un fichier de coque
 
-L'entrée **Sauvegarder** du menu **Fichier** est utilisée pour sauvegarder les
+L'entrée **Enregistrer** du menu **Fichier** est utilisée pour sauvegarder les
 données d'une coque.
 
 Toute coque qui est sauvegardée peut ensuite être chargée en utilisant
@@ -667,7 +672,7 @@ Un texte identifiant ou décrivant la coque est entré dans ce cadre.
 
 *Inclinaison du bordé bas*
 
-### Vérifier et Valider les données
+### Vérifier et valider les données
 
 Utilisez le bouton **Vérifier** pour afficher les données auxilliaires et
 vérifier que les données entrées sont cohérentes avec une géometrie
@@ -698,6 +703,19 @@ dimensions sont entrées.
 
 ### Angle du bouchain
 
+### Vérifier et valider les données
+
+Utilisez le bouton **Vérifier** pour afficher les données auxilliaires et
+vérifier que les données entrées sont cohérentes avec une géometrie
+raisonable de la coque. En cas d'anomalie dans les données, la couleur
+ds caractères douteux vous indique le type d'anomalie. Rouge indique
+une valeur trop forte et mauve une valeur trop faible. La valeur elle
+même sera changée pour être à la limite acceptable.
+
+Une fois que vous avez entré le données, cliquer sur le bouton **OK** pour
+fermer l'écran dimensions et afficher le dessin. L'écran dimensions ne
+se fermera qu'une fois toutes les anomalies de dimensions corrigées.
+
 # Créer un bateau
 
 Ce module permet d'assembler un bateau virtuel à partir de fichiers de
@@ -721,11 +739,11 @@ chargé et le texte d'identification donné au moment de la création du
 fichier (Voile ID, Grément ID, Coque ID).
 
 Un élément de bateau peut être enlevé en choisissant l'onglet
-correspondant et en suite en cliquant sur le bouton **Enlever**.
+correspondant et en suite en cliquant sur le bouton **Retirer**.
 
 ## Sauvegarder et charger un bateau
 
-L'entrée **Sauvegarder** du menu principal **Fichier** est utilisé pour
+L'entrée **Enregistrer** du menu principal **Fichier** est utilisé pour
 sauvegarder les données d'un bateau constitué de n'importe quelle
 combinaison de coque, mât et voiles.
 
@@ -741,15 +759,16 @@ l'éxtrémité avant du pont de la coque (étrave).
 
 Les éléments peuvent être individuellement déplacés en X, Y or Z en
 ajustant les spinbox des onglets correspondant, puis en cliquant sur le
-bouton **Mise à jour**.
+bouton **Mettre à jour**.
 
 A tout instant, un clique sur le bouton **Recharger** replacera l'élément
 correspondant à sa position initiale.
 
 # Modélisation de la surface des voiles dans Sailcut
 
-Papier présenté par Robert Lainé au 2ème Workshop Science Voile IRENAV à
-Brest, France, le 21 mai 2004.
+Cette section est basée sur le papier présenté par Robert Lainé, l'auteur
+de Sailcut, au 2ème Workshop Science Voile IRENAV à Brest, France, le 21
+mai 2004.
 
 ## Historique
 
@@ -757,20 +776,20 @@ Le logiciel de coupe de voile Sailcut a été développé initialement en
 1978 en Basic sur un calculateur disposant d'un écran avec une ligne de
 texte, une petite imprimante à 32 colonnes et seulement 1.6 ko de
 mémoire vive. D'où la nécessité de faire simple pour modéliser la
-surface des voiles que je fabriquais et utilisais sur mon ¼ ton IOR.
+surface des voiles que Robert Lainé fabriquait et utilisait sur un ¼ ton
+IOR.
 
 Ce cycle court "conception=>fabrication=>utilisation=>correction"
 sans contrainte commerciale d'adaptation aux habitudes de travail des
-voileries m'a permis de converger rapidement sur une modélisation
-compacte et robuste de la surface des voiles. Plus tard l'utilisation
-de Sailcut par des voileries a contribué à l'ajout d'interfaces
-graphiques au noyau Sailcut mais ceci est une autre histoire. Depuis
-1993 la version Visual Basic de Sailcut est disponible sur Internet à
-<https://www.sailcut.org/> et depuis 2003, le code source de Sailcut
-récrit en C++ est disponible à <https://www.sailcut.org/>. Pour des
-raisons de protection de la propriété intellectuelle, le nom Sailcut est
-déposé mais l'auteur maintient l'accès libre et gratuit au logiciel
-Sailcut.
+voileries a permis de converger rapidement sur une modélisation
+compacte et robuste de la surface des voiles. La méthode est valable pour
+les voiles triangulaires classiques, et aussi pour les voiles
+quadrangulaires des vieux gréements et des gréements modernes à très
+grande têtière. Plus tard l'utilisation de Sailcut par des voileries a
+contribué à l'ajout d'interfaces graphiques au noyau Sailcut mais ceci
+est une autre histoire. Une version Visual Basic de Sailcut a été publiée
+en 1993, et depuis 2003, le code source de Sailcut récrit en C++ est
+disponible à <https://www.sailcut.org/>.
 
 ## Problématique de la définition de la surface d'une voile
 
@@ -787,34 +806,44 @@ profil de la voile. Ces méthodes menaient à des calculs d'interpolation
 assez lourds pour trouver le creux en tous points d'une voile, calculs
 dépassant la capacité des calculateurs personnels d'antan.
 
-Dès le début de mes activités sportives en voile, je me suis intéressé à
-l'aérodynamique de la voile. La lecture du livre *Theory of wings
-sections* m'a convaincu que ce qui comptait le plus dans la qualité
-d'un profil était la répartition de la courbure le long du profil. La
-définition d'un profil par son creux maximum, la position du creux et
-des segments de fonctions quadratiques ou cubiques me semblait suspecte.
-Plutôt que de chercher à reproduire des voiles existantes, j'ai cherché
-à produire une loi de courbure raisonnablement aérodynamique sur toute
-la surface de la voile. La première approche a été de modéliser
-directement la courbure mais cela nécessitait de traiter simultanément
-les dérivées premières et secondes en tous points et donc trop de
-calculs pour mon petit ordinateur. Navigant à l'époque en mer du Nord
-dans des conditions assez musclées pour mon ¼ ton, un de mes objectifs
-était d'obtenir une forme de profil ayant un pic de pression avancé
-pour combattre la tendance du creux à reculer quand le vent augmente.
-J'ai finalement choisi une équation définissant la dérivée seconde du
-profil et me donnant une évolution continue de celle-ci et contrôlée par
+Dès le début de ses activités sportives en voile, Robert Lainé
+s'intéressait à l'aérodynamique de la voile. La lecture des livres
+*Theory of wings sections* de Ira H. Abbott et Albert E. von Doenhoff, et
+*Sailing Theory and Practice* de C.A. Marchaj a mené à la conviction que
+ce qui comptait le plus dans la qualité d'un profil était la répartition
+de la courbure le long du profil. La définition d'un profil par son creux
+maximum, la position du creux et des segments de fonctions quadratiques
+ou cubiques semblait suspecte. Plutôt que de chercher à reproduire des
+voiles existantes, le but était de trouver une loi de courbure
+raisonnablement aérodynamique sur toute la surface de la voile.
+
+La première approche a été de modéliser directement la courbure mais cela
+nécessitait de traiter simultanément les dérivées premières et secondes
+en tous points et donc trop de calculs pour un petit ordinateur. Robert
+Lainé naviguait à l'époque en mer du Nord, dans des conditions assez
+musclées pour un ¼ ton, et voulait obtenir une forme de profil ayant un
+pic de pression avancé pour combattre la tendance du creux à reculer
+quand le vent augmente. L'équation finalement choisie est simple : elle
+définit uniquement la dérivée seconde du profil et donne une évolution
+continue de celle-ci le long de la corde.
+
+L'expérience a montré qu'avec les tissus de l'époque, la chute tombait
+parfois sous le vent dans le haut de la voile. Un deuxième terme a alors
+été introduit dans l'équation pour pouvoir contrôler la valeur minimale
+de la dérivée seconde à la chute. Cette équation est donc contrôlée par
 seulement deux paramètres.
+
+## Un peu de mathématiques
 
 Le système de coordonnées choisi est tel que le plan X-Y contient le
 point d'amure, le point d'écoute et la tête du guindant. L'axe X est
 horizontal du point d'amure vers le point d'écoute, l'axe Y est
 vertical vers le haut et l'axe Z transverse au plan X-Y. Les profils
 sont définis comme l'intersection de la surface de la voile avec un
-plan horizontal Y-Z. Le Z d'un point d'un profil donné est donc une
-fonction de l'abscisse X normalisée par rapport à la longueur de la
-corde locale comme montré dans [Système de coordonnées de
-Sailcut](#fig.coordinates_system).
+plan horizontal parallèle au plan Z-X. Le Z d'un point d'un profil donné
+est donc une fonction de l'abscisse X normalisée par rapport à la
+longueur de la corde locale comme montré dans
+[Système de coordonnées de Sailcut](#fig.coordinates_system).
 
 ![Système de coordonnées de Sailcut](coordinates_system.svg){#fig.coordinates_system}
 
@@ -846,9 +875,9 @@ hauteurs.
 Le coefficient A définit différentes familles de profils avec un bord
 d'attaque plus ou moins rond. En pratique A = 1 donne de bons profils
 pour toutes les voiles navigant dans des conditions de vent moyen ou
-faible. Personnellement je préfère avoir un bord d'attaque plus plein
-et j'utilise A = 1 + AV / 4. Ce coefficient est celui utilisé dans le
-code de Sailcut et il donne des voiles polyvalentes.
+faible. Sailcut utilise le coefficient A = 1 + AV / 4 pour obtenir un
+bord d'attaque plus plein et une chute plus plate, ce qui donne des
+voiles polyvalentes.
 
 Le tableau ci dessous donne un exemple de profil obtenu avec la
 formulation ci dessus.
@@ -892,18 +921,18 @@ maximum, et 2 paires de coefficients (AV,AR) pour définir le moule de la
 voile.
 
 Notez que dans le logiciel Sailcut, la valeur affichée pour le
-coefficiend de forme du guidant est directement le coefficient AV alors
-que pour la chute la valeur affichée est 50 fois le coefficient AV des
+coefficient de forme du guindant est directement le coefficient AV alors
+que pour la chute la valeur affichée est 50 fois le coefficient AR des
 équations ci-dessus, ceci afin que les utilisateurs travaillent avec des
 chiffres plus simples que des valeurs à la deuxième ou troisième
 décimales.
 
-### Autres aspects de la modélisation
+## Autres aspects de la modélisation
 
 Le moule ci dessus ne suffit pas pour faire une vraie voile. En effet
 les bords d'une voile sont rarement droits et de plus la voile présente
 un certain vrillage des profils entre le haut et le bas. Pour définir la
-forme des bords j'utilise maintenant une formulation avec un point
+forme des bords, Sailcut utilise une formulation avec un point
 représentant le rond maximum du bord, c'est à dire l'écart maximum du
 bord réel par rapport à la ligne droite joignant les coins adjacents, et
 deux arcs de parabole qui joignent le point de rond maximum aux coins de
@@ -919,21 +948,280 @@ peu de paramètres et des calculs simples. La méthode est applicable
 aussi bien aux voiles triangulaires qu'aux voiles à quatre cotés et
 Sailcut est utilisé régulièrement pour des vieux gréements.
 
-# Plus d'informations sur Sailcut CAD
+# Où trouver plus d'informations sur Sailcut CAD?
 
-TODO
+Le site du projet Sailcut CAD est <https://www.sailcut.org/>. Vous y
+trouverez des liens vers tout ce qui concerne Sailcut CAD!
+
+Vous pouvez poser des questions et partager votre expérience avec
+d'autres utilisateurs à <https://github.com/sailcut/sailcut/discussions>.
+
+## Je pense avoir trouvé un bug, que dois-je faire?
+
+Sailcut CAD est en développement constant et les retours des utilisateurs
+sont les bienvenus! Si vous pensez avoir trouvé un bug, merci de le
+signaler à <https://github.com/sailcut/sailcut/issues>.
+
+## Je voudrais participer au développement de Sailcut CAD, que dois-je faire?
+
+Vous pouvez nous aider à améliorer Sailcut même si vous n'êtes pas
+programmeur! Le simple fait d'utiliser Sailcut et de signaler les bugs
+que vous trouvez nous aide considérablement. Nous cherchons aussi des
+personnes pour tenir les traductions à jour et pour en produire de
+nouvelles. Si vous souhaitez traduire Sailcut dans votre langue
+maternelle, visitez la page du projet Sailcut CAD!
+
+Si vous avez des connaissances en C++ et souhaitez contribuer à améliorer
+Sailcut CAD, vous trouverez son code et la manière d'y contribuer à
+<https://github.com/sailcut/sailcut>.
 
 # Formats de fichiers de Sailcut CAD
 
-## Text representation of developed sail {#s.format_text_flat}
+## Représentation textuelle d'une voile développée {#s.format_text_flat}
 
-TODO
+Cette section décrit la structure du fichier généré par Sailcut CAD avec
+l'entrée **voile TXT** du sous-menu **Export développement** du menu
+**Fichier**. L'extension d'un fichier texte de voile est ".txt".
 
-## Text representation of 3D sail {#s.format_text_sail}
+Une voile est constituée de plusieurs panneaux, chaque panneau a 4 côtés
+de base : gauche, haut, droit et bas, qui sont joints par une ligne de
+tracé. L'origine est au coin en bas à gauche d'un rectangle qui entoure
+le panneau. Ces quatre côtés de base définissent la surface nette du
+panneau après son assemblage dans la voile.
 
-TODO
+Autour du panneau de base, une réserve est prévue pour les coutures entre
+panneaux et les ourlets des bords de la voile. L'extérieur du panneau est
+défini par quatre côtés nommés *cutLeft*, *cutTop*, *cutRight* et
+*cutBottom*, et le tissu est découpé le long de ces côtés.
 
-## XML representation of a sail {#s.format_xml_sail}
+Selon que vous avez ajouté ou non du tissu pour les ourlets autour de la
+voile, certains de ces côtés peuvent être identiques aux côtés de base du
+panneau.
+
+    Test main sail cross cut (flat)   // nom de la voile
+    ===== CPanel : 0 ====           // début du panneau 0
+    == CPanelLabel : name ==        // repère du nom de l'étiquette du panneau
+    0
+    == CPanelLabel : height ==      // repère de la hauteur de l'étiquette
+    5
+    == CPanelLabel : color ==       // repère de la couleur de l'étiquette
+    1
+    == CPanelLabel : origin ==      // repère des coordonnées de l'origine de l'étiquette
+    427.717 764.064 0               // coordonnées X Y Z (Z est toujours = 0)
+    == CPanelLabel : direction ==   // repère de l'orientation de l'étiquette
+    168.204 -57.8975        0
+    == CSide : left ==              // début du côté gauche du panneau
+    #0      92.5718 886.006 0       // coordonnées X Y Z du point 0
+    #1      92.5718 886.006 0       // coordonnées X Y Z du point 1
+    ...
+    == CSide : top ==               // début du côté haut
+    #0      92.5718 886.006 0       // coordonnées X Y Z du point 0
+    #1      262.77  886.006 0
+    ...
+    == CSide : right ==             // début du côté droit
+    #0      3533.09 25.5986 0
+    #1      3526.2  169.113 0
+    ...
+    == CSide : bottom ==            // début du côté bas
+    #0      92.5718 886.006 0
+    #1      259.921 823.943 0
+    ...
+    == CSide : cutLeft ==           // début de la ligne de découpe gauche
+    #0      0       899.006 0       // coordonnées X Y Z du point 0
+        de la ligne de découpe gauche
+    #1      0       899.006 0
+    ...
+    == CSide : cutTop ==            // début de la ligne de découpe haute
+    #0      1150.25 899.006 0
+    #1      262.77  899.006 0
+    ...
+    == CSide : cutRight ==          // début de la ligne de découpe droite
+    #0      3574.36 0       0
+    #1      3566.15 171.031 0
+    ...
+    == CSide : cutBottom ==         // début de la ligne de découpe basse
+    #0      0       899.006 0
+    #1      252.966 805.191 0
+    ...
+    ===== CPanel : 1 ====           // début du panneau 1
+    == CPanelLabel : name ==        // repère du nom de l'étiquette du panneau
+    1
+    == CPanelLabel : height ==
+    5
+    == CPanelLabel : color ==
+    1
+    == CPanelLabel : origin ==
+    889.341 2.64113 0
+    == CPanelLabel : direction ==
+    170.396 0.562482        0
+    == CSide : left ==
+    #0      548.746 0.388633        0
+    #1      367.439 68.706  0
+    ...
+    == CSide : top ==
+    #0      203.679 871.331 0
+    #1      393.052 872.078 0
+    ...
+
+## Représentation textuelle d'une voile 3D {#s.format_text_sail}
+
+Cette section décrit la structure du fichier généré par Sailcut CAD avec
+l'entrée **voile TXT** du sous-menu **Export voile 3D** du menu
+**Fichier**. L'extension d'un fichier texte de voile est ".txt".
+
+Une voile 3D est constituée de plusieurs panneaux, chaque panneau a 4
+côtés de base : gauche, haut, droit et bas, qui sont joints par une ligne
+de tracé.
+
+    Test main sail cross cut (3D)   // nom de la voile
+    ===== CPanel : 0 ====           // début du panneau 0
+    == CPanelLabel : name ==        // repère du nom de l'étiquette du panneau
+    0
+    == CPanelLabel : height ==      // repère de la hauteur de l'étiquette
+    5
+    == CPanelLabel : color ==       // repère de la couleur de l'étiquette
+    1
+    == CPanelLabel : origin ==      // repère des coordonnées de l'origine de l'étiquette
+    427.717 764.064 0               // coordonnées X Y Z (Z est toujours = 0)
+    == CPanelLabel : direction ==   // repère de l'orientation de l'étiquette
+    168.204 -57.8975        0
+    == CSide : left ==              // début du côté gauche du panneau
+    #0      92.5718 886.006 0       // coordonnées X Y Z du point 0
+    #1      92.5718 886.006 0       // coordonnées X Y Z du point 1
+    ...
+    == CSide : top ==               // début du côté haut
+    #0      92.5718 886.006 0       // coordonnées X Y Z du point 0
+    #1      262.77  886.006 0
+    ...
+    == CSide : right ==             // début du côté droit
+    #0      3533.09 25.5986 0
+    #1      3526.2  169.113 0
+    ...
+    == CSide : bottom ==            // début du côté bas
+    #0      92.5718 886.006 0
+    #1      259.921 823.943 0
+    ...
+    ===== CPanel : 1 ====           // début du panneau 1
+    == CPanelLabel : name ==        // repère du nom de l'étiquette du panneau
+    1
+    == CPanelLabel : height ==
+    5
+    == CPanelLabel : color ==
+    1
+    == CPanelLabel : origin ==
+    889.341 2.64113 0
+    == CPanelLabel : direction ==
+    170.396 0.562482        0
+    == CSide : left ==
+    #0      548.746 0.388633        0
+    #1      367.439 68.706  0
+    ...
+    == CSide : top ==
+    #0      203.679 871.331 0
+    #1      393.052 872.078 0
+    ...
+
+## Représentation XML d'une voile {#s.format_xml_sail}
+
+Cette section décrit la structure du fichier généré par Sailcut CAD avec
+l'entrée **voile XML** des sous-menus **Export développement** ou
+**Export voile 3D** du menu **Fichier**. L'extension d'un fichier XML de
+voile est ".panel3d".
+
+Une voile est constituée de plusieurs panneaux, chaque panneau a 4 côtés
+de base : gauche, haut, droit et bas, qui sont joints par une ligne de
+tracé. L'origine est au coin en bas à gauche d'un rectangle qui entoure
+le panneau. Ces quatre côtés de base définissent la surface nette du
+panneau après son assemblage dans la voile. Autour du panneau de base,
+une réserve est prévue pour les coutures entre panneaux et les ourlets
+des bords de la voile. L'extérieur du panneau est défini par quatre côtés
+nommés cutLeft, cutTop, cutRight et cutBottom, et le tissu est découpé le
+long de ces côtés. Selon que vous avez ajouté ou non du tissu pour les
+ourlets autour de la voile, certains de ces côtés peuvent être identiques
+aux côtés de base du panneau.
+
+    <!DOCTYPE Sailcut >
+    <CSailDoc>                          // en-tête, début du fichier
+    <CPanelGroup name="panelgroup" >    // début de la voile
+    <vector size="10" name="panel" >    // indique que la voile est constituée
+                                           de 10 panneaux
+    <CPanel name="0" >                  // début du panneau 0
+    <CSide name="left" >                // début du côté gauche du panneau
+    <vector size="7" name="point" >     // le côté gauche a 7 points
+    <CPoint3d name="0" >                // premier point = 0
+    <real value="92.5718" name="x" />   // coordonnée X du premier point
+    <real value="886.006" name="y" />   // coordonnée Y du premier point
+    <real value="0" name="z" />         // la coordonnée Z est toujours 0
+                                        // pour un panneau développé
+    </CPoint3d>                         // fin du premier point
+    <CPoint3d name="1" >                // deuxième point = 1
+    <real value="92.5718" name="x" />
+    <real value="886.006" name="y" />
+    <real value="0" name="z" />
+    </CPoint3d>                         // fin du deuxième point
+     ...
+    </vector>                           // fin de la liste des points du côté gauche
+    </CSide>                            // fin du côté gauche
+    <CSide name="top" >                 // début du côté haut
+    <vector size="21" name="point" >    // le côté haut a 21 points
+    <CPoint3d name="0" >                // premier point = 0
+    <real value="92.5718" name="x" />
+    <real value="886.006" name="y" />
+    <real value="0" name="z" />
+    </CPoint3d>
+    <CPoint3d name="1" >                // deuxième point = 1
+    <real value="262.77" name="x" />
+    <real value="886.006" name="y" />
+    <real value="0" name="z" />
+    </CPoint3d>
+     ...
+    </vector>                           // fin de la liste des points du côté haut
+    </CSide>                            // fin du côté haut
+    <CSide name="right" >               // début du côté droit
+     ...
+    </CSide>                            // fin du côté droit
+
+    <CSide name="bottom" >              // début du côté bas
+     ...
+    </CSide>                            // fin du côté bas
+
+    <int value="1" name="hasHems" />    // en-tête indiquant que le panneau a
+                                           du tissu pour les ourlets sur ses bords
+    <CSide name="cutLeft" >             // début de la ligne de découpe gauche
+    <vector size="7" name="point" >     // le côté gauche a 7 points
+    <CPoint3d name="0" >                // premier point = 0
+    <real value="0" name="x" />
+    <real value="899.006" name="y" />
+    <real value="0" name="z" />
+    </CPoint3d>                         // fin du premier point
+     ...
+    </vector>                           // fin de la liste des points du côté gauche
+    </CSide>                            // fin de la ligne de découpe gauche
+    <CSide name="cutTop" >              // début de la ligne de découpe haute
+     ...
+    </CSide>                            // fin de la ligne de découpe haute
+    <CSide name="cutRight" >            // début de la ligne de découpe droite
+     ...
+    </CSide>                            // fin de la ligne de découpe droite
+    <CSide name="cutBottom" >           // début de la ligne de découpe basse
+     ...
+    </CSide>                            // fin de la ligne de découpe basse
+    </CPanel>                           // fin du premier panneau
+    <CPanel name="1" >                  // début du deuxième panneau = 1
+    <CSide name="left" >                // début du côté gauche
+    <vector size="7" name="point" >
+    <CPoint3d name="0" >
+    <real value="548.746" name="x" />
+    <real value="0.388633" name="y" />
+    <real value="0" name="z" />
+    </CPoint3d>
+     ...
+    </vector>
+    </CSide>                            // fin du côté gauche
+     ...
+     ...
+    </CPanelGroup>                      // fin de la voile
+    </CSailDoc>                         // fin du fichier
 
 # Copyright
 
