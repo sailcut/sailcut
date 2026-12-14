@@ -22,6 +22,9 @@
 #include <QLabel>
 #include <QRadioButton>
 
+#include <QMessageBox>
+
+#include "adjustments.h"
 #include "formrigdef.h"
 #include "sailcpp/rigworker.h"
 
@@ -44,42 +47,35 @@ CFormRigDef::CFormRigDef( QWidget* parent, CRigDef * rigptr )
     connect( btnOK, SIGNAL( clicked() ), this, SLOT( accept() ) );
     connect( btnCancel, SIGNAL( clicked() ), this, SLOT( reject() ) );
     connect( btnCheck, SIGNAL( clicked() ), this, SLOT( slotCheck() ) );
+    connect( spinBox_SPNB, SIGNAL( valueChanged(int) ), this, SLOT( slotSpreaderNumber(int) ) );
 
-    txt_RigID->setText(QString::fromStdString(rigdef->rigID) );
-    txt_foreI->setText(QString::number(rigdef->foreI) );
-    txt_foreJ->setText(QString::number(rigdef->foreJ) );
-    txt_MH->setText(QString::number(rigdef->MHeight) );
-    txt_MC->setText(QString::number(rigdef->MCord) );
-    txt_MW->setText(QString::number(rigdef->MWidth) );
-    txt_MRnd->setText(QString::number(rigdef->MRnd) );
-    txt_MRkM->setText(QString::number(rigdef->MRakeM) );
-    spinBox_MRndPos->setValue(rigdef->MRndPos);
-
-    txt_CSH->setText(QString::number(rigdef->CSH) );
-    txt_CSB->setText(QString::number(rigdef->CSB) );
-    txt_LSB->setText(QString::number(rigdef->LSB) );
-
-    txt_SPH1->setText(QString::number(rigdef->SPH[1]) );
-    txt_SPH2->setText(QString::number(rigdef->SPH[2]) );
-    txt_SPH3->setText(QString::number(rigdef->SPH[3]) );
-
-    txt_SPW1->setText(QString::number(rigdef->SPW[1]) );
-    txt_SPW2->setText(QString::number(rigdef->SPW[2]) );
-    txt_SPW3->setText(QString::number(rigdef->SPW[3]) );
-
-    // display
-    lbl_MRkD->setText(QString::number(rigdef->MRakeD) );
-
-    spinBox_SPNB->setValue(rigdef->SPNB);
-
-    txt_HAD->setText(QString::number(rigdef->HAD) );
-    txt_BAD->setText(QString::number(rigdef->BAD) );
-
-    showMainSail();
+    showDimensions( RigAdjustments() );
+    slotSpreaderNumber( spinBox_SPNB->value() );
 
     // resize
     resize(minimumSizeHint());
 }
+
+
+/** The labels of the dimensions in the dialog, which are translated with it. */
+static const std::map<RigDimension, const char*> dimensionLabels = {
+    { RIG_FORETRIANGLE_HOIST, "Fore triangle hoist" },
+    { RIG_FORETRIANGLE_BASE, "Fore triangle base" },
+    { MAST_HEIGHT, "Mast height" },
+    { MAST_CORD, "Mast cord" },
+    { MAST_WIDTH, "Mast width" },
+    { MAST_RAKE, "Mast rake" },
+    { MAST_ROUND, "Mast round" },
+    { MAINSAIL_TACK_HEIGHT, "Tack height " },
+    { MAINSAIL_HEAD_HEIGHT, "Head height" },
+    { CAP_SHROUD_HEIGHT, "Cap shroud height" },
+    { CAP_SHROUD_BASE, "Cap shroud base width" },
+    { LOWER_SHROUD_BASE, "Lower shroud base width " },
+    { SPREADER_NUMBER, "Number of spreaders" },
+    { SPREADER_HEIGHT_1, "SPH1" },
+    { SPREADER_HEIGHT_2, "SPH2" },
+    { SPREADER_HEIGHT_3, "SPH3" },
+};
 
 
 /** Save the parameters entered by the user in the CRigDef.
@@ -87,8 +83,8 @@ CFormRigDef::CFormRigDef( QWidget* parent, CRigDef * rigptr )
  */
 void CFormRigDef::accept()
 {
-    // return data if everything is OK
-    if (check() ==true)
+    // Let the user review the adjusted dimensions before closing the dialog.
+    if (slotCheck())
         QDialog::accept();
 }
 
@@ -129,443 +125,77 @@ void CFormRigDef::languageChange()
 }
 
 
-/** Check all dimensions entered in order to
- *  make sure that the rig is possible and reasonable.
- *  This will also trigger ancillary data computation
- *  for mainsail luff parameters.
+/** Reads the dimensions entered by the user, and adjusts the ones which
+ *  are out of limits.
+ *
+ *  @return the dimensions which were out of limits
  */
-bool CFormRigDef::check()
+RigAdjustments CFormRigDef::check()
 {
-    long I = 1, J = 1, L1 = 1, L2 = 1;
-    bool flag = true;
+    readDimensions();
+    const RigAdjustments adjustments = adjustDimensions(*rigdef);
+    showDimensions(adjustments);
+    return adjustments;
+}
 
-    unsigned int j, n;
 
-    QString txt;
-    ///  create four palettes
-    QPalette palStd, palHi, palLo, palRel;
-    palStd = txt_RigID->palette();
-    palLo = palHi = palRel = palStd;
-    palLo.setColor( QPalette::Text, Qt::magenta); // too low value
-    palHi.setColor( QPalette::Text, Qt::red );    // too high value
-    palRel.setColor( QPalette::Text, Qt::blue );  // related value to be checked
-
-    //  start collecting data
-    ///  check the rig ID text
-    txt = txt_RigID->text();
-    txt = txt.simplified();
-    if (txt.length() > 40)
-    {
-        txt.truncate(40);
-        flag = false;
-        txt_RigID->setPalette(palHi);
-        txt_RigID->setText(QString(txt));
-    }
-    else
-    {
-        txt_RigID->setPalette(palStd);
-        txt_RigID->setText(QString(txt));
-    }
-    rigdef->rigID = txt.toStdString();
-
-    /// checking fore triangle
+/** Stores the dimensions entered by the user in the CRigDef.
+ */
+void CFormRigDef::readDimensions()
+{
+    rigdef->rigID = txt_RigID->text().simplified().toStdString();
     rigdef->foreI = txt_foreI->text().toDouble();
-    if (rigdef->foreI < 100) // height too small
-    {
-        flag = false;
-        rigdef->foreI = 100;
-        txt_foreI->setPalette(palLo);
-        txt_foreI->setText(QString::number(rigdef->foreI));
-        return flag;
-    }
-    else
-    {
-        txt_foreI->setPalette(palStd);
-        txt_foreI->setText(QString::number(rigdef->foreI));
-    }
-
     rigdef->foreJ = txt_foreJ->text().toDouble();
-    I = (long)(rigdef->foreI);
-    J = (long)(rigdef->foreJ);
-    if (( I / J )> 10)
-    {
-        flag = false;
-        txt_foreI->setPalette(palHi);
-        txt_foreJ->setPalette(palLo);
-        txt_foreI->setText(QString::number(rigdef->foreI));
-        txt_foreJ->setText(QString::number(rigdef->foreJ));
-        return flag;
-    }
-    else if (( J / I )> 2)
-    {
-        flag = false;
-        txt_foreJ->setPalette(palHi);
-        txt_foreI->setPalette(palLo);
-        txt_foreI->setText(QString::number(rigdef->foreI));
-        txt_foreJ->setText(QString::number(rigdef->foreJ));
-        return flag;
-    }
-    else
-    {
-        txt_foreJ->setPalette(palStd);
-        txt_foreI->setPalette(palStd);
-        txt_foreI->setText(QString::number(rigdef->foreI));
-        txt_foreJ->setText(QString::number(rigdef->foreJ));
-    }
-
-    /// checking mast height
     rigdef->MHeight = txt_MH->text().toDouble();
-    L1 = (long)(rigdef->MHeight);
-
-    if ( L1 < I )
-    {
-        flag = false;
-        txt_foreI->setPalette(palRel);
-        txt_MH->setPalette(palLo);
-        rigdef->MHeight = I;
-        return flag;
-    }
-    else if ( L1 > (1.8 * I))
-    {
-        flag = false;
-        txt_foreI->setPalette(palRel);
-        txt_MH->setPalette(palHi);
-        rigdef->MHeight = ceil (1.8 * I);
-        return flag;
-    }
-    else
-    {
-        txt_foreI->setPalette(palStd);
-        txt_MH->setPalette(palStd);
-    }
-    txt_MH->setText(QString::number(rigdef->MHeight));
-
-    L1 = (long)(rigdef->MHeight);
-
-    /// checking mast cord
     rigdef->MCord = txt_MC->text().toDouble();
-    if (rigdef->MCord > (L1 / 10))
-    {
-        flag = false;
-        txt_MC->setPalette(palHi);
-        rigdef->MCord = floor(L1 / 10);
-    }
-    else if (rigdef->MCord < (L1 / 200))
-    {
-        flag = false;
-        txt_MC->setPalette(palLo);
-        rigdef->MCord = ceil(L1 / 200);
-    }
-    else
-    {
-        txt_MC->setPalette(palStd);
-    }
-    txt_MC->setText(QString::number(rigdef->MCord));
-
-    /// checking mast width
     rigdef->MWidth = txt_MW->text().toDouble();
-    if (rigdef->MWidth > rigdef->MCord)
-    {
-        flag = false;
-        txt_MC->setPalette(palRel);
-        txt_MW->setPalette(palHi);
-        rigdef->MWidth = rigdef->MCord;
-    }
-    else  if (rigdef->MWidth < (rigdef->MCord /5))
-    {
-        flag = false;
-        txt_MC->setPalette(palRel);
-        txt_MW->setPalette(palLo);
-        rigdef->MWidth = ceil(rigdef->MCord /5);
-    }
-    else
-    {
-        txt_MC->setPalette(palStd);
-        txt_MW->setPalette(palStd);
-    }
-    txt_MW->setText(QString::number(rigdef->MWidth));
-
-    /// checking mast rake
     rigdef->MRakeM = txt_MRkM->text().toDouble();
-    if ( rigdef->MRakeM > L1 / 5)
-    {
-        flag = false;
-        rigdef->MRakeM = floor( L1 / 5 );
-        txt_MH->setPalette(palRel);
-        txt_MRkM->setPalette(palHi);
-    }
-    else if ( rigdef->MRakeM < -L1 / 5)
-    {
-        flag = false;
-        rigdef->MRakeM = -floor( L1 / 5 );
-        txt_MH->setPalette(palRel);
-        txt_MRkM->setPalette(palLo);
-    }
-    else
-    {
-        txt_MH->setPalette(palStd);
-        txt_MRkM->setPalette(palStd);
-    }
-    txt_MRkM->setText(QString::number(rigdef->MRakeM));
-
-    /// computing mast rake in degree
-    rigdef->MRakeD = radiansToDegrees(atan2(rigdef->MRakeM ,rigdef->MHeight));
-    lbl_MRkD->setText(QString::number(rigdef->MRakeD));
-
-    /// computing mast base distance to stem
-    rigdef->MBase = rigdef->foreJ - rigdef->MRakeM * (rigdef->foreI / rigdef->MHeight);
-
-    /// checking mast round
     rigdef->MRnd = txt_MRnd->text().toDouble();
-    rigdef->MRndPos = spinBox_MRndPos->value();
-    if ( rigdef->MRnd > L1/10 )
-    {
-        flag = false;
-        rigdef->MRnd = floor( L1/10 );
-        txt_MRnd->setPalette(palHi);
-        txt_MRnd->setPalette(palHi);
-    }
-    else
-    {
-        txt_MH->setPalette(palStd);
-        txt_MRnd->setPalette(palStd);
-    }
-    txt_MRnd->setText(QString::number(rigdef->MRnd));
-
-    /// checking mainsail tack height
     rigdef->BAD = txt_BAD->text().toDouble();
-    if (rigdef->BAD < 0 )
-    {
-        flag = false;
-        rigdef->BAD = 0;
-        txt_BAD->setPalette(palLo);
-    }
-    else if ( rigdef->BAD > L1 / 2 )
-    {
-        flag = false;
-        rigdef->BAD = int(L1 / 2);
-        txt_BAD->setPalette(palHi);
-        txt_MH->setPalette(palRel);
-    }
-    else
-    {
-        txt_BAD->setPalette(palStd);
-        txt_MH->setPalette(palStd);
-    }
-    txt_BAD->setText(QString::number(rigdef->BAD));
-
-    /// checking mainsail head height
     rigdef->HAD = txt_HAD->text().toDouble();
-    if (rigdef->HAD < rigdef->BAD +10 )
-    {
-        flag = false;
-        rigdef->HAD = rigdef->BAD +10;
-        txt_HAD->setPalette(palLo);
-        txt_BAD->setPalette(palRel);
-    }
-    else if ( rigdef->HAD > L1 )
-    {
-        flag = false;
-        rigdef->HAD = L1;
-        txt_HAD->setPalette(palHi);
-        txt_MH->setPalette(palRel);
-    }
-    else
-    {
-        txt_HAD->setPalette(palStd);
-        txt_BAD->setPalette(palStd);
-        txt_MH->setPalette(palStd);
-    }
-    txt_HAD->setText(QString::number(rigdef->HAD));
-
-    showMainSail();
-
-    /// reading number of spreaders
-    rigdef->SPNB = spinBox_SPNB->value();
-    n = rigdef->SPNB;
-
-    /// checking shrouds height and shroud base width
     rigdef->CSH = txt_CSH->text().toDouble();
-
-    if ( rigdef->CSH > L1) // cap shroud above mast head
-    {
-        flag = false;
-        txt_CSH->setPalette(palHi);
-        txt_MH->setPalette(palRel);
-        rigdef->CSH = L1;
-        return flag;
-    }
-    else if ( rigdef->CSH < (0.75 * I))
-    {
-        flag = false;
-        txt_CSH->setPalette(palLo);
-        txt_foreI->setPalette(palRel);
-        rigdef->CSH = ceil(0.75 * I);
-        return flag;
-    }
-    else
-    {
-        txt_MH->setPalette(palStd);
-        txt_foreI->setPalette(palStd);
-        txt_CSH->setPalette(palStd);
-    }
-    txt_CSH->setText( QString::number(rigdef->CSH) );
-
-    rigdef->LSB = txt_LSB->text().toDouble();
-
-    if ( rigdef->LSB < rigdef->CSH / ( 10 * (1 + real(n)) ) )
-    {
-        flag = false;
-        txt_LSB->setPalette(palLo);
-        txt_CSH->setPalette(palRel);
-        rigdef->LSB = ceil( rigdef->CSH / ( 10 * (1 + real(n)) ) );
-    }
-    else if ( rigdef->LSB >  rigdef->CSH / (2 + real(n)) )
-    {
-        flag = false;
-        txt_LSB->setPalette(palHi);
-        txt_CSH->setPalette(palRel);
-        rigdef->LSB = floor( rigdef->CSH / (2 + real(n)) );
-    }
-    else
-    {
-        txt_CSH->setPalette(palStd);
-        txt_LSB->setPalette(palStd);
-    }
-    txt_LSB->setText( QString::number(rigdef->LSB) );
-
     rigdef->CSB = txt_CSB->text().toDouble();
-
-    if ( n == 0 )
-    {
-        rigdef->CSB = rigdef->LSB;
-    }
-    else if (rigdef->CSB < rigdef->LSB )
-    {
-        flag = false;
-        txt_CSB->setPalette(palLo);
-        txt_LSB->setPalette(palRel);
-        rigdef->CSB = ceil( rigdef->LSB );
-    }
-    else if (rigdef->CSB > (2 * rigdef->LSB))
-    {
-        flag = false;
-        txt_CSB->setPalette(palHi);
-        txt_LSB->setPalette(palRel);
-        rigdef->CSB = floor(2 * rigdef->LSB);
-    }
-    else
-    {
-        txt_CSB->setPalette(palStd);
-        txt_LSB->setPalette(palStd);
-    }
-    txt_CSB->setText( QString::number(rigdef->CSB) );
-
-    /// checking spreaders
-    rigdef->SPH[0] = 0;
-    rigdef->SPW[0] = rigdef->LSB;
-
+    rigdef->LSB = txt_LSB->text().toDouble();
     rigdef->SPH[1] = txt_SPH1->text().toDouble();
     rigdef->SPH[2] = txt_SPH2->text().toDouble();
     rigdef->SPH[3] = txt_SPH3->text().toDouble();
-
     rigdef->SPW[1] = txt_SPW1->text().toDouble();
     rigdef->SPW[2] = txt_SPW2->text().toDouble();
     rigdef->SPW[3] = txt_SPW3->text().toDouble();
+    rigdef->MRndPos = spinBox_MRndPos->value();
+    rigdef->SPNB = spinBox_SPNB->value();
+}
 
-    if ( n < 1 )
-    {
-        // no spreaders then reset to base of shrouds
-        for (j = 1; j < 4; j++)
-        {
-            rigdef->SPH[j] = rigdef->SPH[0];
-            rigdef->SPW[j] = rigdef->SPW[0];
-        }
-        txt_SPH1->setText( QString::number(rigdef->SPH[1]) );
-        txt_SPH2->setText( QString::number(rigdef->SPH[2]) );
-        txt_SPH3->setText( QString::number(rigdef->SPH[3]) );
 
-        txt_SPW1->setText( QString::number(rigdef->SPW[1]) );
-        txt_SPW2->setText( QString::number(rigdef->SPW[2]) );
-        txt_SPW3->setText( QString::number(rigdef->SPW[3]) );
-    }
-    else
-    {
-        if ( rigdef->SPH[1] < rigdef->CSH / (2 + real(n)) )
-        {
-            flag = false;
-            txt_CSH->setPalette(palRel);
-            txt_SPH1->setPalette(palLo);
-            rigdef->SPH[1] = ceil( rigdef->CSH / (2 + real(n)) );
-        }
-        else if ( rigdef->SPH[1] > ( rigdef->CSH / (0.5 + real(n)) ) )
-        {
-            flag = false;
-            txt_CSH->setPalette(palRel);
-            txt_SPH1->setPalette(palHi);
-            rigdef->SPH[1] = floor( rigdef->CSH / (0.5 + real(n)) );
-        }
-        else
-        {
-            txt_CSH->setPalette(palStd);
-            txt_SPH1->setPalette(palStd);
-        }
-        txt_SPH1->setText( QString::number(rigdef->SPH[1]) );
-
-        L2 = (long) (rigdef->CSH - rigdef->SPH[1]);
-
-        if ( n > 1 )
-        {
-            if ( rigdef->SPH[2] < ( rigdef->SPH[1] + L2 / (1 + real(n)) ) )
-            {
-                flag = false;
-                txt_SPH1->setPalette(palRel);
-                txt_SPH2->setPalette(palLo);
-                rigdef->SPH[2] = ceil( rigdef->SPH[1] + L2 /(1 + real(n) ) );
-            }
-            else if ( rigdef->SPNB>1 && rigdef->SPH[2] > (rigdef->SPH[1] + L2 / (real(n) -.5)) )
-            {
-                flag = false;
-                txt_SPH1->setPalette(palRel);
-                txt_SPH2->setPalette(palHi);
-                rigdef->SPH[2] = floor(rigdef->SPH[1] + L2 /(real(n) -.5) );
-            }
-            else
-            {
-                txt_SPH1->setPalette(palStd);
-                txt_SPH2->setPalette(palStd);
-            }
-            txt_SPH2->setText( QString::number(rigdef->SPH[2]) );
-
-            L2 = (long)(rigdef->CSH - rigdef->SPH[2]);
-
-            if ( n > 2 )
-            {
-                if ( rigdef->SPH[3] < ( rigdef->SPH[2] + L2 / real(n) ) )
-                {
-                    flag = false;
-                    txt_SPH2->setPalette(palRel);
-                    txt_SPH3->setPalette(palLo);
-                    rigdef->SPH[3] = ceil( rigdef->SPH[2] + L2 / real(n) );
-                }
-                else if ( rigdef->SPH[3] > ( rigdef->CSH + L2 / (real(n) -1.5) ) )
-                {
-                    flag = false;
-                    txt_SPH2->setPalette(palRel);
-                    txt_SPH3->setPalette(palHi);
-                    rigdef->SPH[3] = floor( rigdef->CSH + L2/(real(n) -1.5) );
-                }
-                else
-                {
-                    txt_SPH2->setPalette(palStd);
-                    txt_SPH3->setPalette(palStd);
-                }
-                txt_SPH3->setText( QString::number(rigdef->SPH[3]) );
-            }
-        }
-    }
-    // return flag = true  IF everything is OK
-    return flag;
+/** Displays the dimensions of the rig, and of the mainsail which fits it.
+ *
+ *  @param adjustments the dimensions to highlight
+ */
+void CFormRigDef::showDimensions(const RigAdjustments &adjustments)
+{
+    txt_RigID->setText(QString::fromStdString(rigdef->rigID));
+    showDimension(txt_foreI, rigdef->foreI, RIG_FORETRIANGLE_HOIST, adjustments);
+    showDimension(txt_foreJ, rigdef->foreJ, RIG_FORETRIANGLE_BASE, adjustments);
+    showDimension(txt_MH, rigdef->MHeight, MAST_HEIGHT, adjustments);
+    showDimension(txt_MC, rigdef->MCord, MAST_CORD, adjustments);
+    showDimension(txt_MW, rigdef->MWidth, MAST_WIDTH, adjustments);
+    showDimension(txt_MRkM, rigdef->MRakeM, MAST_RAKE, adjustments);
+    showDimension(txt_MRnd, rigdef->MRnd, MAST_ROUND, adjustments);
+    showDimension(txt_BAD, rigdef->BAD, MAINSAIL_TACK_HEIGHT, adjustments);
+    showDimension(txt_HAD, rigdef->HAD, MAINSAIL_HEAD_HEIGHT, adjustments);
+    showDimension(txt_CSH, rigdef->CSH, CAP_SHROUD_HEIGHT, adjustments);
+    showDimension(txt_CSB, rigdef->CSB, CAP_SHROUD_BASE, adjustments);
+    showDimension(txt_LSB, rigdef->LSB, LOWER_SHROUD_BASE, adjustments);
+    showDimension(txt_SPH1, rigdef->SPH[1], SPREADER_HEIGHT_1, adjustments);
+    showDimension(txt_SPH2, rigdef->SPH[2], SPREADER_HEIGHT_2, adjustments);
+    showDimension(txt_SPH3, rigdef->SPH[3], SPREADER_HEIGHT_3, adjustments);
+    txt_SPW1->setText(QString::number(rigdef->SPW[1]));
+    txt_SPW2->setText(QString::number(rigdef->SPW[2]));
+    txt_SPW3->setText(QString::number(rigdef->SPW[3]));
+    spinBox_MRndPos->setValue(rigdef->MRndPos);
+    spinBox_SPNB->setValue(rigdef->SPNB);
+    lbl_MRkD->setText(QString::number(rigdef->MRakeD));
+    showMainSail();
 }
 
 
@@ -612,10 +242,32 @@ void CFormRigDef::showMainSail()
 }
 
 
-/** Checks the dimensions.
+/** Checks the dimensions, and tells the user if some were adjusted.
  *  Slot connected to the Check button.
+ *
+ *  @return whether all the dimensions were within limits
  */
-void CFormRigDef::slotCheck()
+bool CFormRigDef::slotCheck()
 {
-    check();
+    const RigAdjustments adjustments = check();
+    if (adjustments.empty())
+        return true;
+
+    QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments, dimensionLabels, "CFormRigDefBase")));
+    return false;
+}
+
+
+/** Enables the fields of the spreaders which are used.
+ *
+ *  @param number the number of spreaders
+ */
+void CFormRigDef::slotSpreaderNumber(int number)
+{
+    txt_SPH1->setEnabled(number >= 1);
+    txt_SPW1->setEnabled(number >= 1);
+    txt_SPH2->setEnabled(number >= 2);
+    txt_SPW2->setEnabled(number >= 2);
+    txt_SPH3->setEnabled(number >= 3);
+    txt_SPW3->setEnabled(number >= 3);
 }

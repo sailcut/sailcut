@@ -57,3 +57,66 @@ CRigDef::CRigDef()
     HAD = 7000;
     //MShead = CVector3d(2200, 7000, 0);
 }
+
+/** Adjusts the dimensions of the mast.
+ */
+static void limitMast(RigAdjustments &adjustments, CRigDef &def)
+{
+    limit(adjustments, MAST_HEIGHT, def.MHeight, def.foreI, 1.8 * def.foreI);
+    limit(adjustments, MAST_CORD, def.MCord, def.MHeight / 200, def.MHeight / 10);
+    limit(adjustments, MAST_WIDTH, def.MWidth, def.MCord / 5, def.MCord);
+    limit(adjustments, MAST_RAKE, def.MRakeM, -def.MHeight / 5, def.MHeight / 5);
+    limit(adjustments, MAST_ROUND, def.MRnd, NO_MINIMUM, def.MHeight / 10);
+
+    def.MRakeD = radiansToDegrees(std::atan2(def.MRakeM, def.MHeight));
+    def.MBase = def.foreJ - def.MRakeM * (def.foreI / def.MHeight);
+}
+
+/** Adjusts the dimensions of the shrouds and spreaders.
+ */
+static void limitShrouds(RigAdjustments &adjustments, CRigDef &def)
+{
+    limit(adjustments, SPREADER_NUMBER, def.SPNB, 0, 3);
+    const real spreaders = def.SPNB;
+
+    limit(adjustments, CAP_SHROUD_HEIGHT, def.CSH, 0.75 * def.foreI, def.MHeight);
+    limit(adjustments, LOWER_SHROUD_BASE, def.LSB, def.CSH / (10 * (1 + spreaders)), def.CSH / (2 + spreaders));
+
+    // Without spreaders, there is a single shroud on each side.
+    if (def.SPNB == 0)
+        def.CSB = def.LSB;
+    else
+        limit(adjustments, CAP_SHROUD_BASE, def.CSB, def.LSB, 2 * def.LSB);
+
+    def.SPH[0] = 0;
+    def.SPW[0] = def.LSB;
+    if (def.SPNB >= 1)
+        limit(adjustments, SPREADER_HEIGHT_1, def.SPH[1], def.CSH / (2 + spreaders), def.CSH / (0.5 + spreaders));
+    if (def.SPNB >= 2) {
+        const real above = def.CSH - def.SPH[1];
+        limit(adjustments, SPREADER_HEIGHT_2, def.SPH[2], def.SPH[1] + above / (1 + spreaders), def.SPH[1] + above / (spreaders - 0.5));
+    }
+    if (def.SPNB >= 3) {
+        const real above = def.CSH - def.SPH[2];
+        limit(adjustments, SPREADER_HEIGHT_3, def.SPH[3], def.SPH[2] + above / spreaders, def.CSH);
+    }
+}
+
+/** Adjusts the dimensions of a rig which are out of limits, and calculates
+ *  the ones which depend on them.
+ *
+ * @param def the rig definition
+ * @return the dimensions which were out of limits
+ */
+RigAdjustments adjustDimensions(CRigDef &def)
+{
+    RigAdjustments adjustments;
+
+    limit(adjustments, RIG_FORETRIANGLE_HOIST, def.foreI, 100, 100000);
+    limit(adjustments, RIG_FORETRIANGLE_BASE, def.foreJ, def.foreI / 10, 2 * def.foreI);
+    limitMast(adjustments, def);
+    limit(adjustments, MAINSAIL_TACK_HEIGHT, def.BAD, 0, def.MHeight / 2);
+    limit(adjustments, MAINSAIL_HEAD_HEIGHT, def.HAD, def.BAD + 10, def.MHeight);
+    limitShrouds(adjustments, def);
+    return adjustments;
+}

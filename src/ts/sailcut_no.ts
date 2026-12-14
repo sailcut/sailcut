@@ -725,10 +725,6 @@
         <translation>Panelene i dette seilet kan ikke beregnes. Kontroller målene og stoffbredden, eller prøv et annet kutt.</translation>
     </message>
     <message>
-        <source>These dimensions were out of limits and have been adjusted: %1.</source>
-        <translation>Disse målene var utenfor grensene og er blitt justert: %1.</translation>
-    </message>
-    <message>
         <source>Sail corners coordinates</source>
         <translation>Koordinater for seilets hjørner</translation>
     </message>
@@ -1351,6 +1347,10 @@
     <message>
         <source>Sail definitions</source>
         <translation>Seildefinisjoner</translation>
+    </message>
+    <message>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Disse målene var utenfor grensene og er blitt justert: %1.</translation>
     </message>
 </context>
 </TS>

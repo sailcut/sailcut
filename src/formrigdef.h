@@ -35,11 +35,12 @@ class CFormRigDef : public QDialog, private Ui::CFormRigDefBase
 public:
     CFormRigDef( QWidget *, CRigDef* );
 
-    bool check();
+    RigAdjustments check();
     virtual void accept();
 
 protected slots:
-    void slotCheck();
+    bool slotCheck();
+    void slotSpreaderNumber(int number);
 
 private slots:
     void languageChange();
@@ -49,6 +50,8 @@ protected:
     CRigDef *rigdef;
 
 private:
+    void readDimensions();
+    void showDimensions(const RigAdjustments &adjustments);
     void showMainSail();
 };
 

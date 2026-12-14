@@ -19,12 +19,12 @@
 #include <map>
 
 #include <QButtonGroup>
-#include <QCoreApplication>
 #include <QLabel>
 #include <QMessageBox>
 #include <QRadioButton>
 #include <QLineEdit>
 
+#include "adjustments.h"
 #include "formsaildef.h"
 #include "sailcpp/sailworker.h"
 
@@ -141,10 +141,7 @@ static const std::map<SailDimension, const char*> dimensionLabels = {
  */
 QString CFormSailDef::dimensionNames(const SailAdjustments &adjustments)
 {
-    QStringList names;
-    for (const auto &adjustment : adjustments)
-        names << QCoreApplication::translate("CFormSailDefBase", dimensionLabels.at(adjustment.first)).simplified();
-    return names.join(", ");
+    return ::dimensionNames(adjustments, dimensionLabels, "CFormSailDefBase");
 }
 
 
@@ -310,29 +307,6 @@ void CFormSailDef::setSailType( enumSailType type )
 }
 
 
-/**
- *  Returns the message to display when some dimensions have been adjusted.
- */
-static QString adjustmentMessage(const SailAdjustments &adjustments)
-{
-    return CFormSailDef::tr("These dimensions were out of limits and have been adjusted: %1.").arg(CFormSailDef::dimensionNames(adjustments));
-}
-
-
-/**
- *  Displays a dimension, in red if it was too high or purple if it was too low.
- */
-static void showDimension(QLineEdit *field, real value, SailDimension dimension, const SailAdjustments &adjustments)
-{
-    QPalette palette;
-    const auto adjustment = adjustments.find(dimension);
-    if (adjustment != adjustments.end())
-        palette.setColor(QPalette::Text, adjustment->second == TOO_LOW ? Qt::magenta : Qt::red);
-    field->setPalette(palette);
-    field->setText(QString::number(value));
-}
-
-
 // Qt overrides
 
 /**
@@ -346,7 +320,7 @@ void CFormSailDef::accept()
     if (adjustments.empty())
         QDialog::accept();
     else
-        QMessageBox::information(this, "Sailcut", adjustmentMessage(adjustments));
+        QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments)));
 }
 
 
@@ -516,7 +490,7 @@ void CFormSailDef::showMeasurements()
 
     const SailAdjustments adjustments = check();
     if (!adjustments.empty())
-        warning = adjustmentMessage(adjustments) + "\n\n";
+        warning = adjustmentMessage(dimensionNames(adjustments)) + "\n\n";
 
     // calculate sail area and diagonal
     compute();

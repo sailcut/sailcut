@@ -19,10 +19,36 @@
 #ifndef RIGDEF_H
 #define RIGDEF_H
 
+#include <map>
 #include <string>
 
-#include "geocpp/geocpp.h"
+#include "sailcalc.h"
 
+
+/** The dimensions of a rig which have limits.
+ */
+enum RigDimension {
+    RIG_FORETRIANGLE_HOIST,
+    RIG_FORETRIANGLE_BASE,
+    MAST_HEIGHT,
+    MAST_CORD,
+    MAST_WIDTH,
+    MAST_RAKE,
+    MAST_ROUND,
+    MAINSAIL_TACK_HEIGHT,
+    MAINSAIL_HEAD_HEIGHT,
+    CAP_SHROUD_HEIGHT,
+    CAP_SHROUD_BASE,
+    LOWER_SHROUD_BASE,
+    SPREADER_NUMBER,
+    SPREADER_HEIGHT_1,
+    SPREADER_HEIGHT_2,
+    SPREADER_HEIGHT_3,
+};
+
+/** The dimensions which were adjusted.
+ */
+typedef std::map<RigDimension, Adjustment> RigAdjustments;
 
 /** This class holds the parameters that define a rig
  *  and the default parameters.
@@ -83,5 +109,7 @@ public:
     /** spreader width */
     real SPW[4];
 };
+
+RigAdjustments adjustDimensions(CRigDef &def);
 
 #endif

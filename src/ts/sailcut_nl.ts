@@ -725,10 +725,6 @@
         <translation>De panelen van dit zeil kunnen niet worden berekend. Controleer de afmetingen en de doekbreedte, of probeer een andere snit.</translation>
     </message>
     <message>
-        <source>These dimensions were out of limits and have been adjusted: %1.</source>
-        <translation>Deze afmetingen vielen buiten de grenzen en zijn aangepast: %1.</translation>
-    </message>
-    <message>
         <source>Sail corners coordinates</source>
         <translation>Zeilhoek coördinaten</translation>
     </message>
@@ -1351,6 +1347,10 @@
     <message>
         <source>Sail definitions</source>
         <translation>Zeildefinities</translation>
+    </message>
+    <message>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Deze afmetingen vielen buiten de grenzen en zijn aangepast: %1.</translation>
     </message>
 </context>
 </TS>

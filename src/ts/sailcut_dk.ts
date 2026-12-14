@@ -725,10 +725,6 @@
         <translation>Panelerne i dette sejl kan ikke beregnes. Kontroller målene og tekstilbredden, eller prøv et andet snit.</translation>
     </message>
     <message>
-        <source>These dimensions were out of limits and have been adjusted: %1.</source>
-        <translation>Disse mål var uden for grænserne og er blevet justeret: %1.</translation>
-    </message>
-    <message>
         <source>Sail corners coordinates</source>
         <translation>Sejllhjørne koordinator</translation>
     </message>
@@ -1352,6 +1348,10 @@ stævn</translation>
     <message>
         <source>Sail definitions</source>
         <translation>Sejldefinitioner</translation>
+    </message>
+    <message>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Disse mål var uden for grænserne og er blevet justeret: %1.</translation>
     </message>
 </context>
 </TS>

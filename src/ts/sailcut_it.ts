@@ -725,10 +725,6 @@
         <translation>Impossibile calcolare i pannelli di questa vela. Controllare le dimensioni e la larghezza del tessuto, o provare un altro taglio.</translation>
     </message>
     <message>
-        <source>These dimensions were out of limits and have been adjusted: %1.</source>
-        <translation>Queste dimensioni erano fuori dai limiti e sono state corrette: %1.</translation>
-    </message>
-    <message>
         <source>Sail corners coordinates</source>
         <translation>Vela circonda coordinate</translation>
     </message>
@@ -1351,6 +1347,10 @@
     <message>
         <source>Sail definitions</source>
         <translation>Definizioni di vele</translation>
+    </message>
+    <message>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Queste dimensioni erano fuori dai limiti e sono state corrette: %1.</translation>
     </message>
 </context>
 </TS>
