@@ -139,7 +139,7 @@ static const std::map<SailDimension, const char*> dimensionLabels = {
 /**
  *  Returns the translated names of some dimensions, separated by commas.
  */
-static QString dimensionNames(const SailAdjustments &adjustments)
+QString CFormSailDef::dimensionNames(const SailAdjustments &adjustments)
 {
     QStringList names;
     for (const auto &adjustment : adjustments)
@@ -315,7 +315,7 @@ void CFormSailDef::setSailType( enumSailType type )
  */
 static QString adjustmentMessage(const SailAdjustments &adjustments)
 {
-    return CFormSailDef::tr("These dimensions were out of limits and have been adjusted: %1.").arg(dimensionNames(adjustments));
+    return CFormSailDef::tr("These dimensions were out of limits and have been adjusted: %1.").arg(CFormSailDef::dimensionNames(adjustments));
 }
 
 

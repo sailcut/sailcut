@@ -694,6 +694,10 @@
         <translation>&amp;Rinforzi</translation>
     </message>
     <message>
+        <source>Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.</source>
+        <translation>Alcune dimensioni di questa vela sono fuori dai limiti. Se la si modifica, queste verranno corrette: %1.</translation>
+    </message>
+    <message>
         <source>error</source>
         <translation>errore</translation>
     </message>
