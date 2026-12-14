@@ -45,7 +45,7 @@ static const ExportFormat dxf3d = { "DXF files", ".dxf", toDxf3d };
 static const ExportFormat hand = { "Text files", ".txt", toHand };
 static const ExportFormat svg = { "SVG files", ".svg", toSvg };
 static const ExportFormat txt = { "Text files", ".txt", toTxt };
-static const ExportFormat xml = { "3D sails or hulls", ".panel3d", toXml };
+static const ExportFormat xml = { panelsDocument.description, panelsDocument.extension, toXml };
 
 
 /**
@@ -117,7 +117,7 @@ void CFormSail::languageChange()
 bool CFormSail::read(const QString &filename)
 {
     try {
-        setDef(writer.read(filename));
+        setDef(readSailDef(filename));
         return true;
     } catch (read_error const&) {
         return false;
@@ -128,7 +128,7 @@ bool CFormSail::read(const QString &filename)
 bool CFormSail::write(const QString &filename)
 {
     try {
-        writer.write(def, filename);
+        writeFile(filename, toXml(def));
         return true;
     } catch (write_error const&) {
         return false;
@@ -145,7 +145,7 @@ bool CFormSail::write(const QString &filename)
  */
 void CFormSail::exportDialog(const CPanelGroup &group, const ExportFormat &format, ExportMode mode)
 {
-    const QString filename = ::getSaveFileName(this, QString(), format.description, format.extension);
+    const QString filename = getSaveFileName(this, QString(), format.description, format.extension);
     if (filename.isNull())
         return;
 

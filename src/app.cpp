@@ -31,7 +31,7 @@
 #include "formpanelgroup.h"
 #include "formrig.h"
 #include "formsail.h"
-#include "sailwriter-xml.h"
+#include "saildoc.h"
 
 /**
  * Creates an new Sailcut application.
@@ -188,15 +188,15 @@ void CSailApp::loadTranslation(const QString locale)
 void CSailApp::open(const QString &filename)
 {
     CFormMain *wnd;
-    if (CSailDefXmlWriter().isDocument(filename)) {
+    if (isDocument(filename, sailDocument)) {
         wnd = new CFormSail;
-    } else if (CHullDefXmlWriter().isDocument(filename)) {
+    } else if (isDocument(filename, hullDocument)) {
         wnd = new CFormHull;
-    } else if (CBoatDefXmlWriter().isDocument(filename)) {
+    } else if (isDocument(filename, boatDocument)) {
         wnd = new CFormBoat;
-    } else if (CRigDefXmlWriter().isDocument(filename)) {
+    } else if (isDocument(filename, rigDocument)) {
         wnd = new CFormRig;
-    } else if (CPanelGroupXmlWriter().isDocument(filename)) {
+    } else if (isDocument(filename, panelsDocument)) {
         wnd = new CFormPanelGroup;
     } else {
         //statusbar->showMessage( tr("unknown document type '%1'").arg(filename) );
@@ -262,7 +262,7 @@ void CSailApp::readPrefs()
     try
     {
         if (QFile(prefsfile).exists()) {
-            CPrefs newPrefs = CPrefsXmlWriter().read(prefsfile);
+            CPrefs newPrefs = ::readPrefs(prefsfile);
             setLanguage(newPrefs.language);
             if (newPrefs.mruDocuments != prefs.mruDocuments) {
                 prefs.mruDocuments = newPrefs.mruDocuments;
@@ -285,7 +285,7 @@ void CSailApp::writePrefs()
 {
     try
     {
-        CPrefsXmlWriter().write(prefs, prefsfile);
+        writeFile(prefsfile, toXml(prefs));
     }
     catch (write_error const&)
     {

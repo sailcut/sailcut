@@ -30,9 +30,13 @@
 #include <sys/resource.h>
 #endif
 
+#include "document.h"
 #include "fileio.h"
 #include "geocpp/geocpp.h"
+#include "saildoc.h"
+#include "sailcpp/hullworker.h"
 #include "sailcpp/panel.h"
+#include "sailcpp/rigworker.h"
 #include "sailcpp/sailcalc.h"
 #include "sailcpp/sailworker.h"
 #include "sailexport.h"
@@ -40,7 +44,6 @@
 #include "sailwriter-dxf.h"
 #include "sailwriter-hand.h"
 #include "sailwriter-txt.h"
-#include "sailwriter-xml.h"
 
 Q_DECLARE_METATYPE(CSailDef)
 
@@ -91,8 +94,12 @@ private slots:
     void testExportPanels_data();
     void testExportPanels();
     void testHand();
+    void testIsDocument();
+    void testLoadPanels_data();
+    void testLoadPanels();
     void testMakeSail_data();
     void testMakeSail();
+    void testOpenFilter();
     void testPanelOutline();
     void testReadWriteFile();
     void testRotateNormalized();
@@ -206,6 +213,56 @@ void tst_SailCpp::testHand()
 
 /** Lays out the default sail and all the sample sails using every cut.
  */
+void tst_SailCpp::testIsDocument()
+{
+    QVERIFY(isDocument("main.saildef", sailDocument));
+    QVERIFY(isDocument("MAIN.SAILDEF", sailDocument));
+    QVERIFY(!isDocument("main.saildef", hullDocument));
+    QVERIFY(!isDocument("main.saildef.txt", sailDocument));
+    QVERIFY(!isDocument("saildef", sailDocument));
+}
+
+void tst_SailCpp::testLoadPanels_data()
+{
+    QTest::addColumn<int>("type");
+    QTest::addColumn<QByteArray>("xml");
+    QTest::addColumn<QByteArray>("expected");
+
+    const CPanelGroup sail = CSailWorker(CSailDef()).makeSail();
+    QTest::newRow("hull") << int(HULLDEF) << toXml(CHullDef()) << toXml(CHullWorker(CHullDef()).makeHull());
+    QTest::newRow("panels") << int(PANELGROUP) << toXml(sail) << toXml(sail);
+    QTest::newRow("rig") << int(RIGDEF) << toXml(CRigDef()) << toXml(CRigWorker(CRigDef()).makeRig());
+    QTest::newRow("sail") << int(SAILDEF) << toXml(CSailDef()) << toXml(sail);
+}
+
+void tst_SailCpp::testLoadPanels()
+{
+    QFETCH(int, type);
+    QFETCH(QByteArray, xml);
+    QFETCH(QByteArray, expected);
+
+    const QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString filename = temp.filePath("element.xml");
+    writeFile(filename, xml);
+
+    CBoatElement element;
+    element.type = enumBoatElementType(type);
+    element.filename = filename.toStdString();
+    element.origin = CPoint3d(1, 2, 3);
+    loadPanels(element);
+
+    // The rest of the description is left untouched.
+    const CPanelGroup &panels = element;
+    QCOMPARE(toXml(panels), expected);
+    QCOMPARE(element.type, enumBoatElementType(type));
+    QCOMPARE(element.filename, filename.toStdString());
+    QCOMPARE(element.origin, CPoint3d(1, 2, 3));
+
+    element.filename = temp.filePath("missing.xml").toStdString();
+    QVERIFY_THROWS_EXCEPTION(read_error, loadPanels(element));
+}
+
 void tst_SailCpp::testMakeSail_data()
 {
     const struct {
@@ -230,7 +287,7 @@ void tst_SailCpp::testMakeSail_data()
     const QFileInfoList files = dir.entryInfoList(QStringList("*.saildef"), QDir::Files, QDir::Name);
     QVERIFY(!files.isEmpty());
     for (const QFileInfo &file : files)
-        defs.append(qMakePair(file.completeBaseName(), CSailDefXmlWriter().read(file.filePath())));
+        defs.append(qMakePair(file.completeBaseName(), readSailDef(file.filePath())));
 
     for (const auto &item : defs) {
         CSailDef def = item.second;
@@ -401,6 +458,11 @@ void tst_SailCpp::testMakeSail()
     }
 }
 
+void tst_SailCpp::testOpenFilter()
+{
+    QCOMPARE(openFilter({sailDocument, hullDocument}), QString("Sailcut CAD files (*.saildef *.hulldef)"));
+}
+
 void tst_SailCpp::testPanelOutline()
 {
     const CPoint3d bottomLeft(0, 0, 0), topLeft(0, 1, 0), topRight(2, 1, 0), bottomRight(2, 0, 0);
@@ -469,7 +531,7 @@ void tst_SailCpp::testSaveError()
 
     CSailDef def;
     def.sailID = "original";
-    CSailDefXmlWriter().write(def, filename);
+    writeFile(filename, toXml(def));
 
     // Limit the size of files to simulate a full disk.
     struct rlimit limit;
@@ -482,7 +544,7 @@ void tst_SailCpp::testSaveError()
     bool failed = false;
     def.sailID = std::string(2 * lowered.rlim_cur, 'x');
     try {
-        CSailDefXmlWriter().write(def, filename);
+        writeFile(filename, toXml(def));
     } catch (write_error const&) {
         failed = true;
     }
@@ -492,7 +554,7 @@ void tst_SailCpp::testSaveError()
     std::signal(SIGXFSZ, handler);
 
     QVERIFY(failed);
-    QCOMPARE(CSailDefXmlWriter().read(filename).sailID, std::string("original"));
+    QCOMPARE(readSailDef(filename).sailID, std::string("original"));
     QCOMPARE(QDir(temp.path()).entryList(QDir::Files), QStringList("test.saildef"));
 #else
     QSKIP("This platform cannot limit the size of files.");
@@ -606,10 +668,26 @@ void tst_SailCpp::testXml()
 
     const CPanelGroup sail = CSailWorker(CSailDef()).makeSail();
     writeFile(filename, toXml(sail));
-    const CPanelGroup opened = CPanelGroupXmlWriter().read(filename);
+    const CPanelGroup opened = readPanelGroup(filename);
     QCOMPARE(opened.title, sail.title);
     QCOMPARE(opened.size(), sail.size());
     QCOMPARE(toXml(opened), toXml(sail));
+
+    CBoatElement element;
+    element.type = SAILDEF;
+    element.filename = "main.saildef";
+    CBoatDef boat;
+    boat.push_back(element);
+    writeFile(filename, toXml(boat));
+    QCOMPARE(readBoatDef(filename).size(), boat.size());
+    QCOMPARE(toXml(readBoatDef(filename)), toXml(boat));
+
+    CPrefs prefs;
+    prefs.language = "fr";
+    prefs.mruDocuments.push_back("main.saildef");
+    writeFile(filename, toXml(prefs));
+    QCOMPARE(readPrefs(filename).language, prefs.language);
+    QCOMPARE(readPrefs(filename).mruDocuments, prefs.mruDocuments);
 }
 
 QTEST_GUILESS_MAIN(tst_SailCpp)

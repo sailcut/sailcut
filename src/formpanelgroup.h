@@ -20,7 +20,7 @@
 #define FORMPANELGROUP_H
 
 #include "formmain.h"
-#include "sailwriter-xml.h"
+#include "saildoc.h"
 
 // forward definitions
 class QTreeView;
@@ -35,8 +35,8 @@ public:
     CFormPanelGroup(QWidget *parent = 0);
 
 protected:
-    QString getSaveFileName(const QString &filename)
-    { return writer.getSaveFileName(filename); };
+    DocumentType documentType() const
+    { return panelsDocument; };
     bool read(const QString &filename);
     bool write(const QString &filename);
 
@@ -48,7 +48,6 @@ private:
     void setupMainWidget();
 
     CPanelGroup def;
-    CPanelGroupXmlWriter writer;
 
     /** the tree view */
     QTreeView *treeview;

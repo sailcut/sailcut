@@ -28,6 +28,7 @@
 #include "formrig.h"
 #include "formpanelgroup.h"
 #include "formboat.h"
+#include "savedialog.h"
 
 #include "sailcut.xpm"
 
@@ -252,14 +253,7 @@ void CFormMain::slotLanguage()
  */
 void CFormMain::slotOpen()
 {
-    QString filter = "Sailcut CAD files (";
-    filter += QString("*") + CSailDefXmlWriter().fileExtension();
-    filter += QString(" *") + CHullDefXmlWriter().fileExtension();
-    filter += QString(" *") + CRigDefXmlWriter().fileExtension();
-    filter += QString(" *") + CBoatDefXmlWriter().fileExtension();
-    filter += QString(" *") + CPanelGroupXmlWriter().fileExtension();
-    filter += ")";
-
+    const QString filter = openFilter({sailDocument, hullDocument, rigDocument, boatDocument, panelsDocument});
     QString newfile = QFileDialog::getOpenFileName(0, tr("Open"), "", filter);
     if ( !newfile.isNull() )
         app->open(newfile);
@@ -301,7 +295,8 @@ void CFormMain::slotSave()
  */
 void CFormMain::slotSaveAs()
 {
-    const QString newfilename = getSaveFileName(filename);
+    const DocumentType type = documentType();
+    const QString newfilename = getSaveFileName(0, filename, type.description, type.extension);
     if (newfilename.isNull())
         return;
 

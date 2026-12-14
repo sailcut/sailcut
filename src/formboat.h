@@ -20,7 +20,7 @@
 #define FORMBOAT_H
 
 #include "formmain.h"
-#include "sailwriter-xml.h"
+#include "saildoc.h"
 
 class CBoatDefPanel;
 
@@ -34,8 +34,8 @@ public:
     CFormBoat(QWidget *parent = 0);
 
 protected:
-    QString getSaveFileName(const QString &filename)
-    { return writer.getSaveFileName(filename); };
+    DocumentType documentType() const
+    { return boatDocument; };
     bool read(const QString &filename);
     bool write(const QString &filename);
 
@@ -51,7 +51,6 @@ private:
     void setupMenuBar();
 
     CBoatDef def;
-    CBoatDefXmlWriter writer;
 
     /** A panel with one tab per element in the current boat.  */
     CBoatDefPanel *defpanel;

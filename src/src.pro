@@ -39,8 +39,8 @@ HEADERS += \
     sailcpp/sailworker.h \
     app.h \
     boatdef-panel.h \
+    document.h \
     fileio.h \
-    filewriter.h \
     formboat.h \
     formhulldef.h \
     formhull.h \
@@ -70,7 +70,6 @@ HEADERS += \
     sailwriter-hand.h \
     sailwriter-svg.h \
     sailwriter-txt.h \
-    sailwriter-xml.h \
     savedialog.h \
     widgetprofile.h \
     widgetprofilevert.h
@@ -94,6 +93,7 @@ SOURCES += \
     sailcpp/sailworker.cpp \
     app.cpp \
     boatdef-panel.cpp \
+    document.cpp \
     fileio.cpp \
     formboat.cpp \
     formhull.cpp \

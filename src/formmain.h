@@ -22,6 +22,7 @@
 #include <QMainWindow>
 #include <QUrl>
 
+#include "document.h"
 #include "sailviewer-tabs.h"
 
 // forward definitions
@@ -44,7 +45,7 @@ public:
     bool load(const QString &filename);
 
 protected:
-    virtual QString getSaveFileName(const QString &filename) = 0;
+    virtual DocumentType documentType() const = 0;
     virtual bool read(const QString &filename) = 0;
     virtual bool write(const QString &filename) = 0;
     void addFileMenu(QMenu *menu);
