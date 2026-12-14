@@ -694,6 +694,10 @@
         <translation>&amp;Hoekverstevigingen</translation>
     </message>
     <message>
+        <source>Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.</source>
+        <translation>Sommige afmetingen van dit zeil vallen buiten de grenzen. Als u het bewerkt, worden deze aangepast: %1.</translation>
+    </message>
+    <message>
         <source>error</source>
         <translation>fout</translation>
     </message>

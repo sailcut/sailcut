@@ -696,6 +696,10 @@
         <translation>Накладки </translation>
     </message>
     <message>
+        <source>Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.</source>
+        <translation>Некоторые размеры этого паруса выходят за допустимые пределы. Если вы его измените, будут скорректированы: %1.</translation>
+    </message>
+    <message>
         <source>error</source>
         <translation>ошибка</translation>
     </message>

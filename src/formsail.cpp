@@ -117,9 +117,20 @@ void CFormSail::languageChange()
 }
 
 
+/**
+ * Reads a sail from a file, and warns the user if its dimensions are out of limits.
+ *
+ * @param filename
+ */
 void CFormSail::read(const QString &filename)
 {
     setDef(readSailDef(filename));
+
+    // Only warn, as adjusting the dimensions would change the user's sail.
+    CSailDef adjusted = def;
+    const SailAdjustments adjustments = adjustDimensions(adjusted);
+    if (!adjustments.empty())
+        QMessageBox::information(this, "Sailcut", tr("Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.").arg(CFormSailDef::dimensionNames(adjustments)));
 }
 
 

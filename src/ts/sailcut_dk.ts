@@ -694,6 +694,10 @@
         <translation>&amp;Hjørnelapper</translation>
     </message>
     <message>
+        <source>Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.</source>
+        <translation>Nogle mål på dette sejl er uden for grænserne. Hvis du redigerer det, bliver disse justeret: %1.</translation>
+    </message>
+    <message>
         <source>error</source>
         <translation>Fejl</translation>
     </message>

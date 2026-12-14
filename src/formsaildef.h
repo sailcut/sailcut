@@ -40,6 +40,8 @@ public:
     SailAdjustments check();
     void compute();
 
+    static QString dimensionNames(const SailAdjustments &adjustments);
+
     enumSailCut  getSailCut();
     enumSailType getSailType();
     void setSailCut( enumSailCut );
