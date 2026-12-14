@@ -180,7 +180,7 @@ mac {
     INSTALLS += desktop icons metainfo target translations
 
     # Generating the documentation requires an extra tool.
-    system(which xsltproc) {
+    system(which pandoc) {
         docs.commands = $$SAILCUT_SOURCE_TREE/doc/makedocs $$BUILD_DOC_PATH
         docs.files = $$BUILD_DOC_PATH
         docs.path = $$PREFIX/share/doc/sailcut
