@@ -2,7 +2,7 @@
 SRC=`dirname $0`
 DST=$1
 
-for lang in en es fr; do
+for lang in en fr; do
     xsltproc -o $DST/$lang/index.html $SRC/sailcut-html.xsl $SRC/$lang/index.docbook
     cp $SRC/$lang/*.svg $DST/$lang/
 done
