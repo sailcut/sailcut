@@ -56,7 +56,7 @@ public slots:
     void createHull() const;
     void createRig() const;
     void createSail() const;
-    void open(const QString &filename);
+    bool open(const QString &filename);
     void showHandbook() const;
 
 signals:

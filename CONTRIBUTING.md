@@ -44,6 +44,9 @@ code, otherwise editing the comment looks like a code change.
 Keep comments short, typically one or two lines, and state the reason when it
 is not obvious from the code.
 
+Describe what the code does, not what it does not do or used to do. The reason
+for a change belongs in the commit message.
+
 Many existing comments do not follow these rules yet. Update the ones around
 the code you change.
 

@@ -36,11 +36,10 @@ int main( int argc, char* argv[] )
     CSailApp app( argc, argv );
     app.readPrefs();
 
-    if (argc > 1) {
-        app.open(argv[1]);
-    } else {
+    // Open the requested file if possible, otherwise start with a new sail.
+    const bool opened = argc > 1 && app.open(argv[1]);
+    if (!opened)
         app.createSail();
-    }
 
     retCode = app.exec();
     app.writePrefs();

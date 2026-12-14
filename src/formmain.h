@@ -43,6 +43,7 @@ class CFormMain : public QMainWindow
 public:
     CFormMain(QWidget *parent = 0);
     bool load(const QString &filename);
+    static void showLoadError(const QString &filename);
 
 protected:
     virtual DocumentType documentType() const = 0;
@@ -53,7 +54,6 @@ protected:
     void addFileMenu(QMenu *menu);
     void addViewAction(QAction *action);
     void closeEvent(QCloseEvent *e);
-    void showLoadError(const QString &filename);
 
 private slots:
     void slotAbout();

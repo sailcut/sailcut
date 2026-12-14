@@ -183,9 +183,12 @@ void CSailApp::loadTranslation(const QString locale)
 
 
 /**
- * Opens the specified file in a new window.
+ * Opens the specified file in a new window, and reports any error to the user.
+ *
+ * @param filename the file to open
+ * @return whether the file was opened
  */
-void CSailApp::open(const QString &filename)
+bool CSailApp::open(const QString &filename)
 {
     CFormMain *wnd;
     if (isDocument(filename, sailDocument)) {
@@ -199,14 +202,17 @@ void CSailApp::open(const QString &filename)
     } else if (isDocument(filename, panelsDocument)) {
         wnd = new CFormPanelGroup;
     } else {
-        //statusbar->showMessage( tr("unknown document type '%1'").arg(filename) );
-        return;
+        CFormMain::showLoadError(filename);
+        return false;
     }
 
-    if (wnd->load(filename))
-        wnd->show();
-    else
+    if (!wnd->load(filename)) {
         wnd->deleteLater();
+        return false;
+    }
+
+    wnd->show();
+    return true;
 }
 
 
