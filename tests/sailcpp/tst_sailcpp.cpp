@@ -275,6 +275,54 @@ void tst_SailCpp::testMakeSail_data()
     def.gaffR = 20;
     def.gaffDeg = 9;
     QTest::newRow("mitre hem spike") << def;
+
+    // The last panel is too wide for the cloth.
+    def = CSailDef();
+    def.sailType = JIB;
+    def.sailCut = VERTICAL;
+    def.LOA = 7500;
+    def.foreI = 6225;
+    def.foreJ = 1875;
+    def.tackX = 100;
+    def.tackY = 100;
+    def.rake = 1292;
+    def.luffL = 4483;
+    def.luffR = -58;
+    def.footL = 1165;
+    def.footR = 86;
+    def.leechL = 4348;
+    def.leechR = 78;
+    def.gaffL = 30;
+    def.gaffR = 0;
+    def.gaffDeg = 90;
+    def.clothW = 1300;
+    def.seamW = 7;
+    def.hemsW = 27;
+    def.leechHemW = 36;
+    def.footHemW = 50;
+    QTest::newRow("vertical jib") << def;
+
+    // The foot round is deeper than the cloth.
+    def.sailCut = MITRE2;
+    def.LOA = 11100;
+    def.foreI = 14541;
+    def.foreJ = 3441;
+    def.tackX = 50;
+    def.tackY = 400;
+    def.rake = 2580;
+    def.luffL = 11206;
+    def.luffR = -67;
+    def.footL = 8292;
+    def.footR = 737;
+    def.leechL = 9973;
+    def.leechR = -260;
+    def.gaffL = 15;
+    def.clothW = 600;
+    def.seamW = 5;
+    def.hemsW = 21;
+    def.leechHemW = 10;
+    def.footHemW = 33;
+    QTest::newRow("mitre2 deep foot round") << def;
 }
 
 void tst_SailCpp::testMakeSail()
@@ -307,7 +355,6 @@ void tst_SailCpp::testMakeSail()
         reference.sailCut = HORIZONTAL;
         const real expected = projectedArea(CSailWorker(reference).makeSail(flat, disp));
         const real actual = projectedArea(sail);
-        QEXPECT_FAIL("default-staysail mitre2", "Panels do not cover the whole sail", Abort);
         QVERIFY2(std::fabs(actual - expected) < 0.01 * expected,
                  qPrintable(QString("area is %1 m2 instead of %2 m2").arg(actual * 1e-6).arg(expected * 1e-6)));
     }
