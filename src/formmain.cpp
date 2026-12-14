@@ -28,6 +28,7 @@
 #include "formrig.h"
 #include "formpanelgroup.h"
 #include "formboat.h"
+#include "fileio.h"
 #include "savedialog.h"
 
 #include "sailcut.xpm"
@@ -125,16 +126,18 @@ void CFormMain::languageChange()
 
 bool CFormMain::load(const QString &filename)
 {
-    if (read(filename)) {
-        statusbar->showMessage(tr("loaded '%1'").arg(filename));
-        app->addRecentDocument(filename);
-        this->filename = filename;
-        return true;
-    } else {
-        statusbar->showMessage( tr("error loading '%1'").arg(filename) );
+    try {
+        read(filename);
+    } catch (read_error const&) {
+        showLoadError(filename);
         app->removeRecentDocument(filename);
         return false;
     }
+
+    statusbar->showMessage(tr("loaded '%1'").arg(filename));
+    app->addRecentDocument(filename);
+    this->filename = filename;
+    return true;
 }
 
 
@@ -146,6 +149,26 @@ void CFormMain::recentDocumentsChanged()
     menuRecent->clear();
     foreach (const QString &document, app->recentDocuments())
         menuRecent->addAction(document, this, SLOT(slotOpenRecent()))->setData(document);
+}
+
+
+/**
+ * Saves the document, and reports any error to the user.
+ *
+ * @param newfilename the file to write to
+ */
+void CFormMain::save(const QString &newfilename)
+{
+    try {
+        write(newfilename);
+    } catch (write_error const&) {
+        QMessageBox::information(0, tr("error"), tr("There was an error writing to the selected file."));
+        return;
+    }
+
+    filename = newfilename;
+    statusbar->showMessage(tr("wrote '%1'").arg(filename));
+    app->addRecentDocument(filename);
 }
 
 
@@ -194,6 +217,17 @@ void CFormMain::setupMenuBar()
     actionAboutQt = menuHelp->addAction( "", this, SLOT( slotAboutQt() ) );
     actionAbout = menuHelp->addAction( "", this, SLOT( slotAbout() ) );
 
+}
+
+
+/**
+ * Tells the user that a file could not be loaded.
+ *
+ * @param filename the name of the file
+ */
+void CFormMain::showLoadError(const QString &filename)
+{
+    QMessageBox::information(0, tr("error"), tr("error loading '%1'").arg(filename));
 }
 
 
@@ -281,12 +315,7 @@ void CFormMain::slotSave()
         return;
     }
 
-    if (write(filename)) {
-        statusbar->showMessage(tr("wrote '%1'").arg(filename));
-        app->addRecentDocument(filename);
-    } else {
-        QMessageBox::information(0, tr("error"), tr("There was an error writing to the selected file."));
-    }
+    save(filename);
 }
 
 
@@ -297,14 +326,6 @@ void CFormMain::slotSaveAs()
 {
     const DocumentType type = documentType();
     const QString newfilename = getSaveFileName(0, filename, type.description, type.extension);
-    if (newfilename.isNull())
-        return;
-
-    if (write(newfilename)) {
-        filename = newfilename;
-        statusbar->showMessage(tr("wrote '%1'").arg(filename));
-        app->addRecentDocument(filename);
-    } else {
-        QMessageBox::information(0, tr("error"), tr("There was an error writing to the selected file."));
-    }
+    if (!newfilename.isNull())
+        save(newfilename);
 }

@@ -101,6 +101,7 @@ private slots:
     void testMakeSail();
     void testOpenFilter();
     void testPanelOutline();
+    void testReadInvalidDocument();
     void testReadWriteFile();
     void testRotateNormalized();
     void testSaveError();
@@ -484,6 +485,28 @@ void tst_SailCpp::testPanelOutline()
     start += panel.right.size();
     QCOMPARE(outline[start], bottomRight);
     QCOMPARE(outline.back(), bottomLeft);
+}
+
+/** Checks that we report a read error if a file does not hold the expected document.
+ */
+void tst_SailCpp::testReadInvalidDocument()
+{
+    const QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString filename = temp.filePath("test.saildef");
+
+    writeFile(filename, "This is not XML.");
+    QVERIFY_THROWS_EXCEPTION(read_error, readSailDef(filename));
+
+    // This is a valid document, but of another type.
+    writeFile(filename, toXml(CHullDef()));
+    QVERIFY_THROWS_EXCEPTION(read_error, readSailDef(filename));
+
+    // We can still use panels if we do not know their type.
+    QByteArray panels = toXml(CPanelGroup());
+    QVERIFY(panels.contains("\"SAIL\""));
+    writeFile(filename, panels.replace("\"SAIL\"", "\"UNKNOWN\""));
+    QCOMPARE(readPanelGroup(filename).type, SAIL);
 }
 
 void tst_SailCpp::testReadWriteFile()
