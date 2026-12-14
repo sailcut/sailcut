@@ -17,7 +17,6 @@
  */
 
 #include "saildoc.h"
-#include <QFile>
 
 /** This contains all the input and output functions
  *  to read and write the sail, hull, rig, boat data to file.
@@ -45,18 +44,8 @@ CSailDoc::CSailDoc()
  */
 CSailDoc::CSailDoc( const QString &filename )
 {
-    QFile f( filename );
-
-    if ( !f.open(QIODevice::ReadOnly) )
-        throw read_error("CSailDoc::CSailDoc : cannot open file for read access!");
-
-    if ( !setContent( &f ) )
-    {
-        f.close();
+    if ( !setContent( readFile(filename) ) )
         throw read_error("CSailDoc::CSailDoc : cannot set XML content from file!");
-    }
-
-    f.close();
 
     top = documentElement();
 }
@@ -1115,12 +1104,6 @@ void CSailDoc::put(QDomNode &parent, const CRigDef &d, const QString &name )
  */
 void CSailDoc::toFile(const QString &filename)
 {
-    QFile f( filename );
-
-    if ( !f.open(QIODevice::WriteOnly) )
-        throw write_error("CSailDoc::toFile : cannot open file for write access!");
-
-    f.write(toByteArray());
-    f.close();
+    writeFile(filename, toByteArray());
 }
 
