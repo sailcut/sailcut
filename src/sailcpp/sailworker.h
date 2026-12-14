@@ -88,8 +88,6 @@ protected:
     CPanelGroup LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsail ) const;
     /** The Mitre 2 cut layout of sail's panels parralel to foot and leech. */
     CPanelGroup LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &dispsail ) const;
-    /** The Tri Radial cut layout of sail's panels. */
-    CPanelGroup LayoutTriRadial( CPanelGroup &flatsail, CPanelGroup &dispsail ) const;
     /** The Wing cut layout of sail's panels. */
     CPanelGroup LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsail ) const;
 
