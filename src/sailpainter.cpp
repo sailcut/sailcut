@@ -398,7 +398,7 @@ CTextPainter::CTextPainter(QPaintDevice *pd)
  */
 void CTextPainter::printReset()
 {
-    xPos = fontMetrics().maxWidth() * 4;
+    xPos = fontMetrics().horizontalAdvance("X") * 4;
     yPos = fontMetrics().height() * 2;
 }
 
@@ -441,10 +441,12 @@ void CTextPainter::printDataSection(const QString title)
  */
 void CTextPainter::printDataLine(const QString title, const QString data0, const QString data1, const QString data2)
 {
-    unsigned int x1 = int(xPos + 2  * fontMetrics().maxWidth());
-    unsigned int x2 = int(x1   + 26 * fontMetrics().maxWidth());
-    unsigned int x3 = int(x2   + 13 * fontMetrics().maxWidth());
-    unsigned int x4 = int(x3   + 13 * fontMetrics().maxWidth());
+    // The widest character of a font can be several times wider than a letter.
+    const int letterWidth = fontMetrics().horizontalAdvance("X");
+    unsigned int x1 = int(xPos + 2  * letterWidth);
+    unsigned int x2 = int(x1   + 26 * letterWidth);
+    unsigned int x3 = int(x2   + 13 * letterWidth);
+    unsigned int x4 = int(x3   + 13 * letterWidth);
 
     drawText(x1, int(yPos), title);
     drawText(x2, int(yPos), data0);
