@@ -261,6 +261,8 @@ private slots:
     void testOpenFilter();
     void testPanelOutline();
     void testReadInvalidDocument();
+    void testRadialLayoutError_data();
+    void testRadialLayoutError();
     void testRadialWidth();
     void testReadWriteFile();
     void testRotateNormalized();
@@ -1225,6 +1227,44 @@ void tst_SailCpp::testReadInvalidDocument()
     QCOMPARE(readPanelGroup(filename).type, SAIL);
 }
 
+void tst_SailCpp::testRadialLayoutError_data()
+{
+    QTest::addColumn<uint>("sections");
+    QTest::addColumn<uint>("gores");
+    QTest::addColumn<uint>("luffGores");
+    QTest::addColumn<real>("clothW");
+
+    const CSailDef def;
+    QTest::newRow("no section") << 0u << def.nbGores << def.nbLuffGores << def.clothW;
+    QTest::newRow("too many sections") << 10u << def.nbGores << def.nbLuffGores << def.clothW;
+    QTest::newRow("no gore") << def.nbSections << 0u << 0u << def.clothW;
+    QTest::newRow("too many gores") << def.nbSections << 60u << 30u << def.clothW;
+    QTest::newRow("huge number of gores") << def.nbSections << std::numeric_limits<uint>::max() << def.nbLuffGores << def.clothW;
+    QTest::newRow("only luff gores") << def.nbSections << 5u << 5u << def.clothW;
+    QTest::newRow("more luff gores than gores") << def.nbSections << 5u << 6u << def.clothW;
+    QTest::newRow("no room for the foot") << def.nbSections << 40u << 10u << def.clothW;
+    QTest::newRow("narrow cloth") << def.nbSections << def.nbGores << def.nbLuffGores << real(10);
+    QTest::newRow("no cloth") << def.nbSections << def.nbGores << def.nbLuffGores << real(0);
+}
+
+/** Checks that we report an error if the panels of a radial cut sail cannot be laid out.
+ */
+void tst_SailCpp::testRadialLayoutError()
+{
+    QFETCH(uint, sections);
+    QFETCH(uint, gores);
+    QFETCH(uint, luffGores);
+    QFETCH(real, clothW);
+
+    CSailDef def;
+    def.sailCut = RADIAL;
+    def.nbSections = sections;
+    def.nbGores = gores;
+    def.nbLuffGores = luffGores;
+    def.clothW = clothW;
+    QVERIFY_THROWS_EXCEPTION(layout_error, CSailWorker(def).makeSail());
+}
+
 /** Checks that the panels of a radial cut sail fit the cloth.
  */
 void tst_SailCpp::testRadialWidth()
@@ -1239,9 +1279,9 @@ void tst_SailCpp::testRadialWidth()
             QVERIFY(panel.boundingRect().height() <= clothW);
     }
 
-    // Most panels cannot fit the narrowest cloth we accept, stay below the maximum number.
+    // Most panels cannot fit the narrowest cloth we accept, do not exceed the maximum number.
     def.clothW = def.leechL / 100 + 1;
-    QVERIFY(CSailWorker(def).makeSail().size() < 210);
+    QVERIFY(CSailWorker(def).makeSail().size() <= 210);
 }
 
 void tst_SailCpp::testReadWriteFile()
