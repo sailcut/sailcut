@@ -22,6 +22,19 @@
 #include "hullworker.h"
 
 
+/** Returns a panel with straight sides between the given corners.
+ */
+static CPanel straightPanel(const CPoint3d &bottomLeft, const CPoint3d &bottomRight, const CPoint3d &topLeft, const CPoint3d &topRight)
+{
+    CPanel panel;
+    panel.bottom.fill(bottomLeft, bottomRight);
+    panel.top.fill(topLeft, topRight);
+    panel.left.fill(bottomLeft, topLeft);
+    panel.right.fill(bottomRight, topRight);
+    return panel;
+}
+
+
 /** The constructor does some preliminary calculations
  *  to set internal variables, compute chine and deck plane,
  *  and compute lower chine plane panel.
@@ -236,9 +249,16 @@ CPanelGroup CHullWorker::makeHull() //const
     hull.push_back(deck1);
     hull.push_back(deck2);
 
-    // translate the hull such that stem is at x=O, y=0, z=0 ///
-    j =  hull.size() -1;
-    pt0 = hull[j].top[0];
+    // Close the bow, where the sides only meet at the chine.
+    hull.push_back(straightPanel(plank2.bottom.front(), plank1.bottom.front(), plank2.top.front(), plank1.top.front()));
+
+    // Close the stern, first between the sides then down to the keel.
+    const CPoint3d keel = hull[0].top.back();
+    hull.push_back(straightPanel(plank2.bottom.back(), plank1.bottom.back(), plank2.top.back(), plank1.top.back()));
+    hull.push_back(straightPanel(keel, keel, plank2.bottom.back(), plank1.bottom.back()));
+
+    // Translate the hull such that the front of the deck is at x=0, y=0, z=0.
+    pt0 = deck2.top[0];
 
     for (j = 0 ; j < hull.size() ; j++)
     {
