@@ -20,22 +20,128 @@
 #include <cstdlib>
 #include <ctime>
 
+#include <QDir>
 #include <QObject>
 #include <QtTest>
 
 #include "geocpp/geocpp.h"
 #include "sailcpp/panel.h"
 #include "sailcpp/sailcalc.h"
+#include "sailcpp/sailworker.h"
+#include "sailwriter-xml.h"
+
+Q_DECLARE_METATYPE(CSailDef)
+
+/** Returns whether all the points of a panel have valid coordinates.
+ */
+static bool isFinite(const CPanel &panel)
+{
+    const CSide* sides[] = {
+        &panel.left, &panel.right, &panel.top, &panel.bottom,
+        &panel.cutLeft, &panel.cutRight, &panel.cutTop, &panel.cutBottom,
+    };
+    for (const CSide *side : sides)
+        for (const CPoint3d &p : *side)
+            if (!std::isfinite(p.x()) || !std::isfinite(p.y()) || !std::isfinite(p.z()))
+                return false;
+    return true;
+}
 
 class tst_SailCpp : public QObject
 {
     Q_OBJECT
 
 private slots:
+    void testMakeSail_data();
+    void testMakeSail();
+    void testRotateNormalized();
     void testSide();
     void testTriangle();
     void testTriangle3d();
 };
+
+/** Lays out the default sail and all the sample sails using every cut.
+ */
+void tst_SailCpp::testMakeSail_data()
+{
+    const struct {
+        const char *name;
+        enumSailCut cut;
+    } cuts[] = {
+        { "cross", CROSS },
+        { "twist", TWIST },
+        { "horizontal", HORIZONTAL },
+        { "vertical", VERTICAL },
+        { "radial", RADIAL },
+        { "mitre", MITRE },
+        { "mitre2", MITRE2 },
+    };
+
+    QTest::addColumn<CSailDef>("def");
+
+    QList<QPair<QString, CSailDef>> defs;
+    defs.append(qMakePair(QString("default"), CSailDef()));
+
+    const QDir dir(QFINDTESTDATA("../../test-cases"));
+    const QFileInfoList files = dir.entryInfoList(QStringList("*.saildef"), QDir::Files, QDir::Name);
+    QVERIFY(!files.isEmpty());
+    for (const QFileInfo &file : files)
+        defs.append(qMakePair(file.completeBaseName(), CSailDefXmlWriter().read(file.filePath())));
+
+    for (const auto &item : defs) {
+        CSailDef def = item.second;
+        for (const auto &cut : cuts) {
+            def.sailCut = cut.cut;
+            QTest::newRow(qPrintable(item.first + " " + cut.name)) << def;
+        }
+        def.sailType = WING;
+        QTest::newRow(qPrintable(item.first + " wing")) << def;
+    }
+}
+
+void tst_SailCpp::testMakeSail()
+{
+    QFETCH(CSailDef, def);
+
+    CPanelGroup sail, flat, disp;
+    QString error;
+    try {
+        sail = CSailWorker(def).makeSail(flat, disp);
+    } catch (const std::exception &e) {
+        error = e.what();
+    }
+
+    QEXPECT_FAIL("Vela Parche radial", "Layout fails, see issue #8", Abort);
+    QEXPECT_FAIL("testBugMitre2-800 vertical", "Layout fails", Abort);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+
+    QVERIFY(sail.size() > 0);
+    QCOMPARE(flat.size(), sail.size());
+    QCOMPARE(disp.size(), sail.size());
+    for (size_t i = 0; i < sail.size(); i++) {
+        QVERIFY2(isFinite(sail[i]), qPrintable(QString("3D panel %1").arg(i)));
+        QVERIFY2(isFinite(flat[i]), qPrintable(QString("flat panel %1").arg(i)));
+        QVERIFY2(isFinite(disp[i]), qPrintable(QString("display panel %1").arg(i)));
+    }
+}
+
+void tst_SailCpp::testRotateNormalized()
+{
+    // The result is a unit vector, rotated anti-clockwise.
+    const struct {
+        real angle;
+        CVector3d input;
+        CVector3d expected;
+    } tests[] = {
+        { 0, CVector3d(5000, 0, 0), CVector3d(1, 0, 0) },
+        { M_PI/2, CVector3d(5000, 0, 0), CVector3d(0, 1, 0) },
+        { M_PI/2, CVector3d(0, 5000, 0), CVector3d(-1, 0, 0) },
+        { M_PI/6, CVector3d(5000, 0, 0), CVector3d(std::sqrt(3)/2, 0.5, 0) },
+        { -M_PI/6, CVector3d(5000, 0, 0), CVector3d(std::sqrt(3)/2, -0.5, 0) },
+    };
+    for (const auto &test : tests)
+        QVERIFY((rotateNormalized(test.angle, test.input) - test.expected).length() < 1e-6);
+}
 
 void tst_SailCpp::testSide()
 {
@@ -50,12 +156,12 @@ void tst_SailCpp::testSide()
     QCOMPARE(side.left(), 1);
     QCOMPARE(side.bottom(), 2);
 
-    // 2 points
+    // 2 points.
     side.push_back(CPoint3d(2, 3, 4));
     QCOMPARE(side.left(), 1);
     QCOMPARE(side.bottom(), 2);
 
-    // 2 points
+    // 3 points.
     side.push_back(CPoint3d(-1, -2, -3));
     QCOMPARE(side.left(), -1);
     QCOMPARE(side.bottom(), -2);
@@ -95,5 +201,5 @@ void tst_SailCpp::testTriangle3d()
     QCOMPARE(Atriangle3d(end, start, middle), 0.0);
 }
 
-QTEST_MAIN(tst_SailCpp)
+QTEST_GUILESS_MAIN(tst_SailCpp)
 #include "tst_sailcpp.moc"

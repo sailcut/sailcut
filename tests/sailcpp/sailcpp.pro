@@ -1,12 +1,23 @@
 include(../tests.pri)
 TARGET = tst_sailcpp
 
+# Needed to load sail definitions.
+QT += widgets xml
+
 SOURCES += \
     ../../src/geocpp/matrix.cpp \
     ../../src/geocpp/matrix4x4.cpp \
     ../../src/geocpp/rect.cpp \
     ../../src/geocpp/subspace.cpp \
     ../../src/geocpp/vector.cpp \
+    ../../src/sailcpp/boatdef.cpp \
+    ../../src/sailcpp/hulldef.cpp \
     ../../src/sailcpp/panel.cpp \
+    ../../src/sailcpp/panelgroup.cpp \
+    ../../src/sailcpp/rigdef.cpp \
     ../../src/sailcpp/sailcalc.cpp \
+    ../../src/sailcpp/saildef.cpp \
+    ../../src/sailcpp/sailmould.cpp \
+    ../../src/sailcpp/sailworker.cpp \
+    ../../src/saildoc.cpp \
     tst_sailcpp.cpp
