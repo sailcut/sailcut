@@ -39,10 +39,6 @@
 <context>
     <name>CFormBoat</name>
     <message>
-        <source>boat</source>
-        <translation>barca</translation>
-    </message>
-    <message>
         <source>&amp;Add</source>
         <translation>&amp;Aggiungi</translation>
     </message>
@@ -57,10 +53,6 @@
 </context>
 <context>
     <name>CFormHull</name>
-    <message>
-        <source>hull</source>
-        <translation>buccia</translation>
-    </message>
     <message>
         <source>&amp;Dimensions</source>
         <translation>&amp;Dimensioni</translation>
@@ -354,6 +346,10 @@
         <source>Open</source>
         <translation>Aprire</translation>
     </message>
+    <message>
+        <source>panels</source>
+        <translation>pannelli</translation>
+    </message>
 </context>
 <context>
     <name>CFormMould</name>
@@ -387,13 +383,6 @@
     </message>
 </context>
 <context>
-    <name>CFormPanelGroup</name>
-    <message>
-        <source>panels</source>
-        <translation>pannelli</translation>
-    </message>
-</context>
-<context>
     <name>CFormPrint</name>
     <message>
         <source>&amp;Print</source>
@@ -410,10 +399,6 @@
 </context>
 <context>
     <name>CFormRig</name>
-    <message>
-        <source>rig</source>
-        <translation>attrezzatura</translation>
-    </message>
     <message>
         <source>&amp;Dimensions</source>
         <translation>&amp;Dimensioni</translation>
@@ -660,10 +645,6 @@
 </context>
 <context>
     <name>CFormSail</name>
-    <message>
-        <source>sail</source>
-        <translation>vela</translation>
-    </message>
     <message>
         <source>&amp;Print</source>
         <translation>&amp;Stampa</translation>

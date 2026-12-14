@@ -39,10 +39,6 @@
 <context>
     <name>CFormBoat</name>
     <message>
-        <source>boat</source>
-        <translation>лодка</translation>
-    </message>
-    <message>
         <source>&amp;Add</source>
         <translation>Добавить</translation>
     </message>
@@ -57,10 +53,6 @@
 </context>
 <context>
     <name>CFormHull</name>
-    <message>
-        <source>hull</source>
-        <translation>корпус</translation>
-    </message>
     <message>
         <source>&amp;Dimensions</source>
         <translation>Размеры</translation>
@@ -355,6 +347,10 @@
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
+    <message>
+        <source>panels</source>
+        <translation>панели</translation>
+    </message>
 </context>
 <context>
     <name>CFormMould</name>
@@ -388,13 +384,6 @@
     </message>
 </context>
 <context>
-    <name>CFormPanelGroup</name>
-    <message>
-        <source>panels</source>
-        <translation>панели</translation>
-    </message>
-</context>
-<context>
     <name>CFormPrint</name>
     <message>
         <source>&amp;Print</source>
@@ -411,10 +400,6 @@
 </context>
 <context>
     <name>CFormRig</name>
-    <message>
-        <source>rig</source>
-        <translation>Парусное вооружение</translation>
-    </message>
     <message>
         <source>&amp;Dimensions</source>
         <translation>Размеры </translation>
@@ -662,10 +647,6 @@
 </context>
 <context>
     <name>CFormSail</name>
-    <message>
-        <source>sail</source>
-        <translation>парус</translation>
-    </message>
     <message>
         <source>&amp;Print</source>
         <translation>Печатать </translation>

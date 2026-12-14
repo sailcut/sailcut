@@ -81,7 +81,7 @@ CFormSail::CFormSail(QWidget *parent)
  */
 void CFormSail::languageChange()
 {
-    setWindowTitle( tr("sail") );
+    updateTitle();
 
     // print submenu
     menuPrint->setTitle( tr("&Print") );

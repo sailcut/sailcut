@@ -54,7 +54,7 @@ CFormHull::CFormHull(QWidget *parent)
  */
 void CFormHull::languageChange()
 {
-    setWindowTitle( tr("hull") );
+    updateTitle();
     actionViewDef->setText( tr("&Dimensions") );
 }
 

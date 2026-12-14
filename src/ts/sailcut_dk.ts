@@ -39,10 +39,6 @@
 <context>
     <name>CFormBoat</name>
     <message>
-        <source>boat</source>
-        <translation>båden</translation>
-    </message>
-    <message>
         <source>&amp;Add</source>
         <translation>&amp;Tilføj</translation>
     </message>
@@ -57,10 +53,6 @@
 </context>
 <context>
     <name>CFormHull</name>
-    <message>
-        <source>hull</source>
-        <translation>skrog</translation>
-    </message>
     <message>
         <source>&amp;Dimensions</source>
         <translation>&amp;Dimensionering</translation>
@@ -354,6 +346,10 @@
         <source>Open</source>
         <translation>Åben</translation>
     </message>
+    <message>
+        <source>panels</source>
+        <translation>paneler</translation>
+    </message>
 </context>
 <context>
     <name>CFormMould</name>
@@ -387,13 +383,6 @@
     </message>
 </context>
 <context>
-    <name>CFormPanelGroup</name>
-    <message>
-        <source>panels</source>
-        <translation>paneler</translation>
-    </message>
-</context>
-<context>
     <name>CFormPrint</name>
     <message>
         <source>&amp;Print</source>
@@ -410,10 +399,6 @@
 </context>
 <context>
     <name>CFormRig</name>
-    <message>
-        <source>rig</source>
-        <translation>Rig</translation>
-    </message>
     <message>
         <source>&amp;Dimensions</source>
         <translation>&amp;Dimensionering</translation>
@@ -660,10 +645,6 @@
 </context>
 <context>
     <name>CFormSail</name>
-    <message>
-        <source>sail</source>
-        <translation>Sejl</translation>
-    </message>
     <message>
         <source>&amp;Print</source>
         <translation>&amp;Udskriv</translation>

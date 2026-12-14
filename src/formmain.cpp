@@ -17,6 +17,7 @@
  */
 
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QStatusBar>
@@ -96,8 +97,6 @@ void CFormMain::closeEvent(QCloseEvent *e)
  */
 void CFormMain::languageChange()
 {
-    setWindowTitle( "Sailcut CAD" );
-
     menuFile->setTitle( tr("&File") );
 
     menuFileNew->setTitle( tr("&New") );
@@ -138,6 +137,7 @@ bool CFormMain::load(const QString &filename)
     statusbar->showMessage(tr("loaded '%1'").arg(filename));
     app->addRecentDocument(filename);
     this->filename = filename;
+    updateTitle();
     return true;
 }
 
@@ -168,6 +168,7 @@ void CFormMain::save(const QString &newfilename)
     }
 
     filename = newfilename;
+    updateTitle();
     statusbar->showMessage(tr("wrote '%1'").arg(filename));
     app->addRecentDocument(filename);
 }
@@ -329,4 +330,13 @@ void CFormMain::slotSaveAs()
     const QString newfilename = getSaveFileName(0, filename, QObject::tr(type.description), type.extension);
     if (!newfilename.isNull())
         save(newfilename);
+}
+
+
+/**
+ * Shows which document is open in the title of the window.
+ */
+void CFormMain::updateTitle()
+{
+    setWindowTitle(filename.isEmpty() ? tr(documentType().name) : QFileInfo(filename).fileName());
 }

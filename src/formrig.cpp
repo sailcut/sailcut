@@ -55,7 +55,7 @@ CFormRig::CFormRig(QWidget *parent)
  */
 void CFormRig::languageChange()
 {
-    setWindowTitle( tr("rig") );
+    updateTitle();
     actionViewDef->setText( tr("&Dimensions") );
 }
 
