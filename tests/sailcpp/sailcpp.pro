@@ -26,6 +26,7 @@ SOURCES += \
     ../../src/sailcpp/sailworker.cpp \
     ../../src/saildoc.cpp \
     ../../src/sailexport.cpp \
+    ../../src/sailwriter-3mf.cpp \
     ../../src/sailwriter-carlson.cpp \
     ../../src/sailwriter-dxf.cpp \
     ../../src/sailwriter-hand.cpp \

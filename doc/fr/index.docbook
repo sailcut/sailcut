@@ -363,6 +363,10 @@
 <itemizedlist>
 
 <listitem>
+<para>Fichier 3MF avec l'entrée <guimenuitem>3MF</guimenuitem>. Chaque panneau est un objet distinct, composé de triangles. Ce format peut être ouvert par de nombreux logiciels de CAO. La voile n'a pas d'épaisseur, elle ne peut donc pas être imprimée en 3D telle quelle.</para>
+</listitem>
+
+<listitem>
 <para>Fichier AutoCAD DXF avec l'entrée <guimenuitem>DXF</guimenuitem>. Tous les panneaux sont dans un seul fichier avec un panneau par calque.</para>
 </listitem>
 

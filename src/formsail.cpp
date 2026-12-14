@@ -25,6 +25,7 @@
 #include "sailexport.h"
 #include "sailprinter.h"
 #include "sailcpp/sailworker.h"
+#include "sailwriter-3mf.h"
 #include "sailwriter-carlson.h"
 #include "sailwriter-dxf.h"
 #include "sailwriter-hand.h"
@@ -44,6 +45,7 @@ static const ExportFormat dxf2d = { "DXF files", ".dxf", toDxf2d };
 static const ExportFormat dxf3d = { "DXF files", ".dxf", toDxf3d };
 static const ExportFormat hand = { "Text files", ".txt", toHand };
 static const ExportFormat svg = { "SVG files", ".svg", toSvg };
+static const ExportFormat threeMf = { "3MF files", ".3mf", to3mf };
 static const ExportFormat txt = { "Text files", ".txt", toTxt };
 static const ExportFormat xml = { panelsDocument.description, panelsDocument.extension, toXml };
 
@@ -88,6 +90,7 @@ void CFormSail::languageChange()
 
     // export 3d submenu
     menuExport3d->setTitle( tr("E&xport 3D sail") );
+    actionExport3d3MF->setText( tr("to &3MF") );
     actionExport3dDXF->setText( tr("to &DXF") );
     actionExport3dDXFSplit->setText( tr("to DXF (split)") );
     actionExport3dSVG->setText( tr("to &SVG") );
@@ -179,6 +182,7 @@ void CFormSail::setupMenuBar()
 
     // export 3d submenu
     menuExport3d = new QMenu(this);
+    actionExport3d3MF = menuExport3d->addAction("", this, SLOT( slotExport3MF() ) );
     actionExport3dDXF = menuExport3d->addAction("", this, SLOT( slotExportDXF() ) );
     actionExport3dDXFSplit = menuExport3d->addAction("", this, SLOT( slotExportDXFSplit() ) );
     actionExport3dSVG = menuExport3d->addAction("", this, SLOT( slotExportSVG() ) );
@@ -239,6 +243,15 @@ void CFormSail::slotDef()
         // we returned from the dialog with an 'OK',
         setDef(defcopy);
     }
+}
+
+
+/**
+ * Exports the 3D sail to a 3MF file.
+ */
+void CFormSail::slotExport3MF()
+{
+    exportDialog(sail, threeMf, SINGLE_FILE);
 }
 
 
