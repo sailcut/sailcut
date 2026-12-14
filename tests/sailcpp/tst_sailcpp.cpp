@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
+#include <limits>
 
 #include <QDir>
 #include <QMap>
@@ -49,6 +50,7 @@
 #include "sailwriter-txt.h"
 
 Q_DECLARE_METATYPE(CSailDef)
+Q_DECLARE_METATYPE(SailAdjustments)
 
 /** Returns the largest distance between the sides of a panel at its corners.
  */
@@ -233,6 +235,10 @@ private slots:
     void initTestCase();
     void testAdd6HemsLongCorners();
     void testAdd6HemsStraightSides();
+    void testAdjustDimensions_data();
+    void testAdjustDimensions();
+    void testAdjustDimensionsSamples();
+    void testAdjustDimensionsWing();
     void testCarlson();
     void testDevelop();
     void testDxf();
@@ -409,6 +415,210 @@ void tst_SailCpp::testAdd6HemsStraightSides()
         QVERIFY(std::fabs(point.x() + 10) < EPS_DISTANCE);
     for (const CPoint3d &point : panel.cutRight)
         QVERIFY(std::fabs(point.x() - 2030) < EPS_DISTANCE);
+}
+
+void tst_SailCpp::testAdjustDimensions_data()
+{
+    QTest::addColumn<CSailDef>("def");
+    QTest::addColumn<SailAdjustments>("adjustments");
+
+    const CSailDef main;
+    QTest::newRow("main") << main << SailAdjustments();
+
+    // Change a single dimension of the default sail.
+    const struct {
+        const char *name;
+        real CSailDef::*value;
+        SailDimension dimension;
+        real tooLow;
+        real tooHigh;
+    } rows[] = {
+        { "fore triangle base", &CSailDef::foreJ, FORETRIANGLE_BASE, 349, 6301 },
+        { "luff rake", &CSailDef::rake, LUFF_RAKE, -1951, 1951 },
+        { "luff round", &CSailDef::luffR, LUFF_ROUND, -626, 626 },
+        { "gaff round", &CSailDef::gaffR, GAFF_ROUND, -1, 313 },
+        { "leech round", &CSailDef::leechR, LEECH_ROUND, -821, 2467 },
+        { "foot round", &CSailDef::footR, FOOT_ROUND, -821, 821 },
+        { "seam width", &CSailDef::seamW, SEAM_WIDTH, -1, 96 },
+        { "leech hem", &CSailDef::leechHemW, LEECH_HEM_WIDTH, -1, 191 },
+        { "foot hem", &CSailDef::footHemW, FOOT_HEM_WIDTH, -1, 191 },
+        { "other hems", &CSailDef::hemsW, OTHER_HEMS_WIDTH, -1, 96 },
+        { "twist angle", &CSailDef::twistDeg, TWIST_ANGLE, -1, 46 },
+        { "sheeting angle", &CSailDef::sheetDeg, SHEETING_ANGLE, -1, 46 },
+    };
+    for (const auto &row : rows) {
+        CSailDef def = main;
+        def.*row.value = row.tooLow;
+        QTest::addRow("%s too low", row.name) << def << SailAdjustments{ { row.dimension, TOO_LOW } };
+        def.*row.value = row.tooHigh;
+        QTest::addRow("%s too high", row.name) << def << SailAdjustments{ { row.dimension, TOO_HIGH } };
+    }
+
+    CSailDef rig = main;
+    rig.tackX = 6301;
+    rig.tackY = 3251;
+    QTest::newRow("tack position too high") << rig << SailAdjustments{ { TACK_DISTANCE, TOO_HIGH }, { TACK_HEIGHT, TOO_HIGH } };
+    rig = main;
+    rig.foreI = 28001;
+    QTest::newRow("fore triangle hoist too high") << rig << SailAdjustments{ { FORETRIANGLE_HOIST, TOO_HIGH } };
+    rig = main;
+    rig.LOA = 100001;
+    QTest::newRow("boat length too high") << rig
+        << SailAdjustments{ { BOAT_LENGTH, TOO_HIGH }, { FORETRIANGLE_BASE, TOO_LOW }, { FORETRIANGLE_HOIST, TOO_LOW } };
+
+    // The sail of a small model.
+    CSailDef model = main;
+    model.LOA = 100;
+    model.foreJ = 40;
+    model.foreI = 200;
+    model.tackX = 40;
+    model.tackY = 20;
+    model.rake = 5;
+    model.luffL = 150;
+    model.gaffL = 50;
+    model.leechL = 200;
+    model.footL = 100;
+    model.luffR = model.gaffR = model.leechR = model.footR = 0;
+    model.clothW = 20;
+    model.seamW = model.leechHemW = model.footHemW = model.hemsW = 1;
+    QTest::newRow("model") << model << SailAdjustments();
+    model.LOA = 99;
+    QTest::newRow("boat length too low") << model << SailAdjustments{ { BOAT_LENGTH, TOO_LOW } };
+    model.LOA = 2010;
+    model.foreJ = 150;
+    QTest::newRow("fore triangle hoist too low") << model << SailAdjustments{ { FORETRIANGLE_HOIST, TOO_LOW } };
+
+    CSailDef luff = main;
+    luff.LOA = 10000;
+    luff.foreI = 30000;
+    luff.luffL = 2999;
+    luff.leechL = 6000;
+    QTest::newRow("luff length too low") << luff << SailAdjustments{ { LUFF_LENGTH, TOO_LOW } };
+    luff = main;
+    luff.LOA = 5000;
+    luff.foreI = 2000;
+    QTest::newRow("luff length too high") << luff << SailAdjustments{ { LUFF_LENGTH, TOO_HIGH } };
+
+    CSailDef gaff = main;
+    gaff.gaffL = 4101;
+    QTest::newRow("gaff length too high") << gaff << SailAdjustments{ { GAFF_LENGTH, TOO_HIGH } };
+    gaff.gaffL = 4;
+    gaff.gaffR = 0;
+    QTest::newRow("gaff length too low") << gaff << SailAdjustments{ { GAFF_LENGTH, TOO_LOW } };
+
+    CSailDef foot = main;
+    foot.footL = 9376;
+    QTest::newRow("foot length too high") << foot << SailAdjustments{ { FOOT_LENGTH, TOO_HIGH } };
+    foot.footL = 937;
+    foot.gaffL = 500;
+    foot.gaffR = 0;
+    foot.leechL = 7000;
+    QTest::newRow("foot length too low") << foot << SailAdjustments{ { FOOT_LENGTH, TOO_LOW } };
+
+    CSailDef leech = main;
+    leech.leechL = 4374;
+    QTest::newRow("leech length too low") << leech << SailAdjustments{ { LEECH_LENGTH, TOO_LOW }, { FOOT_LENGTH, TOO_LOW } };
+    leech.leechL = 10801;
+    QTest::newRow("leech length too high") << leech << SailAdjustments{ { LEECH_LENGTH, TOO_HIGH } };
+
+    CSailDef cloth = main;
+    cloth.clothW = 82;
+    QTest::newRow("cloth width too low") << cloth
+        << SailAdjustments{ { CLOTH_WIDTH, TOO_LOW }, { LEECH_HEM_WIDTH, TOO_HIGH }, { FOOT_HEM_WIDTH, TOO_HIGH } };
+    cloth.clothW = 2741;
+    QTest::newRow("cloth width too high") << cloth << SailAdjustments{ { CLOTH_WIDTH, TOO_HIGH } };
+    cloth.clothW = std::numeric_limits<real>::quiet_NaN();
+    QTest::newRow("cloth width not a number") << cloth << SailAdjustments{ { CLOTH_WIDTH, TOO_HIGH } };
+
+    CSailDef radial = main;
+    radial.nbGores = 13;
+    radial.nbSections = 2;
+    radial.nbLuffGores = 11;
+    QTest::newRow("gores of a cross cut") << radial << SailAdjustments();
+    radial.sailCut = RADIAL;
+    QTest::newRow("gores of a radial cut") << radial
+        << SailAdjustments{ { RADIAL_GORES, TOO_HIGH }, { RADIAL_SECTIONS, TOO_LOW }, { LUFF_GORES, TOO_HIGH } };
+
+    CSailDef jib = main;
+    jib.sailType = JIB;
+    jib.luffL = 5000;
+    jib.gaffL = 10;
+    jib.leechL = 4800;
+    jib.footL = 2500;
+    QTest::newRow("jib") << jib << SailAdjustments();
+    jib.gaffL = 101;
+    QTest::newRow("jib with a long gaff") << jib << SailAdjustments{ { GAFF_LENGTH, TOO_HIGH } };
+    jib.gaffL = 10;
+    jib.tackX = 99999;
+    jib.rake = 99999;
+    jib.dihedralDeg = 0;
+    QTest::newRow("jib with unused dimensions") << jib << SailAdjustments();
+    jib.luffL = 6250;
+    QTest::newRow("jib longer than the stay") << jib << SailAdjustments{ { LUFF_LENGTH, TOO_HIGH } };
+    jib.luffL = 1000;
+    jib.leechL = 4000;
+    jib.footL = 4000;
+    QTest::newRow("jib with a long foot") << jib
+        << SailAdjustments{ { LEECH_LENGTH, TOO_HIGH }, { FOOT_LENGTH, TOO_HIGH }, { CLOTH_WIDTH, TOO_HIGH } };
+
+    CSailDef wing = main;
+    wing.sailType = WING;
+    QTest::newRow("wing") << wing << SailAdjustments();
+    wing.rake = -1;
+    wing.dihedralDeg = 80;
+    QTest::newRow("wing angles") << wing << SailAdjustments{ { LUFF_RAKE, TOO_LOW }, { DIHEDRAL_ANGLE, TOO_LOW } };
+    wing = main;
+    wing.sailType = WING;
+    wing.footL = 9000;
+    QTest::newRow("wing with a long foot") << wing << SailAdjustments{ { FOOT_LENGTH, TOO_HIGH } };
+    wing.luffL = 0;
+    wing.footL = 500;
+    wing.luffR = 0;
+    wing.rake = 0;
+    wing.leechR = 0;
+    wing.clothW = 200;
+    QTest::newRow("wing without luff") << wing << SailAdjustments{ { LUFF_LENGTH, TOO_LOW } };
+}
+
+void tst_SailCpp::testAdjustDimensions()
+{
+    QFETCH(CSailDef, def);
+    QFETCH(SailAdjustments, adjustments);
+
+    QCOMPARE(adjustDimensions(def), adjustments);
+
+    // The adjusted dimensions are within limits.
+    QCOMPARE(adjustDimensions(def), SailAdjustments());
+}
+
+/** Checks that the dimensions of the sample sails are within limits.
+ */
+void tst_SailCpp::testAdjustDimensionsSamples()
+{
+    const QFileInfoList files = QDir(QFINDTESTDATA("../../test-cases")).entryInfoList(QStringList("*.saildef"));
+    QVERIFY(!files.isEmpty());
+    for (const QFileInfo &file : files) {
+        CSailDef def = readSailDef(file.filePath());
+        QVERIFY2(adjustDimensions(def).empty(), qPrintable(file.fileName()));
+    }
+}
+
+/** Checks the dimensions which are calculated for a wing.
+ */
+void tst_SailCpp::testAdjustDimensionsWing()
+{
+    CSailDef def;
+    def.sailType = WING;
+    def.rake = 0;
+    def.luffL = 4000;
+    def.footL = 3002;
+    adjustDimensions(def);
+
+    QCOMPARE(def.gaffDeg, 90.0);
+    QCOMPARE(def.gaffL, 2.0);
+    QCOMPARE(def.gaffR, 0.0);
+    QCOMPARE(def.leechL, 5000.0);
+    QCOMPARE(def.footR, 0.0);
 }
 
 void tst_SailCpp::testCarlson()

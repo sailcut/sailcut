@@ -19,6 +19,7 @@
 #ifndef SAILDEF_H
 #define SAILDEF_H
 
+#include <map>
 #include <string>
 
 #include "sailmould.h"
@@ -28,12 +29,49 @@
 enum enumSailType { MAINSAIL, JIB, WING };
 enum enumSailCut { CROSS, TWIST, HORIZONTAL, VERTICAL, RADIAL, MITRE , MITRE2};
 
+/** The dimensions of a sail which have limits.
+ */
+enum SailDimension {
+    BOAT_LENGTH,
+    FORETRIANGLE_BASE,
+    FORETRIANGLE_HOIST,
+    TACK_DISTANCE,
+    TACK_HEIGHT,
+    LUFF_RAKE,
+    LUFF_LENGTH,
+    LUFF_ROUND,
+    GAFF_LENGTH,
+    GAFF_ROUND,
+    LEECH_LENGTH,
+    LEECH_ROUND,
+    FOOT_LENGTH,
+    FOOT_ROUND,
+    CLOTH_WIDTH,
+    SEAM_WIDTH,
+    LEECH_HEM_WIDTH,
+    FOOT_HEM_WIDTH,
+    OTHER_HEMS_WIDTH,
+    DIHEDRAL_ANGLE,
+    TWIST_ANGLE,
+    SHEETING_ANGLE,
+    RADIAL_GORES,
+    RADIAL_SECTIONS,
+    LUFF_GORES,
+};
+
+/** The reason why a dimension was adjusted.
+ */
+enum SailLimit { TOO_LOW, TOO_HIGH };
+
+/** The dimensions which were adjusted.
+ */
+typedef std::map<SailDimension, SailLimit> SailAdjustments;
 
 /** The CSailDef class holds the parameters that define a sail
  *  and its default values.
  *
  * @ingroup SailCpp
- * @see CFormSailDef for data input and checking
+ * @see CFormSailDef for data input
  * @see CSailWorker
  */
 class CSailDef
@@ -105,5 +143,7 @@ public:
     /** The sail mould */
     CSailMould mould;
 };
+
+SailAdjustments adjustDimensions(CSailDef &def);
 
 #endif

@@ -1,2 +1,2 @@
 TEMPLATE = subdirs
-SUBDIRS = geocpp sailcpp
+SUBDIRS = forms geocpp sailcpp

@@ -721,8 +721,8 @@
         <translation>De panelen van dit zeil kunnen niet worden berekend. Controleer de afmetingen en de doekbreedte, of probeer een andere snit.</translation>
     </message>
     <message>
-        <source>Some dimensions were out of limits and have been adjusted. Please check them.</source>
-        <translation>Sommige afmetingen vielen buiten de grenzen en zijn aangepast. Controleer ze.</translation>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Deze afmetingen vielen buiten de grenzen en zijn aangepast: %1.</translation>
     </message>
     <message>
         <source>Sail corners coordinates</source>

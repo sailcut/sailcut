@@ -48,6 +48,9 @@
       </item>
       <item>
        <widget class="QLineEdit" name="txtSailID">
+        <property name="maxLength">
+         <number>40</number>
+        </property>
         <property name="alignment">
          <set>Qt::AlignLeading</set>
         </property>

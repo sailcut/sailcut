@@ -721,7 +721,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Some dimensions were out of limits and have been adjusted. Please check them.</source>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
