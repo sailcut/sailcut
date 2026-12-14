@@ -29,6 +29,12 @@ code, and leave the code you change easier to understand than you found it.
 - Do not mix user interface code with calculations, file formats or file
   access. In particular, `geocpp` and `sailcpp` do not depend on Qt.
 
+Sort member functions alphabetically within each section of a class, after the
+constructors and destructor. Place a setter right after its getter. Define
+functions in the same order as they are declared.
+
+Do not reorder existing functions unless that is the purpose of the change.
+
 ## Comments
 
 Write comments as sentences: start with a capital letter and end with a full

@@ -168,11 +168,13 @@ public:
     // member functions
     CRect3d boundingRect() const;
     CPoint3d centroid() const; // centroid of a panel
+    std::vector<CPoint3d> cutOutline() const;
     void addHems( const real &, const real &, const real &, const real &);
     void add6Hems( const real &, const real &, const real &, const real &, const real &, const real & );
 
     CPanel develop(enumDevelopAlign align) const;
 
+    std::vector<CPoint3d> outline() const;
     void placeLabel();   //  place a label at the center of a panel
     void reframe();
     CPanel rotated(const CPoint3d &, real angle, enumAxis axis) const;

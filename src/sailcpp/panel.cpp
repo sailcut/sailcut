@@ -186,6 +186,31 @@ CPoint3d CPanel::centroid() const
 }
 
 
+/** Returns the points found when going around four sides, starting from the
+ *  bottom left corner and following the left side first.
+ */
+static std::vector<CPoint3d> goAround(const CSide &left, const CSide &top, const CSide &right, const CSide &bottom)
+{
+    // The points of the right and bottom sides are in the opposite direction.
+    std::vector<CPoint3d> points;
+    points.insert(points.end(), left.begin(), left.end());
+    points.insert(points.end(), top.begin(), top.end());
+    points.insert(points.end(), right.rbegin(), right.rend());
+    points.insert(points.end(), bottom.rbegin(), bottom.rend());
+    return points;
+}
+
+
+/** Returns the points found when going around the edge of the cloth.
+ *
+ * @see outline
+ */
+std::vector<CPoint3d> CPanel::cutOutline() const
+{
+    return goAround(cutLeft, cutTop, cutRight, cutBottom);
+}
+
+
 /** This routine returns the development of the panel.
  *  The developed panel will be horizontal with its upper or lower edge
  *  aligned to X axis depending on parameter "align"=ALIGN_TOP or ALIGN_BOTTOM
@@ -321,6 +346,17 @@ CPanel CPanel::develop(enumDevelopAlign align) const
 
     return flatpanel;
 }
+
+/** Returns the points found when going around the panel. The corners are
+ *  repeated, as they belong to two sides.
+ *
+ * @see cutOutline
+ */
+std::vector<CPoint3d> CPanel::outline() const
+{
+    return goAround(left, top, right, bottom);
+}
+
 
 /** Place the label at the center of the panel */
 void CPanel::placeLabel()
