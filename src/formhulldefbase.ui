@@ -435,9 +435,6 @@
               <height>22</height>
              </size>
             </property>
-            <property name="text" >
-             <string>txt_BBW</string>
-            </property>
            </widget>
           </item>
           <item row="2" column="0" >
@@ -463,9 +460,6 @@
               <height>22</height>
              </size>
             </property>
-            <property name="text" >
-             <string>txt_BfwdHeight</string>
-            </property>
            </widget>
           </item>
           <item row="0" column="1" >
@@ -484,9 +478,6 @@
               <height>22</height>
              </size>
             </property>
-            <property name="text" >
-             <string>txt_BLWL</string>
-            </property>
            </widget>
           </item>
           <item row="2" column="6" >
@@ -504,9 +495,6 @@
               <width>60</width>
               <height>22</height>
              </size>
-            </property>
-            <property name="text" >
-             <string>txt_BaftW</string>
             </property>
            </widget>
           </item>
@@ -598,9 +586,6 @@
               <width>60</width>
               <height>22</height>
              </size>
-            </property>
-            <property name="text" >
-             <string>txt_BaftHeight</string>
             </property>
            </widget>
           </item>
@@ -769,9 +754,6 @@
               <height>22</height>
              </size>
             </property>
-            <property name="text" >
-             <string>txt_HullID</string>
-            </property>
            </widget>
           </item>
           <item row="0" column="0" >
@@ -856,9 +838,6 @@
               <height>22</height>
              </size>
             </property>
-            <property name="text" >
-             <string>txt_DaftHeight</string>
-            </property>
            </widget>
           </item>
           <item row="0" column="1" >
@@ -876,9 +855,6 @@
               <width>60</width>
               <height>22</height>
              </size>
-            </property>
-            <property name="text" >
-             <string>txt_DfwdHeight</string>
             </property>
            </widget>
           </item>

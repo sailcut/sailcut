@@ -31,8 +31,8 @@
  */
 struct ExportFormat
 {
-    /** description of the file type */
-    QString description;
+    /** description of the file type, to be translated when it is displayed */
+    const char *description;
     /** file extension, including the dot */
     QString extension;
     /** function which converts a sail to this format */

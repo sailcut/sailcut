@@ -40,13 +40,13 @@
 #include <QPrintDialog>
 #include <QPrinter>
 
-static const ExportFormat carlson = { "Carlson plotter files", ".sp4", toCarlson };
-static const ExportFormat dxf2d = { "DXF files", ".dxf", toDxf2d };
-static const ExportFormat dxf3d = { "DXF files", ".dxf", toDxf3d };
-static const ExportFormat hand = { "Text files", ".txt", toHand };
-static const ExportFormat svg = { "SVG files", ".svg", toSvg };
-static const ExportFormat threeMf = { "3MF files", ".3mf", to3mf };
-static const ExportFormat txt = { "Text files", ".txt", toTxt };
+static const ExportFormat carlson = { QT_TRANSLATE_NOOP("QObject", "Carlson plotter files"), ".sp4", toCarlson };
+static const ExportFormat dxf2d = { QT_TRANSLATE_NOOP("QObject", "DXF files"), ".dxf", toDxf2d };
+static const ExportFormat dxf3d = { QT_TRANSLATE_NOOP("QObject", "DXF files"), ".dxf", toDxf3d };
+static const ExportFormat hand = { QT_TRANSLATE_NOOP("QObject", "Text files"), ".txt", toHand };
+static const ExportFormat svg = { QT_TRANSLATE_NOOP("QObject", "SVG files"), ".svg", toSvg };
+static const ExportFormat threeMf = { QT_TRANSLATE_NOOP("QObject", "3MF files"), ".3mf", to3mf };
+static const ExportFormat txt = { QT_TRANSLATE_NOOP("QObject", "Text files"), ".txt", toTxt };
 static const ExportFormat xml = { panelsDocument.description, panelsDocument.extension, toXml };
 
 
@@ -138,7 +138,7 @@ void CFormSail::write(const QString &filename)
  */
 void CFormSail::exportDialog(const CPanelGroup &group, const ExportFormat &format, ExportMode mode)
 {
-    const QString filename = getSaveFileName(this, QString(), format.description, format.extension);
+    const QString filename = getSaveFileName(this, QString(), QObject::tr(format.description), format.extension);
     if (filename.isNull())
         return;
 

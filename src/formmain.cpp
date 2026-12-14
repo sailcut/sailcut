@@ -325,7 +325,7 @@ void CFormMain::slotSave()
 void CFormMain::slotSaveAs()
 {
     const DocumentType type = documentType();
-    const QString newfilename = getSaveFileName(0, filename, type.description, type.extension);
+    const QString newfilename = getSaveFileName(0, filename, QObject::tr(type.description), type.extension);
     if (!newfilename.isNull())
         save(newfilename);
 }

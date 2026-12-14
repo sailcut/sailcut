@@ -18,6 +18,7 @@
 
 #include "document.h"
 
+#include <QObject>
 #include <QStringList>
 
 #include "saildoc.h"
@@ -74,5 +75,5 @@ QString openFilter(const QList<DocumentType> &types)
     QStringList patterns;
     for (const DocumentType &type : types)
         patterns.append("*" + type.extension);
-    return "Sailcut CAD files (" + patterns.join(" ") + ")";
+    return QObject::tr("Sailcut CAD files") + " (" + patterns.join(" ") + ")";
 }
