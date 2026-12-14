@@ -85,7 +85,30 @@ void CSailDxfWriter::writeBegin(std::ofstream &out, const QString &filename) con
 void CSailDxfWriter::writeEnd(std::ofstream &out) const
 {
     writeAtom(out, DXF_ENTITY, "EOF");
+
+    // The output is buffered, so some errors only occur when closing the file.
     out.close();
+    if (!out)
+        throw write_error("CSailDxfWriter::writeEnd : unable to write to specified file");
+}
+
+
+/** Return the name of the file for a single panel, when writing one file per panel.
+ *
+ * @param filename the file name chosen by the user
+ * @param panel the number of the panel
+ */
+QString CSailDxfWriter::panelFileName(const QString &filename, unsigned int panel) const
+{
+    QString base = filename;
+    QString ext = fileExtension();
+    if (isDocument(filename))
+    {
+        // Keep the extension as the user typed it.
+        ext = filename.right(ext.length());
+        base.chop(ext.length());
+    }
+    return base + "-" + QString::number(panel) + ext;
 }
 
 
@@ -312,7 +335,7 @@ void CSailDxfWriter2d::writeBlocks(const CPanelGroup &sail, const QString &filen
 /** Writes a CPanelGroup to a 2D DXF file with one file per panel.
  *
  * @param sail the sail to write
- * @param filename the file to write to
+ * @param basename the file name from which the name of each file is derived
  */
 void CSailDxfWriter2d::writeSplit(const CPanelGroup &sail, const QString &basename) const
 {
@@ -321,13 +344,10 @@ void CSailDxfWriter2d::writeSplit(const CPanelGroup &sail, const QString &basena
 
     for (pn = 0; pn < sail.size(); pn++)
     {
-        QString filename = basename;
-        filename.replace(".dxf", QString("-%1.dxf").arg(pn));
+        // Open file, write comment and header.
+        writeBegin(out, panelFileName(basename, pn));
 
-        // open file, write comment and header
-        writeBegin(out, filename);
-
-        // write tables section
+        // Write tables section.
         writeAtom(out, DXF_ENTITY, "SECTION");
         writeAtom(out, DXF_NAME, "TABLES");
         writeAtom(out, DXF_ENTITY, "TABLE");
@@ -337,13 +357,13 @@ void CSailDxfWriter2d::writeSplit(const CPanelGroup &sail, const QString &basena
         writeAtom(out, DXF_ENTITY, "ENDTAB");
         writeAtom(out, DXF_ENTITY, "ENDSEC");
 
-        // write entities section
+        // Write entities section.
         writeAtom(out, DXF_ENTITY, "SECTION");
         writeAtom(out, DXF_NAME, "ENTITIES");
         writePanel(out, sail[pn], 1);
         writeAtom(out, DXF_ENTITY, "ENDSEC");
 
-        // end of file
+        // End of file.
         writeEnd(out);
     }
 }
@@ -586,7 +606,7 @@ void CSailDxfWriter3d::writePanel(std::ofstream &out, const CPanel &panel, unsig
 /** Writes a 3D CPanelGroup to a 3D DXF file with one file per panel.
  *
  * @param sail the sail to write
- * @param filename the file to write to
+ * @param basename the file name from which the name of each file is derived
  */
 void CSailDxfWriter3d::writeSplit(const CPanelGroup &sail, const QString &basename) const
 {
@@ -594,13 +614,10 @@ void CSailDxfWriter3d::writeSplit(const CPanelGroup &sail, const QString &basena
 
     for (unsigned int pn = 0; pn < sail.size(); pn++)
     {
-        QString filename = basename;
-        filename.replace(".dxf", QString("-%1.dxf").arg(pn));
+        // Open file, write comment and header.
+        writeBegin(out, panelFileName(basename, pn));
 
-        // open file, write comment and header
-        writeBegin(out, filename);
-
-        // write tables section
+        // Write tables section.
         writeAtom(out, DXF_ENTITY, "SECTION");
         writeAtom(out, DXF_NAME, "TABLES");
         writeAtom(out, DXF_ENTITY, "TABLE");
@@ -610,13 +627,13 @@ void CSailDxfWriter3d::writeSplit(const CPanelGroup &sail, const QString &basena
         writeAtom(out, DXF_ENTITY, "ENDTAB");
         writeAtom(out, DXF_ENTITY, "ENDSEC");
 
-        // write entities section
+        // Write entities section.
         writeAtom(out, DXF_ENTITY, "SECTION");
         writeAtom(out, DXF_NAME, "ENTITIES");
         writePanel(out, sail[pn], 1);
         writeAtom(out, DXF_ENTITY, "ENDSEC");
 
-        // end of file
+        // End of file.
         writeEnd(out);
     }
 }
