@@ -222,13 +222,13 @@ CPanelGroup CSailWorker::makeSail( CPanelGroup &flatsail , CPanelGroup &dispsail
         switch ( sailCut )
         {
         case CROSS:
-            output = Layout0(flatsail , dispsail);
+            output = LayoutCross(flatsail , dispsail);
             break;
         case TWIST:
             output = LayoutTwist(flatsail , dispsail);
             break;
         case HORIZONTAL:
-            output = Layout0(flatsail , dispsail);
+            output = LayoutCross(flatsail , dispsail);
             break;
         case VERTICAL:
             output = LayoutVertical(flatsail , dispsail);
@@ -268,278 +268,274 @@ CPanelGroup CSailWorker::makeSail( CPanelGroup &flatsail , CPanelGroup &dispsail
  *                 version of the developed sail
  * @return CPanelGroup
  */
-CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
+CPanelGroup CSailWorker::LayoutCross( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
 {
-    /*  First create arrays p1 and p2 of points at the end of each seams
+    /*  Create the arrays of points at the left and right ends of each seam,
     *   located on the straight edge of the sail (no round)
-    *   p1[] are on the luff side and p2[] are on the leech side
+    *   seamLeft[] are on the luff side and seamRight[] are on the leech side
     */
-    CPoint3d p1[MAX_PANELS], p2[MAX_PANELS];
+    CPoint3d seamLeft[MAX_PANELS], seamRight[MAX_PANELS];
 
-    /* Create two temporary sails lay and the corresponding dev */
-    CPanelGroup lay(MAX_PANELS);  // 3D sail
-    CPanelGroup dev(MAX_PANELS);  // developed sail
+    /* Create the 3D sail and the corresponding developed sail. */
+    CPanelGroup sail(MAX_PANELS);
+    CPanelGroup developed(MAX_PANELS);
 
     /* create number of panels */
     unsigned int npanel = 1;
-    unsigned int npl = lay[0].right.size();   // number of right/left points
-    unsigned int npb = lay[0].bottom.size();  // number of bottom/top points
+    // Number of right/left points.
+    unsigned int sidePoints = sail[0].right.size();
+    // Number of bottom/top points.
+    unsigned int seamPoints = sail[0].bottom.size();
 
-    unsigned int k = 0, cnt = 0;
-    bool flag = false;  // to check if top of sail is reached
+    unsigned int k = 0, tries = 0;
+    bool isLastPanel = false;
 
-    /* create arrays t1 and t2 of type of intersection of upper seam
-     * respectively at points p1 on luff side and p2 on leech side
-     */
-    IntersectionType t1[MAX_PANELS], t2[MAX_PANELS];
+    /* Create the array of the edges of the sail on which the left end of each seam is. */
+    IntersectionType leftEdge[MAX_PANELS];
 
     /* define point ip for intersections */
     CPoint3d ip;
 
-    CVector3d seamV; // seam Vector
-    CSubSpace seamL; // seam Line
+    CVector3d seamVector;
+    CSubSpace seamLine;
 
     if ( sailCut == HORIZONTAL )
-        seamV = CVector3d(-1, 0, 0);  // horizontal seam orientation for Horizontal cut
-    else  // define seamV as the vector perpendicular to the leech vector (peak-clew)
-        seamV = leechVP;  // for classical cross cut
+        // Horizontal seam orientation for Horizontal cut.
+        seamVector = CVector3d(-1, 0, 0);
+    else
+        // Perpendicular to the leech vector for classical cross cut.
+        seamVector = leechVP;
 
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation(npb);
-    std::vector<CVector3d> deviaPrev(npb);
-
-    /* Other edge hem width */
-    real luffHemW = hemsW;
-    // real luffInnerHemW, footInnerHemW;
+    std::vector<CVector3d> seamDeviation(seamPoints);
+    std::vector<CVector3d> previousDeviation(seamPoints);
 
     /* seam 0 is on the foot of the sail ending at the clew */
-    p1[0] = tack; // initialise seam forward end at tack point
-    p2[0] = clew; // initialise seam aft end at clew point
-    t1[0] = FootIntersection;
-    t2[0] = LeechIntersection;
+    seamLeft[0] = tack;
+    seamRight[0] = clew;
+    leftEdge[0] = FootIntersection;
 
     /** Lay the panels starting from the foot, going upward to the peak */
 
     for (npanel = 1 ; npanel < MAX_PANELS -1 ; npanel++)
     {
         // Current excess of width.
-        real exc = 0;
+        real excess = 0;
         // Distance to the next seam.
         real step = clothW - seamW;
-        cnt = 0; // counter of iterations
+        tries = 0;
 
         do  /* Loop for optimising the seam position to fit cloth width */
         {
-            cnt++;
-            p2[npanel] = p2[npanel-1] + step * leechV.normalized();
-            t2[npanel] = LeechIntersection;
-            seamL = CSubSpace::line( p2[npanel] , seamV );
+            tries++;
+            seamRight[npanel] = seamRight[npanel-1] + step * leechV.normalized();
+            seamLine = CSubSpace::line( seamRight[npanel] , seamVector );
 
-            if (CVector3d::dotProduct(p2[npanel] - peak, leechV) > 0)
+            if (CVector3d::dotProduct(seamRight[npanel] - peak, leechV) > 0)
             {   // we are above peak, stop this is last panel
-                flag = true;
-                p2[npanel] = peak;
-                // check on which side of the sail the previous point p1 is located
-                if (t1[npanel-1] == FootIntersection)
+                isLastPanel = true;
+                seamRight[npanel] = peak;
+                // Check on which side of the sail the previous seam ends.
+                if (leftEdge[npanel-1] == FootIntersection)
                 { // previous seam on foot
-                    p1[npanel] = head;
-                    t1[npanel] = LuffIntersection;
+                    seamLeft[npanel] = head;
+                    leftEdge[npanel] = LuffIntersection;
                     // Left points on foot-tack-luff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], tack, p1[npanel], FOOT_EDGE, LUFF_EDGE, seamV);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], tack, seamLeft[npanel], FOOT_EDGE, LUFF_EDGE, seamVector);
                 }
-                else if (t1[npanel-1] == LuffIntersection)
+                else if (leftEdge[npanel-1] == LuffIntersection)
                 { // left points on luff
-                    p1[npanel] = head;
-                    t1[npanel] = LuffIntersection;
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
+                    seamLeft[npanel] = head;
+                    leftEdge[npanel] = LuffIntersection;
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, seamVector);
                 }
                 else
                 { // left points on gaff
-                    p1[npanel] = p1[npanel-1];
-                    t1[npanel] = GaffIntersection;
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
+                    seamLeft[npanel] = seamLeft[npanel-1];
+                    leftEdge[npanel] = GaffIntersection;
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], GAFF_EDGE, seamVector);
                 }
 
                 // Fill right points on leech.
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LEECH_EDGE, seamVector);
 
                 // fill bottom points
-                lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
+                sail[npanel-1].bottom.fill(sail[npanel-1].left[0], sail[npanel-1].right[0]);
 
                 // fill top  points
-                lay[npanel-1].top.fill(lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1]);
+                sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1]);
 
                 // move all top points of top panel to gaff curve
-                for (k = 1 ; k < npb -1 ; k++)
-                    lay[npanel -1].top[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].top[k], CVector3d (head.y()-peak.y(),peak.x()-head.x(),0));
+                for (k = 1 ; k < seamPoints -1 ; k++)
+                    sail[npanel -1].top[k] = EdgeIntersect( GAFF_EDGE, sail[npanel-1].top[k], CVector3d (head.y()-peak.y(),peak.x()-head.x(),0));
                 // end peak panel //
             }
             else   // normal panel below peak //////
             {
                 /* find position of luff/seam intersection relative to tack and head */
-                ip = seamL.intersectionPoint(luffLine, "seam and luff");
+                ip = seamLine.intersectionPoint(luffLine, "seam and luff");
 
                 if (CVector3d::dotProduct(ip - tack, luffV) <= 0)
                 {   // seam intersects foot
-                    p1[npanel] = seamL.intersectionPoint(footLine, "seam and foot");
-                    t1[npanel] = FootIntersection;
+                    seamLeft[npanel] = seamLine.intersectionPoint(footLine, "seam and foot");
+                    leftEdge[npanel] = FootIntersection;
 
                     if ( npanel == 1 )
-                    {   // set lower edge to start at same point p1
-                        p1[0] = p1[npanel];
-                        t1[0] = FootIntersection;
+                    {   // set lower edge to start at same point seamLeft
+                        seamLeft[0] = seamLeft[npanel];
+                        leftEdge[0] = FootIntersection;
                     }
                 }
                 else if (CVector3d::dotProduct(ip - head, luffV) > 0)
                 {   // seam intersects gaff
-                    p1[npanel] = seamL.intersectionPoint(gaffLine, "seam and gaff");
-                    t1[npanel] = GaffIntersection;
+                    seamLeft[npanel] = seamLine.intersectionPoint(gaffLine, "seam and gaff");
+                    leftEdge[npanel] = GaffIntersection;
                 }
                 else
                 {   // seam intersects luff
-                    p1[npanel] = ip;
-                    t1[npanel] = LuffIntersection;
+                    seamLeft[npanel] = ip;
+                    leftEdge[npanel] = LuffIntersection;
                     if ( npanel == 1 )
                     {   // force seam 0 to start at the tack
-                        p1[0] = tack;
-                        t1[0] = LuffIntersection;
+                        seamLeft[0] = tack;
+                        leftEdge[0] = LuffIntersection;
                     }
                 }
 
                 /* We now add the intermediate points on all sides of the normal panel */
 
                 /* Below is the code for the left side depending
-                *  on t1 for the top side and bottom side
+                *  on leftEdge for the top side and bottom side
                 */
-                if (t1[npanel-1] == FootIntersection && t1[npanel] == FootIntersection)
+                if (leftEdge[npanel-1] == FootIntersection && leftEdge[npanel] == FootIntersection)
                 {
                     // Full foot.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], FOOT_EDGE, seamV);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], FOOT_EDGE, seamVector);
                 }
-                else if (t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection)
+                else if (leftEdge[npanel-1] == LuffIntersection && leftEdge[npanel] == LuffIntersection)
                 {
                     // Full luff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, seamVector);
                 }
-                else if (t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection)
+                else if (leftEdge[npanel-1] == GaffIntersection && leftEdge[npanel] == GaffIntersection)
                 {
                     // Full gaff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], GAFF_EDGE, seamVector);
                 }
-                else if (t1[npanel-1] == FootIntersection && t1[npanel] == LuffIntersection)
+                else if (leftEdge[npanel-1] == FootIntersection && leftEdge[npanel] == LuffIntersection)
                 {
                     // Foot-tack-luff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], tack, p1[npanel], FOOT_EDGE, LUFF_EDGE, seamV);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], tack, seamLeft[npanel], FOOT_EDGE, LUFF_EDGE, seamVector);
                 }
-                else if (t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection)
+                else if (leftEdge[npanel-1] == LuffIntersection && leftEdge[npanel] == GaffIntersection)
                 {
                     // Luff-head-gaff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], head, p1[npanel], LUFF_EDGE, GAFF_EDGE, seamV);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], head, seamLeft[npanel], LUFF_EDGE, GAFF_EDGE, seamVector);
                 } // end IF ELSE for left side
 
                 /* Below is the code for the intermediate points of the right side
                 *  which are all on the leech for a crosscut layout.
                 */
                 // first check if upper point is not below lower point
-                if (CVector3d::dotProduct(p2[npanel] - p2[npanel-1], leechV) < 0)
-                    p2[npanel] = p2[npanel-1];
+                if (CVector3d::dotProduct(seamRight[npanel] - seamRight[npanel-1], leechV) < 0)
+                    seamRight[npanel] = seamRight[npanel-1];
 
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LEECH_EDGE, seamVector);
 
                 /* Below is the code for the intermediate points of the top and bottom sides.
                 *  The first point is identical to the last point of the left side
                 *  The last point is identical to the last point of the right side
                 */
-                lay[npanel-1].top.fill( lay[npanel-1].left[npl-1] , lay[npanel-1].right[npl-1] );
-                lay[npanel-1].bottom.fill( lay[npanel-1].left[0] , lay[npanel-1].right[0] );
+                sail[npanel-1].top.fill( sail[npanel-1].left[sidePoints-1] , sail[npanel-1].right[sidePoints-1] );
+                sail[npanel-1].bottom.fill( sail[npanel-1].left[0] , sail[npanel-1].right[0] );
 
                 /* Below is the code for the intermediate points of the bottom side of first panel  */
                 if ( npanel == 1 )
                 { // move bottom side of first panel to foot curve
-                    for (k = 1 ; k < npb -1 ; k++)
+                    for (k = 1 ; k < seamPoints -1 ; k++)
                     {
-                        lay[0].bottom[k] = EdgeIntersect( FOOT_EDGE, lay[0].bottom[k], CVector3d(0,-1,0));
+                        sail[0].bottom[k] = EdgeIntersect( FOOT_EDGE, sail[0].bottom[k], CVector3d(0,-1,0));
                     }
                 }
 #ifdef DEBUG
                 if ( npanel == 1 )
                 {
-                    std::cout << "CSailWorker::Layout0 Crosscut foot after adding curve" << std::endl;
-                    for (k = 0 ; k < npb ; k++)
-                        std::cout << "pt="<< k << " xyz=" << lay[0].bottom[k] << std::endl;
+                    std::cout << "CSailWorker::LayoutCross Crosscut foot after adding curve" << std::endl;
+                    for (k = 0 ; k < seamPoints ; k++)
+                        std::cout << "pt="<< k << " xyz=" << sail[0].bottom[k] << std::endl;
                 }
 #endif
             }  /* end else normal panel */
 
             /** Go over all the points of current panel and calculate their Z */
-            lay[npanel-1] = Zpanel(lay[npanel-1]);
+            sail[npanel-1] = Zpanel(sail[npanel-1]);
 
 #ifdef DEBUG
             if ( npanel == 1 )
             { // move bottom side of first panel to foot curve
-                std::cout << "CSailWorker::Layout0 Crosscut foot after Z " << std::endl;
-                for (k = 0 ; k < npb ; k++)
-                    std::cout << "pt="<< k << " xyz=" << lay[0].bottom[k] << std::endl;
+                std::cout << "CSailWorker::LayoutCross Crosscut foot after Z " << std::endl;
+                for (k = 0 ; k < seamPoints ; k++)
+                    std::cout << "pt="<< k << " xyz=" << sail[0].bottom[k] << std::endl;
 
-                std::cout << "---end Z foot----   DO LOOP=" << cnt << std::endl;
+                std::cout << "---end Z foot----   DO LOOP=" << tries << std::endl;
             }
 #endif
 
             /** Develop the current panel */
             if ( npanel == 1 )
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
+                developed[npanel-1] = sail[npanel-1].develop(ALIGN_TOP);
             else
-                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
+                developed[npanel-1] = developNextPanel(sail[npanel-1], previousDeviation);
 
             /* Straighten the top edge, except if this is the last panel. */
-            if ( flag == false )
-                deviation = straightenTopEdge(dev[npanel-1]);
+            if ( !isLastPanel )
+                seamDeviation = straightenTopEdge(developed[npanel-1]);
 
             /** Add the seam and hems allowance */
             if ( npanel == 1 ) {
-                dev[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, footHemW );
+                developed[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, footHemW );
             }
-            else if ( flag == true ) {
-                dev[npanel-1].add6Hems( hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
+            else if ( isLastPanel ) {
+                developed[npanel-1].add6Hems( hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
             }
             else {
-                if ( t1[npanel-1] == FootIntersection && t1[npanel] == LuffIntersection )
-                    dev[npanel-1].add6Hems( footHemW, luffHemW, seamW, leechHemW, leechHemW, 0 );
+                if ( leftEdge[npanel-1] == FootIntersection && leftEdge[npanel] == LuffIntersection )
+                    developed[npanel-1].add6Hems( footHemW, hemsW, seamW, leechHemW, leechHemW, 0 );
                 else
-                    dev[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
+                    developed[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
             }
             /* Check the width of developed panel and store the excess */
-            exc = dev[npanel-1].boundingRect().height() - clothW;
+            excess = developed[npanel-1].boundingRect().height() - clothW;
 
-            step = reduceStep(step, exc);
+            step = reduceStep(step, excess);
         }
-        while ( exc > 0  &&  cnt < 9 );
+        while ( excess > 0  &&  tries < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
 
-        deviaPrev = deviation;
+        previousDeviation = seamDeviation;
 
         /** Reposition the developed panel such that the
         *  lowest point is Y=0 AND most left point is X=0.
         */
-        dev[npanel-1].reframe();
+        developed[npanel-1].reframe();
 
         /* check if peak has been reached to break off */
-        if ( flag == true )
+        if ( isLastPanel )
             break;
     }  /** Loop FOR next panel */
 
     if ( npanel == MAX_PANELS-1 )
-        throw layout_error("CSailWorker::Layout0 : MAX_PANELS without reaching head, do increase cloth width ");
+        throw layout_error("CSailWorker::LayoutCross : MAX_PANELS without reaching head, do increase cloth width ");
 
     /* Drop the unused panels. */
-    lay.resize(npanel);
-    dev.resize(npanel);
-    flatsail = dev;
+    sail.resize(npanel);
+    developed.resize(npanel);
+    flatsail = developed;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 20, RotatePanels);
 
-    return lay;
-} /* end layout0 = cross cut or horizontal //////////////// */
+    return sail;
+} /* end LayoutCross = cross cut or horizontal //////////////// */
 
 
 /** Creates a twist foot cut sail.
@@ -551,242 +547,232 @@ CPanelGroup CSailWorker::Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail )
  */
 CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
 {
-    /*  First create arrays p1 and p2 of points at the end of each seams
+    /*  Create the arrays of points at the left and right ends of each seam,
      *   located on the straight edge of the sail (no round)
      */
-    CPoint3d p1[MAX_PANELS], p2[MAX_PANELS];
+    CPoint3d seamLeft[MAX_PANELS], seamRight[MAX_PANELS];
 
-    /* Create two temporary sails lay and the corresponding dev */
-    CPanelGroup lay(MAX_PANELS); // 3D sail
-    CPanelGroup dev(MAX_PANELS); // developed sail
+    /* Create the 3D sail and the corresponding developed sail. */
+    CPanelGroup sail(MAX_PANELS);
+    CPanelGroup developed(MAX_PANELS);
 
     /* create number of panels */
     unsigned int npanel = 1;
-    unsigned int npl = lay[0].right.size();  // number of right/left points
-    unsigned int npb = lay[0].bottom.size(); // number of bottom/top points
+    // Number of right/left points.
+    unsigned int sidePoints = sail[0].right.size();
+    // Number of bottom/top points.
+    unsigned int seamPoints = sail[0].bottom.size();
 
-    unsigned int k = 0, cnt = 0;
-    bool flag = false;
+    unsigned int k = 0, tries = 0;
+    bool isLastPanel = false;
 
-    /* create arrays t1 and t2 of type of intersection
-     * respectively at points p1 on luff side and p2 on leech side
-     */
-    IntersectionType t1[MAX_PANELS], t2[MAX_PANELS];
+    /* Create the array of the edges of the sail on which the left end of each seam is. */
+    IntersectionType leftEdge[MAX_PANELS];
 
     /* define point ip for intersections */
     CPoint3d ip;
 
-    /* define the seamV as the vector perpendicular to the leech vector (peak-clew)*/
-    CVector3d seamV = leechVP;
-    CSubSpace seamL;  // seam line
-    CVector3d seamVT; // seam vector twisted
-    CSubSpace seamLT; // seam line twisted
+    /* define the seamVector as the vector perpendicular to the leech vector (peak-clew)*/
+    CVector3d seamVector = leechVP;
+    CSubSpace seamLine;
+    CVector3d twistedSeamVector;
+    CSubSpace twistedSeamLine;
 
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation(npb);
-    std::vector<CVector3d> deviaPrev(npb);
+    std::vector<CVector3d> seamDeviation(seamPoints);
+    std::vector<CVector3d> previousDeviation(seamPoints);
 
     /* seam 0 is on the foot of the sail ending at the clew */
-    p1[0] = tack; // initialised at tack point
-    p2[0] = clew;
-    t1[0] = LuffIntersection;
-    t2[0] = LeechIntersection;
-
-    /* Other edge hem width */
-    real luffHemW = hemsW;
-    // real luffInnerHemW, footInnerHemW;
+    seamLeft[0] = tack;
+    seamRight[0] = clew;
+    leftEdge[0] = LuffIntersection;
 
     /** Start laying the panels from foot upward to the peak */
     for (npanel = 1; npanel < MAX_PANELS-1; npanel++)
     {
         // Current excess of width.
-        real exc = 0;
+        real excess = 0;
         // Distance to the next seam.
         real step = clothW - seamW;
-        cnt = 0;
+        tries = 0;
 
         /* Loop for optimising the seam position to fit cloth width */
         do
         {
-            cnt++;
-            p2[npanel] = p2[npanel-1] + leechV.normalized() * step;
-            t2[npanel] = LeechIntersection;
-            seamL = CSubSpace::line( p2[npanel] , seamV );
+            tries++;
+            seamRight[npanel] = seamRight[npanel-1] + leechV.normalized() * step;
+            seamLine = CSubSpace::line( seamRight[npanel] , seamVector );
 
-            if (CVector3d::dotProduct(p2[npanel] - peak, leechV) > 0)
+            if (CVector3d::dotProduct(seamRight[npanel] - peak, leechV) > 0)
             {  // we are above peak, stop this is last panel
-                flag=true;
-                p2[npanel] = peak;
+                isLastPanel=true;
+                seamRight[npanel] = peak;
 
-                // check where previous point p1 is
-                if (t1[npanel-1] == LuffIntersection)
+                // Check on which side of the sail the previous seam ends.
+                if (leftEdge[npanel-1] == LuffIntersection)
                 { // left points on luff
-                    p1[npanel] = head;
-                    t1[npanel] = LuffIntersection;
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
+                    seamLeft[npanel] = head;
+                    leftEdge[npanel] = LuffIntersection;
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, seamVector);
                 }
                 else
                 { // left points on gaff
-                    p1[npanel] = p1[npanel-1];
-                    t1[npanel] = GaffIntersection;
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
+                    seamLeft[npanel] = seamLeft[npanel-1];
+                    leftEdge[npanel] = GaffIntersection;
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], GAFF_EDGE, seamVector);
                 }
 
                 // Fill right points on leech.
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LEECH_EDGE, seamVector);
 
                 // fill bottom points
-                lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
+                sail[npanel-1].bottom.fill(sail[npanel-1].left[0], sail[npanel-1].right[0]);
 
                 // fill top  points
-                lay[npanel-1].top.fill(lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1]);
+                sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1]);
 
                 // move all top points to gaff curve
-                for (k=1; k < npb-1; k++)
-                    lay[npanel-1].top[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].top[k], CVector3d (head.y()-peak.y() , peak.x()-head.x() , 0));
+                for (k=1; k < seamPoints-1; k++)
+                    sail[npanel-1].top[k] = EdgeIntersect( GAFF_EDGE, sail[npanel-1].top[k], CVector3d (head.y()-peak.y() , peak.x()-head.x() , 0));
 
                 // end peak panel //////
             }
             else // normal panel
             {
                 /* find nominal position of luff/seam intersection relative to tack and head */
-                ip = seamL.intersectionPoint(luffLine, "seam and luff");
+                ip = seamLine.intersectionPoint(luffLine, "seam and luff");
 
-                if (CVector3d::dotProduct(( ip - luffV.normalized() * (seamW + clothW/5) ) - p1[npanel-1], luffV) < 0)
+                if (CVector3d::dotProduct(( ip - luffV.normalized() * (seamW + clothW/5) ) - seamLeft[npanel-1], luffV) < 0)
                 {   // seam intersects luff below previous panel luff point + 1/5 clothW
-                    p1[npanel] = p1[npanel-1] + luffV.normalized() * (seamW + clothW/5);
-                    t1[npanel] = LuffIntersection;
-                    seamVT = CVector3d( p1[npanel] - p2[npanel] ).normalized();
-                    seamLT = CSubSpace::line(p2[npanel] , seamVT);
-                    ip = seamLT.intersectionPoint(luffLine, "seamLT and luff");
+                    seamLeft[npanel] = seamLeft[npanel-1] + luffV.normalized() * (seamW + clothW/5);
+                    leftEdge[npanel] = LuffIntersection;
+                    twistedSeamVector = CVector3d( seamLeft[npanel] - seamRight[npanel] ).normalized();
+                    twistedSeamLine = CSubSpace::line(seamRight[npanel] , twistedSeamVector);
+                    ip = twistedSeamLine.intersectionPoint(luffLine, "seamLT and luff");
 #ifdef DEBUG
-                    std::cout << "CSailWorker::LayoutTwist Seam 1 LUFF CORRECTION DO LOOP = " << cnt << std::endl;
+                    std::cout << "CSailWorker::LayoutTwist Seam 1 LUFF CORRECTION DO LOOP = " << tries << std::endl;
                     std::cout << " ip = " << ip << std::endl;
-                    std::cout << "p1[0] " << p1[0] << "  p2[0] " << p2[0] << " type "<< t1[0] << t2[0] << std::endl;
-                    std::cout << "p1[1] " << p1[1] << "  p2[1] " << p2[1] << " type "<< t1[1] << t2[1] << std::endl;
-                    std::cout << "seam VT = " << seamVT << std::endl;
+                    std::cout << "seamLeft[0] " << seamLeft[0] << "  seamRight[0] " << seamRight[0] << " type " << leftEdge[0] << std::endl;
+                    std::cout << "seamLeft[1] " << seamLeft[1] << "  seamRight[1] " << seamRight[1] << " type " << leftEdge[1] << std::endl;
+                    std::cout << "seam VT = " << twistedSeamVector << std::endl;
                     std::cout << "--- " << std::endl;
 #endif
                 }
                 else if (CVector3d::dotProduct(ip - head, luffV) > 0)
                 {   // seam intersects gaff
-                    p1[npanel] = seamL.intersectionPoint(gaffLine, "seam and gaff");
-                    t1[npanel] = GaffIntersection;
-                    seamVT = seamV;
+                    seamLeft[npanel] = seamLine.intersectionPoint(gaffLine, "seam and gaff");
+                    leftEdge[npanel] = GaffIntersection;
+                    twistedSeamVector = seamVector;
                 }
                 else
                 { // seam intersects luff normally
-                    p1[npanel] = ip;
-                    t1[npanel] = LuffIntersection;
-                    seamVT = seamV;
+                    seamLeft[npanel] = ip;
+                    leftEdge[npanel] = LuffIntersection;
+                    twistedSeamVector = seamVector;
                 }
 
                 /* We now add the intermediate points on all sides of the panel */
 
                 /* Below is the code for the left side depending
-                 *  on t1 for the top side and bottom side
+                 *  on leftEdge for the top side and bottom side
                  */
-                if (t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection)
+                if (leftEdge[npanel-1] == LuffIntersection && leftEdge[npanel] == LuffIntersection)
                 {
                     // Full luff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamVT);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, twistedSeamVector);
                 }
-                else if (t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection)
+                else if (leftEdge[npanel-1] == GaffIntersection && leftEdge[npanel] == GaffIntersection)
                 {
                     // Full gaff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], GAFF_EDGE, seamVector);
                 }
-                else if (t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection)
+                else if (leftEdge[npanel-1] == LuffIntersection && leftEdge[npanel] == GaffIntersection)
                 {
                     // Luff-head-gaff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], head, p1[npanel], LUFF_EDGE, GAFF_EDGE, seamV);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], head, seamLeft[npanel], LUFF_EDGE, GAFF_EDGE, seamVector);
                 }
 
                 /*  Compute the intermediate points of the right side
                  *  which are all on the leech for a twist cut layout.
                  */
                 // first check if upper point is not below lower point
-                if (CVector3d::dotProduct(p2[npanel] - p2[npanel-1], leechV) < 0)
-                    p2[npanel] = p2[npanel-1];
+                if (CVector3d::dotProduct(seamRight[npanel] - seamRight[npanel-1], leechV) < 0)
+                    seamRight[npanel] = seamRight[npanel-1];
 
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LEECH_EDGE, seamVector);
 
                 /*  Compute the intermediate points of the top and bottom sides.
                  *  The first point is identical to the last point of the left side
                  *  The last point is identical to the last point of the right side
                  */
-                lay[npanel-1].top.fill(lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1]);
-                lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
+                sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1]);
+                sail[npanel-1].bottom.fill(sail[npanel-1].left[0], sail[npanel-1].right[0]);
 #ifdef DEBUG
                 if ( npanel == 1 )
                 {
-                    std::cout << "CSailWorker::LaoutTwist foot straight  - LOOP= "<< cnt << std::endl;
-                    for (k = 0 ; k < npb ; k++)
-                        std::cout << "pt="<< k << " Bottom xyz= " << lay[0].bottom[k] << " Top xyz= " << lay[0].top[k] << std::endl;
+                    std::cout << "CSailWorker::LaoutTwist foot straight  - LOOP= "<< tries << std::endl;
+                    for (k = 0 ; k < seamPoints ; k++)
+                        std::cout << "pt="<< k << " Bottom xyz= " << sail[0].bottom[k] << " Top xyz= " << sail[0].top[k] << std::endl;
                 }
 #endif
 
                 /* Move the intermediate points of the bottom side of first panel */
                 if ( npanel == 1 )
                 { // move bottom side of first panel to foot curve
-                    for (k = 1 ; k < npb-1 ; k++)
-                        lay[0].bottom[k] = EdgeIntersect( FOOT_EDGE,  lay[0].bottom[k] , footVP );
+                    for (k = 1 ; k < seamPoints-1 ; k++)
+                        sail[0].bottom[k] = EdgeIntersect( FOOT_EDGE,  sail[0].bottom[k] , footVP );
                 }
 
             } /* end else normal panel //////// */
 
             /* Now we go over all the points and calculate their Z */
-            lay[npanel-1] = Zpanel(lay[npanel-1]);
+            sail[npanel-1] = Zpanel(sail[npanel-1]);
 
             /* Develop the current panel */
             if ( npanel == 1 )
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
+                developed[npanel-1] = sail[npanel-1].develop(ALIGN_TOP);
             else
-                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
+                developed[npanel-1] = developNextPanel(sail[npanel-1], previousDeviation);
 
             /* Straighten the top edge, except if this is the last panel. */
-            if ( flag == false )
-                deviation = straightenTopEdge(dev[npanel-1]);
+            if ( !isLastPanel )
+                seamDeviation = straightenTopEdge(developed[npanel-1]);
 
             /* Add the seam and hems allowance */
             if (npanel == 1)
-                dev[npanel-1].add6Hems( luffHemW, luffHemW, seamW, leechHemW, leechHemW, footHemW );
-            else if (flag == true)
-                dev[npanel-1].add6Hems( hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
-            else if (t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection)
-                dev[npanel-1].add6Hems( luffHemW, luffHemW, seamW, leechHemW, leechHemW, 0 );
-            else if (t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection)
-                dev[npanel-1].add6Hems( luffHemW, hemsW, seamW, leechHemW, leechHemW, 0 );
+                developed[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, footHemW );
+            else if (isLastPanel)
+                developed[npanel-1].add6Hems( hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
             else
-                dev[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
+                developed[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
 
 #ifdef DEBUG
             if ( npanel == 1 )
             { // move bottom side of first panel to foot curve
                 std::cout << "CSailWorker::LayoutTwist foot after adding seams " << std::endl;
-                for (k = 0 ; k < npb ; k++)
-                    std::cout << "pt="<< k << " xyz=" << dev[0].bottom[k] << std::endl;
+                for (k = 0 ; k < seamPoints ; k++)
+                    std::cout << "pt="<< k << " xyz=" << developed[0].bottom[k] << std::endl;
 
-                std::cout << "------END LOOP="<< cnt << std::endl;
+                std::cout << "------END LOOP="<< tries << std::endl;
             }
 #endif
 
             /* Check the width of developed panel */
-            exc = dev[npanel-1].boundingRect().height() - clothW;
+            excess = developed[npanel-1].boundingRect().height() - clothW;
 
-            step = reduceStep(step, exc);
+            step = reduceStep(step, excess);
         }
-        while ( exc > 0 && cnt < 9 );
+        while ( excess > 0 && tries < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
 
-        deviaPrev = deviation;
+        previousDeviation = seamDeviation;
 
         /* Now we reposition the developed panel such that
          *  bottom minimum is Y=0 AND most left point is X=0 */
-        dev[npanel-1].reframe();
+        developed[npanel-1].reframe();
 
         /* check if peak has been reached to break off */
-        if ( flag == true )
+        if ( isLastPanel )
             break;
     }  /* loop FOR next seam */
 
@@ -794,13 +780,13 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
         throw layout_error("CSailWorker::LayoutTwist -5 : MAX_PANELS without reaching head, do increase cloth width ");
 
     /* Drop the unused panels. */
-    lay.resize(npanel);
-    dev.resize(npanel);
-    flatsail = dev;
+    sail.resize(npanel);
+    developed.resize(npanel);
+    flatsail = developed;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 20, RotatePanels);
 
-    return lay;
+    return sail;
 } /* end layout twist foot //////////// */
 
 
@@ -813,173 +799,158 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
  */
 CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
 {
-    /*  First create arrays p1 and p2 of points at the end of each seams
+    /*  Create the arrays of points at the left and right ends of each seam,
     *   located on the straight edge of the sail (no round) */
-    CPoint3d p1[MAX_PANELS], p2[MAX_PANELS];
+    CPoint3d seamLeft[MAX_PANELS], seamRight[MAX_PANELS];
 
-    /* Create two temporary sails lay and the corresponding dev */
-    CPanelGroup lay(MAX_PANELS); // 3D sail
-    CPanelGroup dev(MAX_PANELS); // developed sail
+    /* Create the 3D sail and the corresponding developed sail. */
+    CPanelGroup sail(MAX_PANELS);
+    CPanelGroup developed(MAX_PANELS);
 
     /* create number of panels */
     unsigned int npanel = 1;
-    unsigned int npl = lay[0].right.size();  // number of right/left points
-    unsigned int npb = lay[0].bottom.size(); // number of bottom/top points
+    // Number of right/left points.
+    unsigned int sidePoints = sail[0].right.size();
+    // Number of bottom/top points.
+    unsigned int seamPoints = sail[0].bottom.size();
 
-    unsigned int k = 0, cnt = 0;
-    bool flag=false;
+    unsigned int k = 0, tries = 0;
+    bool isLastPanel=false;
 
-    /* create arrays t1 and t2 of type of intersection
-     * respectively at points p1 on luff side and p2 on leech side
-     */
-    IntersectionType t1[MAX_PANELS], t2[MAX_PANELS];
+    /* Create the array of the edges of the sail on which the right end of each seam is. */
+    IntersectionType rightEdge[MAX_PANELS];
 
-    /* define seamV as the vector parrallel to the leech vector (peak-clew)*/
-    CVector3d seamV = leechV.normalized();
-    CSubSpace seamL; // seam Line
+    /* define seamVector as the vector parrallel to the leech vector (peak-clew)*/
+    CVector3d seamVector = leechV.normalized();
+    CSubSpace seamLine;
 
     /* create variables for the development and edge corrections */
     CPoint3d pt(0, 0, 0); // test point
 
     /* create variable for panel width correction */
-    std::vector<CVector3d> deviation(npb);
-    std::vector<CVector3d> deviaPrev(npb);
-
-    /* Other edge hem width */
-    real luffHemW = hemsW;
-    // real luffInnerHemW, footInnerHemW;
+    std::vector<CVector3d> seamDeviation(seamPoints);
+    std::vector<CVector3d> previousDeviation(seamPoints);
 
     /* seam 0 is on the leech of the sail ending at the peak */
-    p1[0] = clew; // initialised at tack point
-    p2[0] = peak;
-    t1[0] = FootIntersection;
-    t2[0] = GaffIntersection;
+    seamLeft[0] = clew;
+    seamRight[0] = peak;
+    rightEdge[0] = GaffIntersection;
 
     /** Lay the panels parallel to the leech, from the leech toward the tack */
 
     for (npanel = 1; npanel < MAX_PANELS-1; npanel++)
     {
         // Current excess of width.
-        real exc = 0;
+        real excess = 0;
         // Distance to the next seam.
         real step = clothW - seamW;
-        cnt = 0;
-        //if (npanel==3) flag=true;
+        tries = 0;
 
         /* Loop for optimising the seam position to fit cloth width */
         do
         {
-            cnt++;
-            flag = false;
+            tries++;
+            isLastPanel = false;
 
-            pt = p1[npanel-1] + step * leechVP;
-            seamL = CSubSpace::line(pt, seamV);
-            p1[npanel] = seamL.intersectionPoint(footLine, "seam and foot");
+            pt = seamLeft[npanel-1] + step * leechVP;
+            seamLine = CSubSpace::line(pt, seamVector);
+            seamLeft[npanel] = seamLine.intersectionPoint(footLine, "seam and foot");
 
-            t1[npanel] = FootIntersection;
-
-            if ( p1[npanel].x() <= tack.x() )
+            if ( seamLeft[npanel].x() <= tack.x() )
             {
                 // Last panel.
-                step = CVector3d::dotProduct(tack - p1[npanel-1], leechVP);
-                p1[npanel] = tack;
-                t1[npanel] = FootIntersection;
-                p2[npanel] = tack;
-                t2[npanel] = LuffIntersection;
-                flag = true; // set the FLAG to get out of FOR
+                step = CVector3d::dotProduct(tack - seamLeft[npanel-1], leechVP);
+                seamLeft[npanel] = tack;
+                seamRight[npanel] = tack;
+                rightEdge[npanel] = LuffIntersection;
+                isLastPanel = true;
             }
             else
             {   // normal panel
-                p2[npanel] = seamL.intersectionPoint(gaffLine, "seam and gaff");
+                seamRight[npanel] = seamLine.intersectionPoint(gaffLine, "seam and gaff");
 
-                if (CVector3d::dotProduct(p2[npanel] - head, gaffV) > 0)
-                    t2[npanel] = GaffIntersection;
+                if (CVector3d::dotProduct(seamRight[npanel] - head, gaffV) > 0)
+                    rightEdge[npanel] = GaffIntersection;
                 else
                 {
-                    p2[npanel] = seamL.intersectionPoint(luffLine, "seam and luff");
-                    t2[npanel] = LuffIntersection;
+                    seamRight[npanel] = seamLine.intersectionPoint(luffLine, "seam and luff");
+                    rightEdge[npanel] = LuffIntersection;
                 }
             }
 
             // fill right side points
-            if (t2[npanel-1] == LuffIntersection && t2[npanel] == LuffIntersection)
+            if (rightEdge[npanel-1] == LuffIntersection && rightEdge[npanel] == LuffIntersection)
             {
                 // Full luff.
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LUFF_EDGE, seamV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LUFF_EDGE, seamVector);
             }
-            else if (t2[npanel-1] == GaffIntersection && t2[npanel] == LuffIntersection)
+            else if (rightEdge[npanel-1] == GaffIntersection && rightEdge[npanel] == LuffIntersection)
             {
                 // Gaff-head-luff.
-                fillSide(lay[npanel-1].right, p2[npanel-1], head, p2[npanel], GAFF_EDGE, LUFF_EDGE, seamV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], head, seamRight[npanel], GAFF_EDGE, LUFF_EDGE, seamVector);
             }
             else
             {
                 // Full gaff.
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], GAFF_EDGE, seamV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], GAFF_EDGE, seamVector);
             }
             // Fill left side points which are all on foot.
-            fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], FOOT_EDGE, leechV);
+            fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], FOOT_EDGE, leechV);
 
             // fill bottom points
-            lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
+            sail[npanel-1].bottom.fill(sail[npanel-1].left[0], sail[npanel-1].right[0]);
             if ( npanel == 1 )
             {
                 // bottom is on the leech
-                for (k = 0; k < npb; k++)
-                    lay[npanel-1].bottom[k] = EdgeIntersect( LEECH_EDGE, lay[npanel-1].bottom[k], leechVP);
+                for (k = 0; k < seamPoints; k++)
+                    sail[npanel-1].bottom[k] = EdgeIntersect( LEECH_EDGE, sail[npanel-1].bottom[k], leechVP);
             }
 
             /* fill top side points on seam */
-            lay[npanel-1].top.fill(lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1]);
+            sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1]);
 
             /* Go over all the points and calculate their z */
-            lay[npanel-1] = Zpanel(lay[npanel-1]);
+            sail[npanel-1] = Zpanel(sail[npanel-1]);
 
             /* Develop the current panel. The top of the last panel is a point,
              * so it cannot be used to align the panel.
              */
             if ( npanel == 1 )
-                dev[npanel-1] = lay[npanel-1].develop(flag ? ALIGN_BOTTOM : ALIGN_TOP);
+                developed[npanel-1] = sail[npanel-1].develop(isLastPanel ? ALIGN_BOTTOM : ALIGN_TOP);
             else
-                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
+                developed[npanel-1] = developNextPanel(sail[npanel-1], previousDeviation);
 
             /* Straighten the top edge, except if this is the last panel. */
-            if ( flag == false )
-                deviation = straightenTopEdge(dev[npanel-1]);
+            if ( !isLastPanel )
+                seamDeviation = straightenTopEdge(developed[npanel-1]);
 
             /* Width of the last panel, without the corners of hems. */
             const real bottomHemW = npanel == 1 ? leechHemW : 0;
-            const real lastPanelW = dev[npanel-1].boundingRect().height() + luffHemW + bottomHemW;
+            const real lastPanelW = developed[npanel-1].boundingRect().height() + hemsW + bottomHemW;
 
             /* Add the seam and hems allowance */
-            if ( flag == true )
-                dev[npanel-1].add6Hems( footHemW, footHemW, luffHemW, luffHemW, luffHemW, bottomHemW );
-            else if ( npanel == 1 )
-                dev[npanel-1].add6Hems( footHemW, footHemW, seamW, hemsW, hemsW, bottomHemW );
-            else if (t2[npanel-1] == GaffIntersection && t2[npanel] == GaffIntersection)
-                dev[npanel-1].add6Hems( footHemW, footHemW, seamW, hemsW, hemsW, 0 );
-            else if (t2[npanel-1] == GaffIntersection && t2[npanel] == LuffIntersection)
-                dev[npanel-1].add6Hems( footHemW, footHemW, seamW, luffHemW, hemsW, 0 );
+            if ( isLastPanel )
+                developed[npanel-1].add6Hems( footHemW, footHemW, hemsW, hemsW, hemsW, bottomHemW );
             else
-                dev[npanel-1].add6Hems( footHemW, footHemW, seamW, luffHemW, luffHemW, 0 );
+                developed[npanel-1].add6Hems( footHemW, footHemW, seamW, hemsW, hemsW, bottomHemW );
 
             /* Check the width of developed panel and store excess */
-            exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
+            excess = (isLastPanel ? lastPanelW : developed[npanel-1].boundingRect().height()) - clothW;
 
             // If the last panel is too wide, split it.
-            step = flag ? step / 2 : reduceStep(step, exc);
+            step = isLastPanel ? step / 2 : reduceStep(step, excess);
 
         }
-        while ( exc > 0 && cnt < 9 );
+        while ( excess > 0 && tries < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
 
-        deviaPrev = deviation;
+        previousDeviation = seamDeviation;
 
         /* Now we reposition the developed panel such that bottom left is X=0 Y=0 */
-        dev[npanel-1].reframe();
+        developed[npanel-1].reframe();
 
         /* check if peak has been reached to break off */
-        if ( flag == true )
+        if ( isLastPanel )
             break;
 
     }  /* Loop FOR next seam */
@@ -988,13 +959,13 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
         throw layout_error("CSailWorker::LayoutVertical -4 : MAX_PANELS without reaching tack, do increase cloth width ");
 
     /* Drop the unused panels. */
-    lay.resize(npanel);
-    dev.resize(npanel);
-    flatsail = dev;
+    sail.resize(npanel);
+    developed.resize(npanel);
+    flatsail = developed;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 10);
 
-    return lay;
+    return sail;
 } /* end layout vertical cut //////// */
 
 
@@ -1007,230 +978,221 @@ CPanelGroup CSailWorker::LayoutVertical( CPanelGroup &flatsail, CPanelGroup &dis
  */
 CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
 {
-    /*  First create arrays p1 and p2 of points at the end of each seams
+    /*  Create the arrays of points at the left and right ends of each seam,
     *   located on the straight edge of the sail (no round) */
-    CPoint3d p1[MAX_PANELS], p2[MAX_PANELS];
+    CPoint3d seamLeft[MAX_PANELS], seamRight[MAX_PANELS];
 
-    /* Create two temporary sails lay and the corresponding dev */
-    CPanelGroup lay(MAX_PANELS); // 3D sail
-    CPanelGroup dev(MAX_PANELS); // developed sail
+    /* Create the 3D sail and the corresponding developed sail. */
+    CPanelGroup sail(MAX_PANELS);
+    CPanelGroup developed(MAX_PANELS);
 
     /* Create number of panels */
     unsigned int npanel=1, np=1;
-    unsigned int npl= lay[0].right.size();   // number of right/left points
-    unsigned int npb= lay[0].bottom.size(); // number of bottom/top points
+    // Number of right/left points.
+    unsigned int sidePoints= sail[0].right.size();
+    // Number of bottom/top points.
+    unsigned int seamPoints= sail[0].bottom.size();
 
     /* Angle of the half wing from X-Y plane */
     real alfa = degreesToRadians((180 - dihedralDeg) / 2);
 
     unsigned int j=0, k=0;
-    bool flag=false;  // to check if top of sail is reached
+    bool isLastPanel=false;
 
-    /* create arrays t1 and t2 of type of intersection
-     * respectively at points p1 on luff side and p2 on leech side
-     */
-    IntersectionType t1[MAX_PANELS], t2[MAX_PANELS];
+    /* Create the array of the edges of the sail on which the left end of each seam is. */
+    IntersectionType leftEdge[MAX_PANELS];
 
     /* define point ip for intersections */
     CPoint3d ip;
 
-    /* define seamV as the horizontal vector*/
-    CVector3d seamV(-1,0,0);
-    CSubSpace seamL;
+    /* define seamVector as the horizontal vector*/
+    CVector3d seamVector(-1,0,0);
+    CSubSpace seamLine;
 
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation(npb);
-    std::vector<CVector3d> deviaPrev(npb);
-
-    /* Other edge hem width */
-    real luffHemW = hemsW;
-    // real luffInnerHemW, footInnerHemW;
+    std::vector<CVector3d> seamDeviation(seamPoints);
+    std::vector<CVector3d> previousDeviation(seamPoints);
 
     /* seam 0 is on the foot of the sail ending at the clew */
-    p1[0] = tack; // initialised at tack point
-    p2[0] = clew;
-    t1[0] = FootIntersection;
-    t2[0] = LeechIntersection;
+    seamLeft[0] = tack;
+    seamRight[0] = clew;
+    leftEdge[0] = FootIntersection;
 
     /** Position the seams starting from the centre of the wing (foot) */
     for (npanel = 1; npanel < MAX_PANELS-1; npanel++)
     {
-        p2[npanel] = p2[npanel-1] + (clothW-seamW)/CVector3d::dotProduct(seamV, leechVP) * leechV.normalized();
-        t2[npanel] = LeechIntersection;
-        seamL = CSubSpace::line(p2[npanel], seamV);
+        seamRight[npanel] = seamRight[npanel-1] + (clothW-seamW)/CVector3d::dotProduct(seamVector, leechVP) * leechV.normalized();
+        seamLine = CSubSpace::line(seamRight[npanel], seamVector);
 
-        if (CVector3d::dotProduct(p2[npanel] - peak, leechV) > 0)  // we are above peak, stop last panel
+        // We are above peak, stop last panel.
+        if (CVector3d::dotProduct(seamRight[npanel] - peak, leechV) > 0)
         {
-            flag = true;
-            p2[npanel] = peak;
-            // check on which side of the sail the previous point p1 is located
-            if (t1[npanel-1] == FootIntersection)
+            isLastPanel = true;
+            seamRight[npanel] = peak;
+            // Check on which side of the sail the previous seam ends.
+            if (leftEdge[npanel-1] == FootIntersection)
             { // previous seam on foot
-                p1[npanel] = head;
-                t1[npanel] = LuffIntersection;
+                seamLeft[npanel] = head;
+                leftEdge[npanel] = LuffIntersection;
                 // Left points on foot-tack-luff.
-                fillSide(lay[npanel-1].left, p1[npanel-1], tack, p1[npanel], FOOT_EDGE, LUFF_EDGE, seamV);
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], tack, seamLeft[npanel], FOOT_EDGE, LUFF_EDGE, seamVector);
             }
-            else if (t1[npanel-1] == LuffIntersection)
+            else if (leftEdge[npanel-1] == LuffIntersection)
             { // left points on luff
-                p1[npanel] = head;
-                t1[npanel] = LuffIntersection;
-                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
+                seamLeft[npanel] = head;
+                leftEdge[npanel] = LuffIntersection;
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, seamVector);
             }
             else
             { // left points on gaff
-                p1[npanel] = p1[npanel-1];
-                t1[npanel] = GaffIntersection;
-                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
+                seamLeft[npanel] = seamLeft[npanel-1];
+                leftEdge[npanel] = GaffIntersection;
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], GAFF_EDGE, seamVector);
             }
 
             // Fill right points on leech.
-            fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
+            fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LEECH_EDGE, seamVector);
 
             // fill bottom points
-            lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
+            sail[npanel-1].bottom.fill(sail[npanel-1].left[0], sail[npanel-1].right[0]);
 
             // fill top  points
-            lay[npanel-1].top.fill(lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1]);
+            sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1]);
 
             // move all top points of top panel to gaff curve
-            for (k = 1; k < npb-1; k++)
-                lay[npanel-1].top[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].top[k], CVector3d (head.y()-peak.y(),peak.x()-head.x(),0));
+            for (k = 1; k < seamPoints-1; k++)
+                sail[npanel-1].top[k] = EdgeIntersect( GAFF_EDGE, sail[npanel-1].top[k], CVector3d (head.y()-peak.y(),peak.x()-head.x(),0));
             // end peak panel
         }
         else // normal panel
         {
             /* find position of luff/seam intersection relative to tack and head */
-            ip = seamL.intersectionPoint(luffLine, "seam and luff");
+            ip = seamLine.intersectionPoint(luffLine, "seam and luff");
 
             if (CVector3d::dotProduct(ip - tack, luffV) <= 0)
             {   // seam intersects foot
-                p1[npanel] = seamL.intersectionPoint(footLine, "seam and foot");
-                t1[npanel] = FootIntersection;
+                seamLeft[npanel] = seamLine.intersectionPoint(footLine, "seam and foot");
+                leftEdge[npanel] = FootIntersection;
 
                 if ( npanel == 1 )
-                {   // set lower edge to start at same point p1
-                    p1[0] = p1[npanel];
-                    t1[0] = FootIntersection;
+                {   // set lower edge to start at same point seamLeft
+                    seamLeft[0] = seamLeft[npanel];
+                    leftEdge[0] = FootIntersection;
                 }
             }
             else if (CVector3d::dotProduct(ip - head, luffV) > 0)
             {   // seam intersects gaff
-                p1[npanel] = seamL.intersectionPoint(gaffLine, "seam and gaff");
-                t1[npanel] = GaffIntersection;
+                seamLeft[npanel] = seamLine.intersectionPoint(gaffLine, "seam and gaff");
+                leftEdge[npanel] = GaffIntersection;
             }
             else
             {
                 // seam intersects luff
-                p1[npanel] = ip;
-                t1[npanel] = LuffIntersection;
+                seamLeft[npanel] = ip;
+                leftEdge[npanel] = LuffIntersection;
                 if ( npanel == 1 )
                 {
                     // force seam 0 to start at the tack
-                    p1[0] = tack;
-                    t1[0] = LuffIntersection;
+                    seamLeft[0] = tack;
+                    leftEdge[0] = LuffIntersection;
                 }
             }
 
             /* We now add the intermediate points on all sides of the normal panel  */
 
             /* Below is the code for the left side depending
-            *  on t1 for the top side and bottom side
+            *  on leftEdge for the top side and bottom side
             */
-            if (t1[npanel-1] == FootIntersection && t1[npanel] == FootIntersection)
+            if (leftEdge[npanel-1] == FootIntersection && leftEdge[npanel] == FootIntersection)
             {
                 // Full foot.
-                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], FOOT_EDGE, seamV);
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], FOOT_EDGE, seamVector);
             }
-            else if (t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection)
+            else if (leftEdge[npanel-1] == LuffIntersection && leftEdge[npanel] == LuffIntersection)
             {
                 // Full luff.
-                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, seamV);
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, seamVector);
             }
-            else if (t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection)
+            else if (leftEdge[npanel-1] == GaffIntersection && leftEdge[npanel] == GaffIntersection)
             {
                 // Full gaff.
-                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, seamV);
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], GAFF_EDGE, seamVector);
             }
-            else if (t1[npanel-1] == FootIntersection && t1[npanel] == LuffIntersection)
+            else if (leftEdge[npanel-1] == FootIntersection && leftEdge[npanel] == LuffIntersection)
             {
                 // Foot-tack-luff.
-                fillSide(lay[npanel-1].left, p1[npanel-1], tack, p1[npanel], FOOT_EDGE, LUFF_EDGE, seamV);
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], tack, seamLeft[npanel], FOOT_EDGE, LUFF_EDGE, seamVector);
             }
-            else if (t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection)
+            else if (leftEdge[npanel-1] == LuffIntersection && leftEdge[npanel] == GaffIntersection)
             {
                 // Luff-head-gaff.
-                fillSide(lay[npanel-1].left, p1[npanel-1], head, p1[npanel], LUFF_EDGE, GAFF_EDGE, seamV);
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], head, seamLeft[npanel], LUFF_EDGE, GAFF_EDGE, seamVector);
             } // end IF ELSE for left side
 
             /* Below is the code for the intermediate points of the right side
             *  which are all on the leech for a crosscut layout.
             */
-            fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, seamV);
+            fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LEECH_EDGE, seamVector);
 
             /* Below is the code for the intermediate points of the top and bottom sides.
             *  The first point is identical to the last point of the left side
             *  The last point is identical to the last point of the right side
             */
-            lay[npanel-1].top.fill(lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1]);
-            lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
+            sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1]);
+            sail[npanel-1].bottom.fill(sail[npanel-1].left[0], sail[npanel-1].right[0]);
 
             /* Below is the code for the intermediate points of the bottom side of first panel  */
             if ( npanel == 1 )
             { // move bottom side of first panel to foot curve
-                for (k = 1; k < npb -1; k++)
-                    lay[0].bottom[k] = EdgeIntersect( FOOT_EDGE, lay[0].bottom[k], CVector3d(0,-1,0));
+                for (k = 1; k < seamPoints -1; k++)
+                    sail[0].bottom[k] = EdgeIntersect( FOOT_EDGE, sail[0].bottom[k], CVector3d(0,-1,0));
             }
         } // end else normal panel ///////////////// */
 
         /* Go over all the points and calculate their z */
-        lay[npanel-1] = Zpanel(lay[npanel-1]);
+        sail[npanel-1] = Zpanel(sail[npanel-1]);
 
         /* Rotate the panel by the dihedral angle */
-        lay[npanel-1] = lay[npanel-1].rotated(tack, alfa, XAXIS);
+        sail[npanel-1] = sail[npanel-1].rotated(tack, alfa, XAXIS);
 
         /* If it is the first panel, then cut the foot to tack level */
         if ( npanel == 1 )
         {
-            for (k=0; k < npb-1; k++)
-                lay[0].bottom[k].setY(tack.y());
+            for (k=0; k < seamPoints-1; k++)
+                sail[0].bottom[k].setY(tack.y());
 
-            lay[0].left[0].setY(tack.y());
-            lay[0].right[0].setY(tack.y());
+            sail[0].left[0].setY(tack.y());
+            sail[0].right[0].setY(tack.y());
         }
 
         /* Develop the current panel */
         if ( npanel == 1 )
-            dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
+            developed[npanel-1] = sail[npanel-1].develop(ALIGN_TOP);
         else
-            dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
+            developed[npanel-1] = developNextPanel(sail[npanel-1], previousDeviation);
 
         /* Straighten the top edge, except if this is the last panel. */
-        if ( flag == false )
-            deviation = straightenTopEdge(dev[npanel-1]);
+        if ( !isLastPanel )
+            seamDeviation = straightenTopEdge(developed[npanel-1]);
 
         /* Add the seam and hems allowance to wing horizontal layout */
         if ( npanel == 1 )
-            dev[npanel-1].add6Hems( luffHemW, luffHemW, seamW, leechHemW, leechHemW, footHemW );
-        else if ( flag == true )
-            dev[npanel-1].add6Hems( hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
-        else if ( t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection )
-            dev[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
-        else if ( t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection )
-            dev[npanel-1].add6Hems( luffHemW, hemsW, seamW, leechHemW, leechHemW, 0 );
+            developed[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, footHemW );
+        else if ( isLastPanel )
+            developed[npanel-1].add6Hems( hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
         else
-            dev[npanel-1].add6Hems( luffHemW, luffHemW, seamW, leechHemW, leechHemW, 0 );
+            developed[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
 
         /* Reset the previous panel deviation to the current panel */
-        deviaPrev = deviation;
+        previousDeviation = seamDeviation;
 
         /* Reposition the developed panel such that
         *  bottom minimum is Y=0 AND most left is X=0
         */
-        dev[npanel-1].reframe();
+        developed[npanel-1].reframe();
 
         /* check if peak has been reached to break off */
-        if ( flag == true )
+        if ( isLastPanel )
             break;
     } /* loop FOR next seam ///////////// */
 
@@ -1242,38 +1204,38 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
     for (j = 0; j < np +1; j++)
     {
         npanel++;
-        lay[npanel] = lay[j];
-        dev[npanel] = dev[j];
+        sail[npanel] = sail[j];
+        developed[npanel] = developed[j];
 
-        for (k = 0 ; k < npb ; k++)
+        for (k = 0 ; k < seamPoints ; k++)
         {
-            lay[npanel].top[k].setY(-lay[npanel].top[k].y());
-            lay[npanel].bottom[k].setY(-lay[npanel].bottom[k].y());
+            sail[npanel].top[k].setY(-sail[npanel].top[k].y());
+            sail[npanel].bottom[k].setY(-sail[npanel].bottom[k].y());
         }
-        for (k = 0 ; k < npl ; k++)
+        for (k = 0 ; k < sidePoints ; k++)
         {
-            lay[npanel].left[k].setY(-lay[npanel].left[k].y());
-            lay[npanel].right[k].setY(-lay[npanel].right[k].y());
+            sail[npanel].left[k].setY(-sail[npanel].left[k].y());
+            sail[npanel].right[k].setY(-sail[npanel].right[k].y());
         }
     }
 
     /* Copy the sails for display */
-    CPanelGroup sail( 2 * npanel +1 );
+    CPanelGroup wing( 2 * npanel +1 );
 
     for (j = 0; j < npanel; j++)
-        sail[j] = lay[j];
+        wing[j] = sail[j];
 
     /* Copy the developed sail */
     flatsail = CPanelGroup( 2 * npanel +1);
 
     for (j = 0; j < npanel; j++)
     {
-        flatsail[j] = dev[j];
+        flatsail[j] = developed[j];
     }
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 25, RotatePanels);
 
-    return sail;
+    return wing;
 } /* end layoutWing = cross cut or horizontal //////////////////// */
 
 
@@ -1287,56 +1249,55 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
  */
 CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
 {
-    unsigned int h = 0, j = 0, k = 0, a = 1, b = 1;
-    unsigned int ngLuff = nbLuffGores;  // limit of luff gores
-    unsigned int ng1 = 0;   // number of central panels
-    //bool flag=false;
+    unsigned int section = 0, j = 0, k = 0, a = 1, b = 1;
+    // Limit of luff gores.
+    unsigned int luffGores = nbLuffGores;
+    // Number of central panels.
+    unsigned int centralGores = 0;
     real x = 0, xm = 0, xp = 0, ym = 0;
 
     CPoint3d pt0, pt1, pt2, pt3, pt4, ptCentre, ptFoot;  // points
 
-    /* Create two temporary sails lay and the corresponding dev */
-    CPanelGroup lay(MAX_PANELS); // 3D sail
-    CPanelGroup dev(MAX_PANELS); // developed sail
+    /* Create the 3D sail and the corresponding developed sail. */
+    CPanelGroup sail(MAX_PANELS);
+    CPanelGroup developed(MAX_PANELS);
 
     /* create number of panels */
     unsigned int npanel = 1;
-    unsigned int npl = lay[0].right.size();  // number of right/left points
-    unsigned int npb = lay[0].bottom.size();  // number of bottom/top points
+    // Number of right/left points.
+    unsigned int sidePoints = sail[0].right.size();
+    // Number of bottom/top points.
+    unsigned int seamPoints = sail[0].bottom.size();
     unsigned int nps[10];   // number of panels per sections
 
     /* create variables for the development and edge corrections */
     CVector3d v(0, 0, 0);
 
-    /* Other edge hem width */
-    // real footHemW = hemsW;
-    // real luffHemW = hemsW;
-    // real luffInnerHemW, footInnerHemW;
-
     /* Create arrays of points at horizontal seams ends (10 maximum) */
     CPoint3d luffH[10];    // point at the luff end of the horizontal seam
     CPoint3d leechH[10];   // point at the leech end of the horizontal seam
     CSubSpace seamH[10];   // corresponding seam lines
-    CSubSpace seamL;  // a seam line
+    CSubSpace seamLine;
 
-    h = 0;
-    luffH[h] = tack;
-    leechH[h] = clew;
-    seamH[h] = footLine;
+    section = 0;
+    luffH[section] = tack;
+    leechH[section] = clew;
+    seamH[section] = footLine;
 
-    for (h = 1; h < nbSections; h++)
+    for (section = 1; section < nbSections; section++)
     {
-        pt1 = tack + luffV * (real(h) / nbSections );
-        pt2 = clew + leechV * (real(h) / nbSections );
-        luffH[h] = EdgeIntersect( LUFF_EDGE,  pt1, CVector3d( pt1 - pt2 ) );
-        leechH[h] = EdgeIntersect( LEECH_EDGE,  pt2, CVector3d( pt2 - pt1) );
-        seamH[h] = CSubSpace::line(luffH[h], CVector3d( leechH[h] - luffH[h] ));
+        pt1 = tack + luffV * (real(section) / nbSections );
+        pt2 = clew + leechV * (real(section) / nbSections );
+        luffH[section] = EdgeIntersect( LUFF_EDGE,  pt1, CVector3d( pt1 - pt2 ) );
+        leechH[section] = EdgeIntersect( LEECH_EDGE,  pt2, CVector3d( pt2 - pt1) );
+        seamH[section] = CSubSpace::line(luffH[section], CVector3d( leechH[section] - luffH[section] ));
     }
 
-    h = nbSections; // one more horizontal line than nbSections
-    luffH[h] = head;
-    leechH[h] = peak;
-    seamH[h] = gaffLine;
+    // One more horizontal line than nbSections.
+    section = nbSections;
+    luffH[section] = head;
+    leechH[section] = peak;
+    seamH[section] = gaffLine;
 
     /*  Create arrays of points on luff and leech catenaries
     *   Luff and leech catenaries are the lines going from each side
@@ -1350,207 +1311,209 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
     CPoint3d luffCatenary[11] , leechCatenary[11];
 
     // top point on luff catenary
-    pt0 = head + gaffV * ( real(ngLuff) / real(nbGores) );
+    pt0 = head + gaffV * ( real(luffGores) / real(nbGores) );
     luffCatenary[nbSections] = pt0;
 
     // top point on leech catenary
-    pt0 = head + gaffV * ( real(ngLuff+1) / real(nbGores) );
+    pt0 = head + gaffV * ( real(luffGores+1) / real(nbGores) );
     leechCatenary[nbSections] = pt0; // top of leech catenary
 
     // other points on both catenaries
-    for (h = nbSections-1 ; h > 0 ; h--)
+    for (section = nbSections-1 ; section > 0 ; section--)
     {
-        pt0 = tack + footV*(real(h) / real(nbSections))*(real(ngLuff) / real(nbGores));
-        seamL = CSubSpace::line(luffCatenary[h+1], CVector3d(pt0 - luffCatenary[h+1]));
-        luffCatenary[h] = seamH[h].intersectionPoint(seamL, "luffCatenary");
+        pt0 = tack + footV*(real(section) / real(nbSections))*(real(luffGores) / real(nbGores));
+        seamLine = CSubSpace::line(luffCatenary[section+1], CVector3d(pt0 - luffCatenary[section+1]));
+        luffCatenary[section] = seamH[section].intersectionPoint(seamLine, "luffCatenary");
 
-        pt0 = clew - footV*(real(h) / real(nbSections))*(real(nbGores-ngLuff) / real(nbGores));
-        seamL = CSubSpace::line(leechCatenary[h+1], CVector3d(pt0 - leechCatenary[h+1]));
-        leechCatenary[h] = seamH[h].intersectionPoint(seamL, "leechCatenary");
+        pt0 = clew - footV*(real(section) / real(nbSections))*(real(nbGores-luffGores) / real(nbGores));
+        seamLine = CSubSpace::line(leechCatenary[section+1], CVector3d(pt0 - leechCatenary[section+1]));
+        leechCatenary[section] = seamH[section].intersectionPoint(seamLine, "leechCatenary");
     }
 
-    h = 0;
-    luffCatenary[h] = tack;
-    leechCatenary[h] = clew;
+    section = 0;
+    luffCatenary[section] = tack;
+    leechCatenary[section] = clew;
 
     /* Now we cut the radial panels
     *  Panels are oriented with lower and upper edges on vertical catenary
     *  Bottom side is on luff side and top side is on leech side
     *  Left side is at the top of each section
-    *  p1 p2 are the end point of bottom side with
-    *  p1 = top of horizontal section, p2 = bottom of horizontal section
+    *  pt1 pt2 are the end point of bottom side with
+    *  pt1 = top of horizontal section, pt2 = bottom of horizontal section
     *  The seams between sections are twice the normal seam width
     */
     npanel = 0;
-    ng1 = 0;  // initialise number of central panels
+    centralGores = 0;
 
     /** Lay the panels from the top section downward to the foot section. */
-    for (h = nbSections; h > 0; h--)
+    for (section = nbSections; section > 0; section--)
     {
-        nps[h] = 0;  // counter of panels in current section
+        // Counter of panels in current section.
+        nps[section] = 0;
         /* Cutting the luff side panels
          *  which are left of the catenary separating the vertical zones
          */
-        for (j = 1; j <= ngLuff; j++)
+        for (j = 1; j <= luffGores; j++)
         {
             if ( j == 1 )
             { // place bottom end points on luff catenary
-                pt1 = luffH[h];
-                pt2 = luffH[h-1];
+                pt1 = luffH[section];
+                pt2 = luffH[section-1];
 
-                lay[npanel].bottom.fill( pt1, pt2 );
+                sail[npanel].bottom.fill( pt1, pt2 );
 
-                for (k = 1 ; k < npb -1 ; k++)
-                    lay[npanel].bottom[k] = EdgeIntersect( LUFF_EDGE, lay[npanel].bottom[k] , CVector3d( luffH[h-1] - leechH[h-1] ) );
+                for (k = 1 ; k < seamPoints -1 ; k++)
+                    sail[npanel].bottom[k] = EdgeIntersect( LUFF_EDGE, sail[npanel].bottom[k] , CVector3d( luffH[section-1] - leechH[section-1] ) );
             }
             else
             { // copy previous points
                 pt1 = pt3;
                 pt2= pt4;
-                lay[npanel].bottom.fill( pt1, pt2 );
+                sail[npanel].bottom.fill( pt1, pt2 );
             }
 
             // we compute the top end points
-            pt3 = luffH[h] + CVector3d( luffCatenary[h] - luffH[h] ) * (real(j) / ngLuff);
-            if ( h == nbSections )
+            pt3 = luffH[section] + CVector3d( luffCatenary[section] - luffH[section] ) * (real(j) / luffGores);
+            if ( section == nbSections )
                 pt3 = EdgeIntersect( GAFF_EDGE,  pt3, gaffVP );
 
-            pt4 = luffH[h-1] + CVector3d( luffCatenary[h-1] - luffH[h-1] ) * (real(j) / ngLuff);
+            pt4 = luffH[section-1] + CVector3d( luffCatenary[section-1] - luffH[section-1] ) * (real(j) / luffGores);
 
             // we fill the other edges
-            lay[npanel].top.fill( pt3 , pt4 );
-            lay[npanel].left.fill( pt1 , pt3 );
-            lay[npanel].right.fill( pt2 , pt4 );
+            sail[npanel].top.fill( pt3 , pt4 );
+            sail[npanel].left.fill( pt1 , pt3 );
+            sail[npanel].right.fill( pt2 , pt4 );
 
-            if ( h == nbSections )
+            if ( section == nbSections )
             {
-                for (k = 1; k < npl -1; k++)
-                    lay[npanel].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel].left[k] , gaffVP );
+                for (k = 1; k < sidePoints -1; k++)
+                    sail[npanel].left[k] = EdgeIntersect( GAFF_EDGE, sail[npanel].left[k] , gaffVP );
             }
 
             // We compute Z
-            lay[npanel] = Zpanel(lay[npanel]);
+            sail[npanel] = Zpanel(sail[npanel]);
 
             // We develop the current panel
-            dev[npanel] = lay[npanel].develop(ALIGN_TOP);
+            developed[npanel] = sail[npanel].develop(ALIGN_TOP);
 
             // We add the seams and hems allowance
-            if ( h == nbSections )
+            if ( section == nbSections )
             {
                 if ( j == 1 )
-                    dev[npanel].addHems(hemsW, seamW, 0, hemsW);
+                    developed[npanel].addHems(hemsW, seamW, 0, hemsW);
                 else
-                    dev[npanel].addHems(hemsW, seamW, 0, 0);
+                    developed[npanel].addHems(hemsW, seamW, 0, 0);
             }
             else if ( j == 1 )
-                dev[npanel].addHems(2*seamW, seamW, 0, hemsW);
+                developed[npanel].addHems(2*seamW, seamW, 0, hemsW);
             else
-                dev[npanel].addHems(2*seamW, seamW, 0, 0);
+                developed[npanel].addHems(2*seamW, seamW, 0, 0);
 
-            nps[h]++;
+            nps[section]++;
             npanel++;
         }
 
         /*  Cut the middle panels which are between the
          *  vertical catenaries luff and leech sides. */
-        if ( h > 1 )
+        if ( section > 1 )
         {
-            ng1++;  // we add one more central panel than section above
-            a = int(floor(real(ng1) / 2) );
-            b = int(ceil(real(ng1) / 2) );
+            // We add one more central panel than section above.
+            centralGores++;
+            a = int(floor(real(centralGores) / 2) );
+            b = int(ceil(real(centralGores) / 2) );
 
             // we initialise the bottom end points
-            pt3 = luffCatenary[h];
-            if ( h == nbSections )
+            pt3 = luffCatenary[section];
+            if ( section == nbSections )
                 pt3 = EdgeIntersect( GAFF_EDGE,  pt3 , gaffVP );
 
-            pt4 = luffCatenary[h-1];
+            pt4 = luffCatenary[section-1];
 
             // we now compute the other points
-            for (j = 1; j <= ng1; j++)
+            for (j = 1; j <= centralGores; j++)
             {
                 pt1 = pt3;
                 pt2 = pt4;
-                pt4 = luffCatenary[h-1] + CVector3d( leechCatenary[h-1] - luffCatenary[h-1] ) * (real(j) / ng1);
+                pt4 = luffCatenary[section-1] + CVector3d( leechCatenary[section-1] - luffCatenary[section-1] ) * (real(j) / centralGores);
 
-                if ( ng1 < 4 )
+                if ( centralGores < 4 )
                 {
-                    pt3 = luffCatenary[h] + CVector3d( leechCatenary[h] - luffCatenary[h] ) * (real(j) / ng1);
-                    if ( h == nbSections )
+                    pt3 = luffCatenary[section] + CVector3d( leechCatenary[section] - luffCatenary[section] ) * (real(j) / centralGores);
+                    if ( section == nbSections )
                         pt3 = EdgeIntersect( GAFF_EDGE,  pt3 , gaffVP );
                 }
                 else
                 {
                     if ( j < a )  // before middle point
                     {
-                        pt3 = luffCatenary[h] + CVector3d( leechCatenary[h] - luffCatenary[h] ) * (real(j) / (ng1-1));
+                        pt3 = luffCatenary[section] + CVector3d( leechCatenary[section] - luffCatenary[section] ) * (real(j) / (centralGores-1));
                     }
                     else if ( j > b )  // after middle point
                     {
-                        pt3 = luffCatenary[h] + CVector3d( leechCatenary[h] - luffCatenary[h] ) * (real(j-1) / (ng1-1));
+                        pt3 = luffCatenary[section] + CVector3d( leechCatenary[section] - luffCatenary[section] ) * (real(j-1) / (centralGores-1));
                     }
                     else
                     {
-                        pt3 = luffCatenary[h] + CVector3d( leechCatenary[h] - luffCatenary[h] ) * (real(j) / ng1);
+                        pt3 = luffCatenary[section] + CVector3d( leechCatenary[section] - luffCatenary[section] ) * (real(j) / centralGores);
                     }
                 }
 
                 // we fill the 4 edges
-                lay[npanel].left.fill( pt1 , pt3 );
-                lay[npanel].right.fill( pt2 , pt4 );
-                lay[npanel].bottom.fill( pt1 , pt2 );
-                lay[npanel].top.fill( pt3 , pt4 );
+                sail[npanel].left.fill( pt1 , pt3 );
+                sail[npanel].right.fill( pt2 , pt4 );
+                sail[npanel].bottom.fill( pt1 , pt2 );
+                sail[npanel].top.fill( pt3 , pt4 );
 
-                if ( h == nbSections )
+                if ( section == nbSections )
                 {
-                    for (k = 1; k < npl-1; k++)
-                        lay[npanel].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel].left[k] , gaffVP );
+                    for (k = 1; k < sidePoints-1; k++)
+                        sail[npanel].left[k] = EdgeIntersect( GAFF_EDGE, sail[npanel].left[k] , gaffVP );
                 }
 
                 // Now we go over all the points and calculate their z
-                lay[npanel] = Zpanel(lay[npanel]);
+                sail[npanel] = Zpanel(sail[npanel]);
 
                 // We develop the current panel
-                dev[npanel] = lay[npanel].develop(ALIGN_TOP);
+                developed[npanel] = sail[npanel].develop(ALIGN_TOP);
 
                 // We add the seams and hems allowance
-                if ( h == nbSections )
-                    dev[npanel].addHems(hemsW, seamW, 0, 0);
+                if ( section == nbSections )
+                    developed[npanel].addHems(hemsW, seamW, 0, 0);
                 else
-                    dev[npanel].addHems(2*seamW, seamW, 0, 0);
+                    developed[npanel].addHems(2*seamW, seamW, 0, 0);
 
-                nps[h]++;
+                nps[section]++;
                 npanel++;
             }
         }
         else  // h = 1 middle panels of bottom section
         {
             // luff side central
-            for (j = 1; j <= (ng1 / 2); j++)
+            for (j = 1; j <= (centralGores / 2); j++)
             {
-                pt1 = luffCatenary[h] + CVector3d( leechCatenary[h] - luffCatenary[h] ) * (real(j-1) / ng1);
+                pt1 = luffCatenary[section] + CVector3d( leechCatenary[section] - luffCatenary[section] ) * (real(j-1) / centralGores);
                 pt2 = tack;
 
-                pt3 = luffCatenary[h] + CVector3d( leechCatenary[h] - luffCatenary[h] ) * (real(j) / ng1);
+                pt3 = luffCatenary[section] + CVector3d( leechCatenary[section] - luffCatenary[section] ) * (real(j) / centralGores);
                 pt4 = pt2;
 
                 ptCentre = pt3; // memorise last point on horizontal seam 1
 
-                lay[npanel].left.fill(pt1 , pt3);
-                lay[npanel].right.fill(pt2 , pt4);
-                lay[npanel].bottom.fill(pt1 , pt2);
-                lay[npanel].top.fill(pt3 , pt4);
+                sail[npanel].left.fill(pt1 , pt3);
+                sail[npanel].right.fill(pt2 , pt4);
+                sail[npanel].bottom.fill(pt1 , pt2);
+                sail[npanel].top.fill(pt3 , pt4);
 
                 // compute Z
-                lay[npanel] = Zpanel(lay[npanel]);
+                sail[npanel] = Zpanel(sail[npanel]);
 
                 // We develop the current panel
-                dev[npanel] = lay[npanel].develop(ALIGN_TOP);
+                developed[npanel] = sail[npanel].develop(ALIGN_TOP);
 
                 // We add the seams allowance
-                dev[npanel].addHems(2*seamW, seamW, 0, 0);
+                developed[npanel].addHems(2*seamW, seamW, 0, 0);
 
-                nps[h]++;
+                nps[section]++;
                 npanel++;
             }
 
@@ -1568,30 +1531,30 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
                 pt3 = ptCentre + CVector3d (ptFoot - ptCentre) * (real(j) / a);
                 pt4 = pt2;
 
-                lay[npanel].left.fill( pt1 , pt3 );
-                lay[npanel].right.fill( pt2 , pt4 );
-                lay[npanel].bottom.fill( pt1 , pt2 );
-                lay[npanel].top.fill( pt3 , pt4 );
+                sail[npanel].left.fill( pt1 , pt3 );
+                sail[npanel].right.fill( pt2 , pt4 );
+                sail[npanel].bottom.fill( pt1 , pt2 );
+                sail[npanel].top.fill( pt3 , pt4 );
 
                 if ( j == a )
                 {
-                    for (k = 0; k < lay[npanel].top.size(); k++)
-                        lay[npanel].top[k] = EdgeIntersect(FOOT_EDGE, lay[npanel].top[k], CVector3d(ptFoot - ptCentre));
+                    for (k = 0; k < sail[npanel].top.size(); k++)
+                        sail[npanel].top[k] = EdgeIntersect(FOOT_EDGE, sail[npanel].top[k], CVector3d(ptFoot - ptCentre));
                 }
 
                 // compute Z
-                lay[npanel] = Zpanel(lay[npanel]);
+                sail[npanel] = Zpanel(sail[npanel]);
 
                 // We develop the current panel
-                dev[npanel] = lay[npanel].develop(ALIGN_TOP);
+                developed[npanel] = sail[npanel].develop(ALIGN_TOP);
 
                 // We add the seams and hems allowance
                 if ( j == a )
-                    dev[npanel].addHems(seamW, footHemW, 0, 0);
+                    developed[npanel].addHems(seamW, footHemW, 0, 0);
                 else
-                    dev[npanel].addHems(seamW, seamW, 0, 0);
+                    developed[npanel].addHems(seamW, seamW, 0, 0);
 
-                nps[h]++;
+                nps[section]++;
                 npanel++;
             }
 
@@ -1603,124 +1566,124 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
                 pt3 = ptFoot + CVector3d ( ptCentre - ptFoot ) * (real(j) / a);
                 pt4 = pt2;
 
-                lay[npanel].left.fill( pt1, pt3 );
-                lay[npanel].right.fill( pt2, pt4 );
-                lay[npanel].bottom.fill( pt1, pt2 );
-                lay[npanel].top.fill( pt3, pt4 );
+                sail[npanel].left.fill( pt1, pt3 );
+                sail[npanel].right.fill( pt2, pt4 );
+                sail[npanel].bottom.fill( pt1, pt2 );
+                sail[npanel].top.fill( pt3, pt4 );
 
                 if ( j == 1 )
                 {
-                    for (k = 0; k < lay[npanel].bottom.size(); k++)
-                        lay[npanel].bottom[k] = EdgeIntersect(FOOT_EDGE, lay[npanel].bottom[k], CVector3d(ptFoot - ptCentre));
+                    for (k = 0; k < sail[npanel].bottom.size(); k++)
+                        sail[npanel].bottom[k] = EdgeIntersect(FOOT_EDGE, sail[npanel].bottom[k], CVector3d(ptFoot - ptCentre));
                 }
 
                 // compute Z
-                lay[npanel] = Zpanel(lay[npanel]);
+                sail[npanel] = Zpanel(sail[npanel]);
 
                 // We develop the current panel
-                dev[npanel] = lay[npanel].develop(ALIGN_TOP);
+                developed[npanel] = sail[npanel].develop(ALIGN_TOP);
 
                 // We add the seams and hems allowance
                 if ( j == 1 )
-                    dev[npanel].addHems(0, seamW, 0, footHemW);
+                    developed[npanel].addHems(0, seamW, 0, footHemW);
                 else
-                    dev[npanel].addHems(0, seamW, 0, 0);
+                    developed[npanel].addHems(0, seamW, 0, 0);
 
-                nps[h]++;
+                nps[section]++;
                 npanel++;
             }
 
             // leech side central
-            for (j = ng1/2 +1 ; j <= ng1 ; j++)
+            for (j = centralGores/2 +1 ; j <= centralGores ; j++)
             {
-                pt1 = luffCatenary[h] + CVector3d( leechCatenary[h] - luffCatenary[h] ) * (real(j-1) / ng1);
+                pt1 = luffCatenary[section] + CVector3d( leechCatenary[section] - luffCatenary[section] ) * (real(j-1) / centralGores);
                 pt2 = clew ;
 
-                pt3 = luffCatenary[h] + CVector3d( leechCatenary[h] - luffCatenary[h] ) * (real(j) / ng1);
+                pt3 = luffCatenary[section] + CVector3d( leechCatenary[section] - luffCatenary[section] ) * (real(j) / centralGores);
                 pt4 = pt2;
 
-                lay[npanel].left.fill( pt1, pt3 );
-                lay[npanel].right.fill( pt2, pt4 );
-                lay[npanel].bottom.fill( pt1, pt2 );
-                lay[npanel].top.fill( pt3, pt4 );
+                sail[npanel].left.fill( pt1, pt3 );
+                sail[npanel].right.fill( pt2, pt4 );
+                sail[npanel].bottom.fill( pt1, pt2 );
+                sail[npanel].top.fill( pt3, pt4 );
 
                 // compute Z
-                lay[npanel] = Zpanel(lay[npanel]);
+                sail[npanel] = Zpanel(sail[npanel]);
 
                 // We develop the current panel
-                dev[npanel] = lay[npanel].develop(ALIGN_TOP);
+                developed[npanel] = sail[npanel].develop(ALIGN_TOP);
 
                 // We add the seams allowance
-                dev[npanel].addHems(2*seamW, seamW, 0, 0);
+                developed[npanel].addHems(2*seamW, seamW, 0, 0);
 
-                nps[h]++;
+                nps[section]++;
                 npanel++;
             }
         }
 
         /* Cut the leech side panels */
-        for (j = 1; j < (nbGores - ngLuff); j++)
+        for (j = 1; j < (nbGores - luffGores); j++)
         {
-            pt1 = leechCatenary[h] + CVector3d( leechH[h] - leechCatenary[h] ) * (real(j-1) / (nbGores - ngLuff -1) );
-            if ( h == nbSections )
+            pt1 = leechCatenary[section] + CVector3d( leechH[section] - leechCatenary[section] ) * (real(j-1) / (nbGores - luffGores -1) );
+            if ( section == nbSections )
                 pt1 = EdgeIntersect( GAFF_EDGE,  pt1, gaffVP );
 
-            pt2 = leechCatenary[h-1] + CVector3d( leechH[h-1] - leechCatenary[h-1] ) * (real(j-1) / (nbGores - ngLuff -1) );
+            pt2 = leechCatenary[section-1] + CVector3d( leechH[section-1] - leechCatenary[section-1] ) * (real(j-1) / (nbGores - luffGores -1) );
 
-            pt3 = leechCatenary[h] + CVector3d( leechH[h] - leechCatenary[h] ) * (real(j) / (nbGores - ngLuff -1) );
-            if ( h == nbSections )
+            pt3 = leechCatenary[section] + CVector3d( leechH[section] - leechCatenary[section] ) * (real(j) / (nbGores - luffGores -1) );
+            if ( section == nbSections )
                 pt3 = EdgeIntersect( GAFF_EDGE,  pt3, gaffVP );
 
-            pt4 = leechCatenary[h-1] + CVector3d( leechH[h-1] - leechCatenary[h-1] ) * (real(j) / (nbGores - ngLuff -1) );
+            pt4 = leechCatenary[section-1] + CVector3d( leechH[section-1] - leechCatenary[section-1] ) * (real(j) / (nbGores - luffGores -1) );
 
-            lay[npanel].bottom.fill( pt1, pt2 );
-            lay[npanel].top.fill( pt3, pt4 );
-            lay[npanel].left.fill( pt1, pt3 );
-            lay[npanel].right.fill( pt2, pt4 );
+            sail[npanel].bottom.fill( pt1, pt2 );
+            sail[npanel].top.fill( pt3, pt4 );
+            sail[npanel].left.fill( pt1, pt3 );
+            sail[npanel].right.fill( pt2, pt4 );
 
-            if ( h == nbSections )
+            if ( section == nbSections )
             {
-                for (k = 1; k < npl -1; k++)
-                    lay[npanel].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel].left[k] , gaffVP );
+                for (k = 1; k < sidePoints -1; k++)
+                    sail[npanel].left[k] = EdgeIntersect( GAFF_EDGE, sail[npanel].left[k] , gaffVP );
             }
 
-            if ( j == nbGores - ngLuff -1)
+            if ( j == nbGores - luffGores -1)
             {
-                for (k = 1; k < npb -1; k++)
-                    lay[npanel].top[k] = EdgeIntersect( LEECH_EDGE, lay[npanel].top[k] , CVector3d(luffH[h-1]-leechH[h-1]) );
+                for (k = 1; k < seamPoints -1; k++)
+                    sail[npanel].top[k] = EdgeIntersect( LEECH_EDGE, sail[npanel].top[k] , CVector3d(luffH[section-1]-leechH[section-1]) );
             }
 
             // we compute Z
-            lay[npanel] = Zpanel(lay[npanel]);
+            sail[npanel] = Zpanel(sail[npanel]);
 
             // We develop the current panel
-            dev[npanel] = lay[npanel].develop(ALIGN_TOP);
+            developed[npanel] = sail[npanel].develop(ALIGN_TOP);
 
             // We add the seams and hems allowance
-            if ( h == nbSections )
-            {   if ( j == nbGores - ngLuff -1 )
-                    dev[npanel].addHems(hemsW, leechHemW, 0, 0);
+            if ( section == nbSections )
+            {   if ( j == nbGores - luffGores -1 )
+                    developed[npanel].addHems(hemsW, leechHemW, 0, 0);
                 else
-                    dev[npanel].addHems(hemsW, seamW, 0, 0);
+                    developed[npanel].addHems(hemsW, seamW, 0, 0);
             }
-            else if (j == nbGores - ngLuff -1)
-                dev[npanel].addHems(2*seamW, leechHemW, 0, 0);
+            else if (j == nbGores - luffGores -1)
+                developed[npanel].addHems(2*seamW, leechHemW, 0, 0);
             else
-                dev[npanel].addHems(2*seamW, seamW, 0, 0);
+                developed[npanel].addHems(2*seamW, seamW, 0, 0);
 
-            nps[h]++;
+            nps[section]++;
             npanel++;
         }
     }
 
     /* Drop the unused panels. */
-    lay.resize(npanel);
-    dev.resize(npanel);
-    flatsail = dev;
+    sail.resize(npanel);
+    developed.resize(npanel);
+    flatsail = developed;
 
     /* Prepare the displays version of the developed sail */
     dispsail = flatsail;
-    j = 0, h = nbSections, k = 0;
+    j = 0, section = nbSections, k = 0;
     v = CVector3d(0,0,0);
     xp = 0;
     xm = 0;
@@ -1728,10 +1691,10 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
 
     for (j = 0; j < npanel; j++)
     {
-        if ( k == nps[h] )
+        if ( k == nps[section] )
         {
             // decrement section and offset x
-            h--;
+            section--;
             k = 0;
             xp = xm + 2*seamW +20; // offset for next section
             v.setX(xp);
@@ -1751,7 +1714,7 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
         k++;
     }
 
-    return lay;
+    return sail;
 } /* end layout radial cut ///////////// */
 
 
@@ -1765,52 +1728,50 @@ CPanelGroup CSailWorker::LayoutRadial( CPanelGroup &flatsail, CPanelGroup &disps
  */
 CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
 {
-    /*  First create arrays p1 and p2 of points at the end of each seams
+    /*  Create the arrays of points at the left and right ends of each seam,
      *   located on the straight edge of the sail (no round)
      */
-    CPoint3d p1[MAX_PANELS], p2[MAX_PANELS];
+    CPoint3d seamLeft[MAX_PANELS], seamRight[MAX_PANELS];
 
-    /* Create two temporary sails lay and the corresponding dev */
-    CPanelGroup lay(MAX_PANELS); // 3D sail
-    CPanelGroup dev(MAX_PANELS); // developed sail
+    /* Create the 3D sail and the corresponding developed sail. */
+    CPanelGroup sail(MAX_PANELS);
+    CPanelGroup developed(MAX_PANELS);
 
     /* create number of panels */
     unsigned int npanelFoot = 1, npanel = 1;
-    unsigned int npl= lay[0].right.size();  // number of right/left points
-    unsigned int npb= lay[0].bottom.size(); // number of bottom/top points
+    // Number of right/left points.
+    unsigned int sidePoints= sail[0].right.size();
+    // Number of bottom/top points.
+    unsigned int seamPoints= sail[0].bottom.size();
 
-    unsigned int k = 0, cnt = 0;
-    bool flag = false;
+    unsigned int k = 0, tries = 0;
+    bool isLastPanel = false;
 
-    /* create arrays t1 and t2 of type of intersection
-     * respectively at points p1 on luff side and p2 on leech side
+    /* Create the arrays of the edges of the sail on which the left and right
+     * ends of each seam are.
      */
-    IntersectionType t1[MAX_PANELS], t2[MAX_PANELS];
+    IntersectionType leftEdge[MAX_PANELS], rightEdge[MAX_PANELS];
 
     /* define point ip for intersections */
     CPoint3d ip;
     /* seam Line */
-    CSubSpace seamL;
+    CSubSpace seamLine;
 
     /* create variables for the development and edge corrections */
     CPoint3d pt(0, 0, 0); // test point
 
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation(npb);
-    std::vector<CVector3d> deviaPrev(npb);
+    std::vector<CVector3d> seamDeviation(seamPoints);
+    std::vector<CVector3d> previousDeviation(seamPoints);
 
     /** Mitre Hem Width is set at twice the Seam Width. */
     real mitreHemW = 2 * seamW;
 
-    /* Other edge hem width */
-    real luffHemW = hemsW;
-    // real luffInnerHemW, footInnerHemW;
-
     /* seam 0 is on the foot of the sail ending at the clew */
-    p1[0] = clew; // initialised at clew point
-    p2[0] = clew;
-    t1[0] = FootIntersection;
-    t2[0] = MitreIntersection;
+    seamLeft[0] = clew;
+    seamRight[0] = clew;
+    leftEdge[0] = FootIntersection;
+    rightEdge[0] = MitreIntersection;
 
     /* Distances from the clew along the foot. The luff extends past the tack
      * if the angle at the tack is obtuse, so the foot panels end either at the
@@ -1831,50 +1792,50 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
     for ( npanel = 1 ; npanel < (MAX_PANELS / 2) -1 ; npanel++ )
     {
         // Current excess of width.
-        real exc = 0;
+        real excess = 0;
         // Distance to the next seam.
         real step = clothW - seamW;
-        cnt = 0;
+        tries = 0;
 
         /* Loop for optimising the seam position to fit cloth width */
         do
         {
-            cnt++;
+            tries++;
 
             // Move base point along the foot.
-            const real prevDist = CVector3d::dotProduct(clew - p1[npanel-1], footU);
-            flag = prevDist + step >= footEnd;
-            if ( flag )
+            const real prevDist = CVector3d::dotProduct(clew - seamLeft[npanel-1], footU);
+            isLastPanel = prevDist + step >= footEnd;
+            if ( isLastPanel )
                 step = footEnd - prevDist;
             else if ( avoidLuff && prevDist < luffStart && prevDist + step > luffStart )
                 step = luffStart - prevDist;
 
-            pt = p1[npanel-1] - step * footU;
-            seamL = CSubSpace::line( pt , footVP );
+            pt = seamLeft[npanel-1] - step * footU;
+            seamLine = CSubSpace::line( pt , footVP );
 
-            if ( flag )
+            if ( isLastPanel )
             {
                 // Last panel.
-                if (t1[npanel-1] == LuffIntersection)
+                if (leftEdge[npanel-1] == LuffIntersection)
                 {
-                    p1[npanel] = mitreLuffPt;
-                    t1[npanel] = LuffIntersection;
+                    seamLeft[npanel] = mitreLuffPt;
+                    leftEdge[npanel] = LuffIntersection;
                 }
                 else
                 {
-                    p1[npanel] = tack;
-                    t1[npanel] = FootIntersection;
+                    seamLeft[npanel] = tack;
+                    leftEdge[npanel] = FootIntersection;
                 }
 
-                if (t2[npanel-1] == MitreIntersection)
+                if (rightEdge[npanel-1] == MitreIntersection)
                 {
-                    p2[npanel] = mitreLuffPt;
-                    t2[npanel] = MitreIntersection;
+                    seamRight[npanel] = mitreLuffPt;
+                    rightEdge[npanel] = MitreIntersection;
                 }
                 else
                 {
-                    p2[npanel] = tack;
-                    t2[npanel] = LuffIntersection;
+                    seamRight[npanel] = tack;
+                    rightEdge[npanel] = LuffIntersection;
                 }
             }
             else
@@ -1882,124 +1843,124 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                 // Normal panel.
                 if (prevDist + step <= tackDist + EPS_DISTANCE)
                 {
-                    p1[npanel] = seamL.intersectionPoint(footLine, "seam and foot");
-                    t1[npanel] = FootIntersection;
+                    seamLeft[npanel] = seamLine.intersectionPoint(footLine, "seam and foot");
+                    leftEdge[npanel] = FootIntersection;
                 }
                 else
                 {
-                    p1[npanel] = seamL.intersectionPoint(luffLine, "seam and luff");
-                    t1[npanel] = LuffIntersection;
+                    seamLeft[npanel] = seamLine.intersectionPoint(luffLine, "seam and luff");
+                    leftEdge[npanel] = LuffIntersection;
                 }
 
-                p2[npanel] = seamL.intersectionPoint(mitreLine, "seam and mitre");
-                if (CVector3d::dotProduct(p2[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE)
+                seamRight[npanel] = seamLine.intersectionPoint(mitreLine, "seam and mitre");
+                if (CVector3d::dotProduct(seamRight[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE)
                 {
-                    t2[npanel] = LuffIntersection;
-                    p2[npanel] = seamL.intersectionPoint(luffLine, "seam and luff");
+                    rightEdge[npanel] = LuffIntersection;
+                    seamRight[npanel] = seamLine.intersectionPoint(luffLine, "seam and luff");
                 }
                 else
                 {
-                    t2[npanel] = MitreIntersection;
+                    rightEdge[npanel] = MitreIntersection;
                 }
             }
 
             // fill right side points
-            if (t2[npanel-1] == LuffIntersection && t2[npanel] == LuffIntersection)
+            if (rightEdge[npanel-1] == LuffIntersection && rightEdge[npanel] == LuffIntersection)
             {
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LUFF_EDGE, footVP);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LUFF_EDGE, footVP);
             }
-            else if (t2[npanel-1] == MitreIntersection && t2[npanel] == LuffIntersection)
+            else if (rightEdge[npanel-1] == MitreIntersection && rightEdge[npanel] == LuffIntersection)
             {
-                lay[npanel-1].right.fill(p2[npanel-1] , mitreLuffPt, p2[npanel]);
+                sail[npanel-1].right.fill(seamRight[npanel-1] , mitreLuffPt, seamRight[npanel]);
 
-                for (k = npl/2 +1 ; k<npl ; k++)
-                    lay[npanel-1].right[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].right[k], footVP);
+                for (k = sidePoints/2 +1 ; k<sidePoints ; k++)
+                    sail[npanel-1].right[k] = EdgeIntersect( LUFF_EDGE, sail[npanel-1].right[k], footVP);
             }
             else
             { // std::cout <<  "CSailWorker::LayoutMitre full mitre" << std::endl;
-                lay[npanel-1].right.fill(p2[npanel-1], p2[npanel]);
+                sail[npanel-1].right.fill(seamRight[npanel-1], seamRight[npanel]);
             }
 
             // Fill left side points. Points on the luff are moved along the foot
             // as the luff can be close to parallel to the seam.
-            if (t1[npanel-1] == LuffIntersection)
+            if (leftEdge[npanel-1] == LuffIntersection)
             {
-                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, footV);
-                if ( flag )
-                    lay[npanel-1].left[npl-1] = mitreLuffPt;
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, footV);
+                if ( isLastPanel )
+                    sail[npanel-1].left[sidePoints-1] = mitreLuffPt;
             }
-            else if (t1[npanel] == LuffIntersection)
+            else if (leftEdge[npanel] == LuffIntersection)
             {
-                lay[npanel-1].left.fill(p1[npanel-1] , tack , p1[npanel]);
-                for (k = 0 ; k < npl/2 ; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, lay[npanel-1].left[k], footVP);
-                for (k = npl/2 +1 ; k < npl ; k++)
-                    lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], footV);
+                sail[npanel-1].left.fill(seamLeft[npanel-1] , tack , seamLeft[npanel]);
+                for (k = 0 ; k < sidePoints/2 ; k++)
+                    sail[npanel-1].left[k] = EdgeIntersect( FOOT_EDGE, sail[npanel-1].left[k], footVP);
+                for (k = sidePoints/2 +1 ; k < sidePoints ; k++)
+                    sail[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, sail[npanel-1].left[k], footV);
             }
             else
             {
-                fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], FOOT_EDGE, footVP);
+                fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], FOOT_EDGE, footVP);
             }
 
             // fill the intermediate points of bottom side
-            lay[npanel-1].bottom.fill(lay[npanel-1].left[0] , lay[npanel-1].right[0]);
+            sail[npanel-1].bottom.fill(sail[npanel-1].left[0] , sail[npanel-1].right[0]);
 
             // fill the intermediate points of top side on seam
-            lay[npanel-1].top.fill(lay[npanel-1].left[npl-1] , lay[npanel-1].right[npl-1]);
-            if ( flag && t1[npanel] == FootIntersection && t2[npanel] == MitreIntersection )
+            sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1] , sail[npanel-1].right[sidePoints-1]);
+            if ( isLastPanel && leftEdge[npanel] == FootIntersection && rightEdge[npanel] == MitreIntersection )
             {
-                for (k = 0 ; k < npb ; k++)
-                    lay[npanel-1].top[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].top[k] , footV);
+                for (k = 0 ; k < seamPoints ; k++)
+                    sail[npanel-1].top[k] = EdgeIntersect( LUFF_EDGE, sail[npanel-1].top[k] , footV);
             }
 
             /* Go over all the points of the foot panel and calculate their z */
-            lay[npanel-1] = Zpanel(lay[npanel-1]);
+            sail[npanel-1] = Zpanel(sail[npanel-1]);
 
             /* Now we develop the current foot panel */
             if ( npanel == 1 )
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
+                developed[npanel-1] = sail[npanel-1].develop(ALIGN_TOP);
             else
-                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
+                developed[npanel-1] = developNextPanel(sail[npanel-1], previousDeviation);
 
             /* Straighten the top edge, except if this is the last panel. */
-            if ( flag == false )
-                deviation = straightenTopEdge(dev[npanel-1]);
+            if ( !isLastPanel )
+                seamDeviation = straightenTopEdge(developed[npanel-1]);
 
             /* Width of the last panel. It does not include the corners of hems,
              * which can extend far from the panel.
              */
-            const real lastPanelW = dev[npanel-1].boundingRect().height() + luffHemW;
+            const real lastPanelW = developed[npanel-1].boundingRect().height() + hemsW;
 
             /* Add the seam and hems allowance to the foot panels */
-            const real lowerHemW = t1[npanel-1] == LuffIntersection ? luffHemW : footHemW;
-            const real upperHemW = t1[npanel] == LuffIntersection ? luffHemW : footHemW;
-            if ( flag == true )
-                dev[npanel-1].add6Hems( lowerHemW, upperHemW, luffHemW, 0, 0, 0 );
+            const real lowerHemW = leftEdge[npanel-1] == LuffIntersection ? hemsW : footHemW;
+            const real upperHemW = leftEdge[npanel] == LuffIntersection ? hemsW : footHemW;
+            if ( isLastPanel )
+                developed[npanel-1].add6Hems( lowerHemW, upperHemW, hemsW, 0, 0, 0 );
             else {
-                if (t2[npanel-1] == LuffIntersection && t2[npanel] == LuffIntersection)
-                    dev[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, luffHemW, luffHemW, 0 );
-                else if (t2[npanel-1] == MitreIntersection && t2[npanel] != MitreIntersection)
-                    dev[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, luffHemW, 0, 0 );
+                if (rightEdge[npanel-1] == LuffIntersection && rightEdge[npanel] == LuffIntersection)
+                    developed[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, hemsW, hemsW, 0 );
+                else if (rightEdge[npanel-1] == MitreIntersection && rightEdge[npanel] != MitreIntersection)
+                    developed[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, hemsW, 0, 0 );
                 else
-                    dev[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, 0, 0, 0 );
+                    developed[npanel-1].add6Hems( lowerHemW, upperHemW, seamW, 0, 0, 0 );
 
             }
             /* Check the width of developed foot panel. */
-            exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
+            excess = (isLastPanel ? lastPanelW : developed[npanel-1].boundingRect().height()) - clothW;
 
             // If the last panel is too wide, split it.
-            step = flag ? step / 2 : reduceStep(step, exc);
+            step = isLastPanel ? step / 2 : reduceStep(step, excess);
         }
-        while ( exc > 0 && cnt < 9 );
+        while ( excess > 0 && tries < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
 
-        deviaPrev = deviation;
+        previousDeviation = seamDeviation;
 
         /* Now we reposition the developed panel such that bottom left is X=0 Y=0 */
-        dev[npanel-1].reframe();
+        developed[npanel-1].reframe();
 
         /* check if peak has been reached to break off */
-        if ( flag == true )
+        if ( isLastPanel )
             break;
     } /* Loop FOR next foot panel seam /////////// */
 
@@ -2008,194 +1969,195 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
     if (npanel == MAX_PANELS/2 -1)
         throw layout_error("CSailWorker::LayoutMitre -5 : Foot got to MAX_PANELS/2 without reaching tack, do increase cloth width.");
 
-    p1[npanel] = clew; // re-initialising at clew point
-    p2[npanel] = clew;
-    t1[npanel] = MitreIntersection;
-    t2[npanel] = LeechIntersection;
+    seamLeft[npanel] = clew;
+    seamRight[npanel] = clew;
+    leftEdge[npanel] = MitreIntersection;
+    rightEdge[npanel] = LeechIntersection;
 
     /** Then lay the leech panels perpendicular to the leech,
      *  starting from clew and moving upwards to the peak.  */
 
-    flag = false;
+    isLastPanel = false;
     for ( npanel = npanel +1 ; npanel < MAX_PANELS -1 ; npanel++ )
     {
         // Current excess of width.
-        real exc = 0;
+        real excess = 0;
         // Distance to the next seam.
         real step = clothW - seamW;
-        cnt = 0; // reset counter of iterations
+        tries = 0;
 
         /* Loop for optimising the seam position to fit cloth width */
         do
         {
-            cnt++;
-            flag = false;
-            p2[npanel] = p2[npanel-1] + step * leechV.normalized();
-            t2[npanel] = LeechIntersection;
-            seamL = CSubSpace::line(p2[npanel] , leechVP);
+            tries++;
+            isLastPanel = false;
+            seamRight[npanel] = seamRight[npanel-1] + step * leechV.normalized();
+            rightEdge[npanel] = LeechIntersection;
+            seamLine = CSubSpace::line(seamRight[npanel] , leechVP);
 
-            if (CVector3d::dotProduct(p2[npanel] - peak, leechV) >= 0)
+            if (CVector3d::dotProduct(seamRight[npanel] - peak, leechV) >= 0)
             {
                 // We are above peak, stop last panel.
-                step = CVector3d(peak - p2[npanel-1]).length();
-                flag = true;
-                p2[npanel] = peak;
+                step = CVector3d(peak - seamRight[npanel-1]).length();
+                isLastPanel = true;
+                seamRight[npanel] = peak;
 
-                // check on which side of the sail the previous point p1 is located
-                if ( t1[npanel-1] == MitreIntersection )
+                // Check on which side of the sail the previous seam ends.
+                if ( leftEdge[npanel-1] == MitreIntersection )
                 { // previous seam on mitre
-                    p1[npanel] = head;
-                    t1[npanel] = LuffIntersection;
+                    seamLeft[npanel] = head;
+                    leftEdge[npanel] = LuffIntersection;
                     // left points on mitrePt-head
-                    lay[npanel-1].left.fill(p1[npanel-1] , mitreLuffPt , p1[npanel]);
+                    sail[npanel-1].left.fill(seamLeft[npanel-1] , mitreLuffPt , seamLeft[npanel]);
 
-                    for (k = npl/2 +1 ; k < npl ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k], leechVP);
+                    for (k = sidePoints/2 +1 ; k < sidePoints ; k++)
+                        sail[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, sail[npanel-1].left[k], leechVP);
                 }
-                else if ( t1[npanel-1] == LuffIntersection )
+                else if ( leftEdge[npanel-1] == LuffIntersection )
                 { // left points on luff
-                    p1[npanel] = head;
-                    t1[npanel] = LuffIntersection;
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, leechVP);
+                    seamLeft[npanel] = head;
+                    leftEdge[npanel] = LuffIntersection;
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, leechVP);
                 }
                 else
                 { // left points on gaff
-                    p1[npanel] = peak;
-                    t1[npanel] = GaffIntersection;
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
-                    for (k = 0 ; k < npl-1 ; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].left[k], leechVP);
+                    seamLeft[npanel] = peak;
+                    leftEdge[npanel] = GaffIntersection;
+                    sail[npanel-1].left.fill(seamLeft[npanel-1] , seamLeft[npanel]);
+                    for (k = 0 ; k < sidePoints-1 ; k++)
+                        sail[npanel-1].left[k] = EdgeIntersect( GAFF_EDGE, sail[npanel-1].left[k], leechVP);
                 }
 
                 // Fill right points on leech.
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, leechVP);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LEECH_EDGE, leechVP);
 
                 // fill bottom points
-                lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
+                sail[npanel-1].bottom.fill(sail[npanel-1].left[0], sail[npanel-1].right[0]);
 
                 // fill top  points
-                lay[npanel-1].top.fill(lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1]);
+                sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1]);
 
-                if ( t1[npanel] < GaffIntersection ) // move all top points to gaff curve
+                // Move all top points to gaff curve.
+                if ( leftEdge[npanel] < GaffIntersection )
                 {
-                    for (k = 1 ; k < npb-1 ; k++)
-                        lay[npanel-1].top[k] = EdgeIntersect( GAFF_EDGE, lay[npanel-1].top[k], CVector3d (head.y()-peak.y() , peak.x()-head.x() , 0));
+                    for (k = 1 ; k < seamPoints-1 ; k++)
+                        sail[npanel-1].top[k] = EdgeIntersect( GAFF_EDGE, sail[npanel-1].top[k], CVector3d (head.y()-peak.y() , peak.x()-head.x() , 0));
                 }
             }
             else // normal panel //////
             {
                 /* find position of luff/seam intersection relative to tack and head
                  * the case when the intersection is not a point needs to be handled */
-                ip = seamL.intersectionPoint(mitreLine, "seam and mitre");
+                ip = seamLine.intersectionPoint(mitreLine, "seam and mitre");
 
                 if (CVector3d::dotProduct(ip - mitreLuffPt, mitreV) <= 0)
                 { // seam intersects mitre
-                    p1[npanel] = ip;
-                    t1[npanel] = MitreIntersection;
+                    seamLeft[npanel] = ip;
+                    leftEdge[npanel] = MitreIntersection;
                 }
                 else
                 {
-                    ip = seamL.intersectionPoint(luffLine, "seam and luff");
+                    ip = seamLine.intersectionPoint(luffLine, "seam and luff");
 
                     if (CVector3d::dotProduct(ip - head, luffV) > 0)
                     { // seam intersects gaff
-                        p1[npanel] = seamL.intersectionPoint(gaffLine, "seam and gaff");
-                        t1[npanel] = GaffIntersection;
+                        seamLeft[npanel] = seamLine.intersectionPoint(gaffLine, "seam and gaff");
+                        leftEdge[npanel] = GaffIntersection;
                     }
                     else
                     { // seam intersects luff
-                        p1[npanel] = ip;
-                        t1[npanel] = LuffIntersection;
+                        seamLeft[npanel] = ip;
+                        leftEdge[npanel] = LuffIntersection;
                     }
                 }
 
                 /* We now add intermediate points on all sides of the normal panel */
 
                 /* Below is the code for the left side depending
-                 *  on t1 for the top side and bottom side
+                 *  on leftEdge for the top side and bottom side
                  */
-                if ( t1[npanel-1] == LuffIntersection && t1[npanel] == LuffIntersection )
+                if ( leftEdge[npanel-1] == LuffIntersection && leftEdge[npanel] == LuffIntersection )
                 {
                     // Full luff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, leechVP);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, leechVP);
                 }
-                else if ( t1[npanel-1] == GaffIntersection && t1[npanel] == GaffIntersection )
+                else if ( leftEdge[npanel-1] == GaffIntersection && leftEdge[npanel] == GaffIntersection )
                 {
                     // Full gaff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], GAFF_EDGE, leechVP);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], GAFF_EDGE, leechVP);
                 }
-                else if ( t1[npanel-1] == LuffIntersection && t1[npanel] == GaffIntersection )
+                else if ( leftEdge[npanel-1] == LuffIntersection && leftEdge[npanel] == GaffIntersection )
                 {
                     // Luff-head-gaff.
-                    fillSide(lay[npanel-1].left, p1[npanel-1], head, p1[npanel], LUFF_EDGE, GAFF_EDGE, leechVP);
+                    fillSide(sail[npanel-1].left, seamLeft[npanel-1], head, seamLeft[npanel], LUFF_EDGE, GAFF_EDGE, leechVP);
                 }
-                else if ( t1[npanel-1] == MitreIntersection && t1[npanel] == LuffIntersection )
+                else if ( leftEdge[npanel-1] == MitreIntersection && leftEdge[npanel] == LuffIntersection )
                 { // mitre-luff
-                    lay[npanel-1].left.fill(p1[npanel-1] , mitreLuffPt , p1[npanel]);
-                    for (k = 0 ; k < npl/2 ; k++)
-                        lay[npanel-1].left[k] = MitreIntersect(lay[npanel-1].left[k] , leechVP);
-                    for (k=npl/2+1; k<npl; k++)
-                        lay[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, lay[npanel-1].left[k] , leechVP);
+                    sail[npanel-1].left.fill(seamLeft[npanel-1] , mitreLuffPt , seamLeft[npanel]);
+                    for (k = 0 ; k < sidePoints/2 ; k++)
+                        sail[npanel-1].left[k] = MitreIntersect(sail[npanel-1].left[k] , leechVP);
+                    for (k=sidePoints/2+1; k<sidePoints; k++)
+                        sail[npanel-1].left[k] = EdgeIntersect( LUFF_EDGE, sail[npanel-1].left[k] , leechVP);
                 }
                 else
                 { // full mitre
-                    lay[npanel-1].left.fill(p1[npanel-1] , p1[npanel]);
+                    sail[npanel-1].left.fill(seamLeft[npanel-1] , seamLeft[npanel]);
                 }
 
                 // Fill the intermediate points of the right side.
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LEECH_EDGE, leechVP);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LEECH_EDGE, leechVP);
 
                 // Fill the intermediate points of the top side of the leech panel
-                lay[npanel-1].top.fill(lay[npanel-1].left[npl-1] , lay[npanel-1].right[npl-1]);
+                sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1] , sail[npanel-1].right[sidePoints-1]);
 
                 // Fill the intermediate points of the bottom side of leech panel
-                lay[npanel-1].bottom.fill(lay[npanel-1].left[0] , lay[npanel-1].right[0]);
+                sail[npanel-1].bottom.fill(sail[npanel-1].left[0] , sail[npanel-1].right[0]);
 
             } /* end else normal panel //////////////  */
 
             /* Now we go over all the points of the leech panel and calculate their z */
-            lay[npanel-1] = Zpanel(lay[npanel-1]);
+            sail[npanel-1] = Zpanel(sail[npanel-1]);
 
             /* Now we develop the current leech panel */
             if ( npanel == npanelFoot +1 )
-                dev[npanel-1] = lay[npanel-1].develop(ALIGN_TOP);
+                developed[npanel-1] = sail[npanel-1].develop(ALIGN_TOP);
             else
-                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
+                developed[npanel-1] = developNextPanel(sail[npanel-1], previousDeviation);
 
             /* Straighten the top edge, except if this is the last panel. */
-            if ( flag == false )
-                deviation = straightenTopEdge(dev[npanel-1]);
+            if ( !isLastPanel )
+                seamDeviation = straightenTopEdge(developed[npanel-1]);
 
             /* Width of the last panel, without the corners of hems. */
-            const real lastPanelW = dev[npanel-1].boundingRect().height() + hemsW;
+            const real lastPanelW = developed[npanel-1].boundingRect().height() + hemsW;
 
             /* Add the seam and hems allowance to leech panels */
-            if ( flag == true )
-                dev[npanel-1].add6Hems( t1[npanel-1] == MitreIntersection ? mitreHemW : hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
+            if ( isLastPanel )
+                developed[npanel-1].add6Hems( leftEdge[npanel-1] == MitreIntersection ? mitreHemW : hemsW, hemsW, hemsW, leechHemW, leechHemW, 0 );
             else {
-                if ( t1[npanel-1] < 5 && t1[npanel] < 5 )
-                    dev[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
-                else if ( t1[npanel-1] == 5 && t1[npanel] < 5 )
-                    dev[npanel-1].add6Hems( mitreHemW, hemsW, seamW, leechHemW, leechHemW, 0 );
+                if ( leftEdge[npanel-1] < 5 && leftEdge[npanel] < 5 )
+                    developed[npanel-1].add6Hems( hemsW, hemsW, seamW, leechHemW, leechHemW, 0 );
+                else if ( leftEdge[npanel-1] == 5 && leftEdge[npanel] < 5 )
+                    developed[npanel-1].add6Hems( mitreHemW, hemsW, seamW, leechHemW, leechHemW, 0 );
                 else
-                     dev[npanel-1].add6Hems( mitreHemW, mitreHemW, seamW, leechHemW, leechHemW, 0 );
+                     developed[npanel-1].add6Hems( mitreHemW, mitreHemW, seamW, leechHemW, leechHemW, 0 );
            }
             /* Check the width of developed leech panel. */
-            exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
+            excess = (isLastPanel ? lastPanelW : developed[npanel-1].boundingRect().height()) - clothW;
 
             // If the last panel is too wide, split it.
-            step = flag ? step / 2 : reduceStep(step, exc);
+            step = isLastPanel ? step / 2 : reduceStep(step, excess);
         }
-        while ( exc > 0 && cnt < 9 );
+        while ( excess > 0 && tries < 9 );
         /* loop as long the excess of width is positive AND counter < 9 */
 
-        deviaPrev = deviation;
+        previousDeviation = seamDeviation;
 
         /* Now we reposition the developed panel such that bottom left is X=0 Y=0 */
-        dev[npanel-1].reframe();
+        developed[npanel-1].reframe();
 
         /* check if peak has been reached to break off */
-        if ( flag == true )
+        if ( isLastPanel )
             break;
     } /* loop FOR next seam of leech panels */
 
@@ -2203,13 +2165,13 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
         throw layout_error("CSailWorker::LayoutMitre -3 : Leech got to MAX_PANELS without reaching head, you need to increase cloth width ");
 
     /* Drop the unused panels. */
-    lay.resize(npanel);
-    dev.resize(npanel);
-    flatsail = dev;
+    sail.resize(npanel);
+    developed.resize(npanel);
+    flatsail = developed;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 10);
 
-    return lay;
+    return sail;
 } /* end layoutMitre cut //////////////////// */
 
 
@@ -2224,140 +2186,134 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
 
 CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &dispsail ) const
 {
-    /*  First create arrays p1 and p2 of points at the end of each seams
+    /*  Create the arrays of points at the left and right ends of each seam,
      *   located on the straight edge of the sail (no round)
      */
-    CPoint3d p1[MAX_PANELS], p2[MAX_PANELS];
+    CPoint3d seamLeft[MAX_PANELS], seamRight[MAX_PANELS];
 
-    /* Create two temporary sails lay and the corresponding dev */
-    CPanelGroup lay(MAX_PANELS); // 3D sail
-    CPanelGroup dev(MAX_PANELS); // developed sail
+    /* Create the 3D sail and the corresponding developed sail. */
+    CPanelGroup sail(MAX_PANELS);
+    CPanelGroup developed(MAX_PANELS);
 
     /* create number of panels */
     unsigned int npanelFoot = 1, npanel = 1;
-    unsigned int npl = lay[0].right.size();  // number of right/left points
-    unsigned int npb = lay[0].bottom.size(); // number of bottom/top points
+    // Number of right/left points.
+    unsigned int sidePoints = sail[0].right.size();
+    // Number of bottom/top points.
+    unsigned int seamPoints = sail[0].bottom.size();
 
-    unsigned int k = 0, cnt = 0, cntMax = 9;
-    bool flag = false;
+    unsigned int k = 0, tries = 0, maxTries = 9;
+    bool isLastPanel = false;
 
-    /* create arrays t1 and t2 of type of intersection
-     * respectively at points p1 on luff side and p2 on leech side
-     */
-    IntersectionType t1[MAX_PANELS], t2[MAX_PANELS];
+    /* Create the array of the edges of the sail on which the right end of each seam is. */
+    IntersectionType rightEdge[MAX_PANELS];
 
     /* define seam line */
-    CSubSpace seamL;
+    CSubSpace seamLine;
 
     /* create variables for the development and edge corrections */
     CPoint3d pt(0, 0, 0); // test point
 
     /* create variable for edge correction */
-    std::vector<CVector3d> deviation(npb);
-    std::vector<CVector3d> deviaPrev(npb);
+    std::vector<CVector3d> seamDeviation(seamPoints);
+    std::vector<CVector3d> previousDeviation(seamPoints);
 
     /** Mitre Hem Width is set at twice the Seam Width. */
     real mitreHemW = 2 * seamW;
 
-    /* Other edge hem */
-    real luffHemW = hemsW;
-    // real luffInnerHemW, footInnerHemW;
-
     /** Start by laying the foot panels parallel to the foot,
      *  from the foot upward toward the mitre */
 
-    p1[0] = tack; // initialised at clew point
-    p2[0] = clew; // initialised at tack point
-    t1[0] = LuffIntersection;
-    t2[0] = MitreIntersection;
+    seamLeft[0] = tack;
+    seamRight[0] = clew;
+    rightEdge[0] = MitreIntersection;
 
     for ( npanel = 1; npanel < MAX_PANELS/2-1; npanel++ )
     {
         // std::cout << " ----- FOR LOOP foot npanel = " << npanel << std::endl;
         // Current excess of width.
-        real exc = 0;
+        real excess = 0;
         // Distance to the next seam.
         real step = clothW - seamW;
-        cnt = 0; // reset counter
+        tries = 0;
 
         /* begin the loop for optimising the seam position to fit cloth width */
         do {
-            cnt++;
-            flag = false;
+            tries++;
+            isLastPanel = false;
 
             // Move base point perpendicular to foot.
-            pt = p1[npanel-1] + step * footVP.normalized();
-            seamL = CSubSpace::line( pt, footV );
+            pt = seamLeft[npanel-1] + step * footVP.normalized();
+            seamLine = CSubSpace::line( pt, footV );
 
             // find intersection on luff and mitre
-            p1[npanel] = seamL.intersectionPoint(luffLine, "seam and luff");
-            t1[npanel] = LuffIntersection;
+            seamLeft[npanel] = seamLine.intersectionPoint(luffLine, "seam and luff");
 
-            p2[npanel] = seamL.intersectionPoint(mitreLine, "seam and mitre");
-            t1[npanel] = MitreIntersection;
+            seamRight[npanel] = seamLine.intersectionPoint(mitreLine, "seam and mitre");
+            rightEdge[npanel] = MitreIntersection;
 
             // Check if top seam is past luff mitre point.
-            if (CVector3d::dotProduct(p2[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE) {
+            if (CVector3d::dotProduct(seamRight[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE) {
                 // Last foot panel is meeting Mitre luff point.
-                step = CVector3d::dotProduct(mitreLuffPt - p1[npanel-1], footVP.normalized());
-                p1[npanel] = mitreLuffPt;
-                p2[npanel] = p2[npanel-1]; // new top edge on mitre
-                // old code p2[npanel] = mitreLuffPt;
-                t2[npanel] = LuffIntersection;
-                flag = true; // set to get out of FOR loop
+                step = CVector3d::dotProduct(mitreLuffPt - seamLeft[npanel-1], footVP.normalized());
+                seamLeft[npanel] = mitreLuffPt;
+                // New top edge on mitre.
+                seamRight[npanel] = seamRight[npanel-1];
+                rightEdge[npanel] = LuffIntersection;
+                isLastPanel = true;
             }
 
             // fill right side points which are all on mitre
-            lay[npanel-1].right.fill( p2[npanel-1], p2[npanel] );
-            for ( k = 0; k < npl; k++ )
-                lay[npanel-1].right[k] = MitreIntersect( lay[npanel-1].right[k], footV );
+            sail[npanel-1].right.fill( seamRight[npanel-1], seamRight[npanel] );
+            for ( k = 0; k < sidePoints; k++ )
+                sail[npanel-1].right[k] = MitreIntersect( sail[npanel-1].right[k], footV );
 
             // Fill left side points which are all on luff.
-            fillSide(lay[npanel-1].left, p1[npanel-1], p1[npanel], LUFF_EDGE, footV);
+            fillSide(sail[npanel-1].left, seamLeft[npanel-1], seamLeft[npanel], LUFF_EDGE, footV);
 
             // fill bottom points
-            lay[npanel-1].bottom.fill( lay[npanel-1].left[0], lay[npanel-1].right[0] );
+            sail[npanel-1].bottom.fill( sail[npanel-1].left[0], sail[npanel-1].right[0] );
             if ( npanel == 1 ) {
                 // bottom is on the foot
-                for ( k = 0; k < npb; k++ )
-                    lay[npanel-1].bottom[k] = EdgeIntersect( FOOT_EDGE,lay[npanel-1].bottom[k], footVP );
+                for ( k = 0; k < seamPoints; k++ )
+                    sail[npanel-1].bottom[k] = EdgeIntersect( FOOT_EDGE,sail[npanel-1].bottom[k], footVP );
             }
 
             // fill top side points on seam
-            lay[npanel-1].top.fill( lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1] );
+            sail[npanel-1].top.fill( sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1] );
 
             /* Now we go over all the points and calculate their Z */
-            lay[npanel-1] = Zpanel(lay[npanel-1]);
+            sail[npanel-1] = Zpanel(sail[npanel-1]);
 
             /* Now we develop the current panel. The top of the last panel is on the
              * mitre, so it cannot be used to align the panel.
              */
             if ( npanel == 1 )
-                dev[npanel-1] = lay[npanel-1].develop(flag ? ALIGN_BOTTOM : ALIGN_TOP);
+                developed[npanel-1] = sail[npanel-1].develop(isLastPanel ? ALIGN_BOTTOM : ALIGN_TOP);
             else
-                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
+                developed[npanel-1] = developNextPanel(sail[npanel-1], previousDeviation);
 
             /* Straighten the top edge, except if this is the last panel. */
-            if ( flag == false )
-                deviation = straightenTopEdge(dev[npanel-1]);
+            if ( !isLastPanel )
+                seamDeviation = straightenTopEdge(developed[npanel-1]);
 
             /* Now we add the seam and hems allowance to the foot panels */
             const real bottomHemW = npanel == 1 ? footHemW : 0;
 
             /* Width of the last panel, without the corners of hems. */
-            const real lastPanelW = dev[npanel-1].boundingRect().height() + mitreHemW + bottomHemW;
+            const real lastPanelW = developed[npanel-1].boundingRect().height() + mitreHemW + bottomHemW;
 
-            if ( flag == true )
+            if ( isLastPanel )
                 // Last foot section panel.
-                dev[npanel-1].add6Hems( luffHemW, luffHemW, mitreHemW, mitreHemW, 1.5*mitreHemW, bottomHemW );
+                developed[npanel-1].add6Hems( hemsW, hemsW, mitreHemW, mitreHemW, 1.5*mitreHemW, bottomHemW );
             else
-                dev[npanel-1].add6Hems( luffHemW, luffHemW, seamW, mitreHemW, mitreHemW, bottomHemW );
+                developed[npanel-1].add6Hems( hemsW, hemsW, seamW, mitreHemW, mitreHemW, bottomHemW );
 
             /* Now we check the width of developed panel */
-            exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
+            excess = (isLastPanel ? lastPanelW : developed[npanel-1].boundingRect().height()) - clothW;
 
             // If the last panel is too wide, split it.
-            step = flag ? step / 2 : reduceStep(step, exc);
+            step = isLastPanel ? step / 2 : reduceStep(step, excess);
 
             /* If the foot round is as deep as the cloth, the first seam joins
              * the tack and the clew.
@@ -2365,19 +2321,19 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
             if ( npanel == 1 )
                 step = std::max(step, real(0));
 
-            if (cnt == cntMax)
-                std::cout << "CSailcorker::LayoutMitre2  Foot panel " << npanel << " may be wider than cloth by " << exc << "mm." << std::endl;
+            if (tries == maxTries)
+                std::cout << "CSailcorker::LayoutMitre2  Foot panel " << npanel << " may be wider than cloth by " << excess << "mm." << std::endl;
         }
-        while ( exc > 0 && cnt < cntMax );
+        while ( excess > 0 && tries < maxTries );
         /* Loop DO as long as the excess of width is positive  AND counter <9 */
 
-         deviaPrev = deviation;
+         previousDeviation = seamDeviation;
 
         /* Reposition the developed panel such that bottom left is X=0 Y=0 */
-        dev[npanel-1].reframe();
+        developed[npanel-1].reframe();
 
         /* Check if peak has been reached to break off */
-        if ( flag == true )
+        if ( isLastPanel )
             break;
     }  /* Loop FOR next seam */
 
@@ -2389,135 +2345,133 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
     /** Continue by laying the leech panels parallel to the leech,
      *  from the leech toward the luff intersection with the mitre. */
 
-    p1[npanel] = clew; // re-initialising at clew point.
-    p2[npanel] = peak; // initialise at the peak.
-    t1[npanel] = MitreIntersection;
-    t2[npanel] = GaffIntersection;
-    flag = false;
+    seamLeft[npanel] = clew;
+    seamRight[npanel] = peak;
+    rightEdge[npanel] = GaffIntersection;
+    isLastPanel = false;
 
     for (npanel = npanelFoot+1; npanel < MAX_PANELS-1; npanel++)
     {
         // printf(" ----- FOR panel = %d \n" , npanel);
         // Current excess of width.
-        real exc = 0;
+        real excess = 0;
         // Distance to the next seam.
         real step = clothW - seamW;
-        cnt = 0; // reset loop counter
+        tries = 0;
 
         /* begin the loop for optimising the seam position to fit cloth width */
         do {
-            cnt++;
-            flag = false;
+            tries++;
+            isLastPanel = false;
 
             /* Determine width of Panel Perpendicular to Leech side. */
-            pt = p1[npanel-1] + step * leechVP.normalized();
-            seamL = CSubSpace::line(pt, leechV);
+            pt = seamLeft[npanel-1] + step * leechVP.normalized();
+            seamLine = CSubSpace::line(pt, leechV);
 
-	    // find intersection on mitre
-            p1[npanel] = seamL.intersectionPoint(mitreLine, "seam and mitre");
-            if ( p1[npanel].x() >= clew.x() ) // point beyong clew
-                p1[npanel] = clew;
-            t1[npanel] = MitreIntersection;
+            // Find intersection on mitre.
+            seamLeft[npanel] = seamLine.intersectionPoint(mitreLine, "seam and mitre");
+            // Point beyond clew.
+            if ( seamLeft[npanel].x() >= clew.x() )
+                seamLeft[npanel] = clew;
 
             // Check if top seam is past luff mitre point.
-            if (CVector3d::dotProduct(p1[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE) {
+            if (CVector3d::dotProduct(seamLeft[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE) {
                 // Last leech panel.
-                step = CVector3d::dotProduct(mitreLuffPt - p1[npanel-1], leechVP.normalized());
-                p1[npanel] = p1[npanel-1]; // new top edge on mitre
-		// old code  p1[npanel] = mitreLuffPt;
-                t1[npanel] = MitreIntersection;
-                p2[npanel] = mitreLuffPt;
-                t2[npanel] = LuffIntersection;
-                flag=true; // to get out of FOR
+                step = CVector3d::dotProduct(mitreLuffPt - seamLeft[npanel-1], leechVP.normalized());
+                // New top edge on mitre.
+                seamLeft[npanel] = seamLeft[npanel-1];
+                seamRight[npanel] = mitreLuffPt;
+                rightEdge[npanel] = LuffIntersection;
+                isLastPanel=true;
             }
             else {
                 // printf ("normal panel \n");
-                p2[npanel] = seamL.intersectionPoint(gaffLine, "seam and gaff");
+                seamRight[npanel] = seamLine.intersectionPoint(gaffLine, "seam and gaff");
 
-                if (CVector3d::dotProduct(p2[npanel] - head, gaffV) > EPS_DISTANCE)
-                    t2[npanel] = GaffIntersection;
+                if (CVector3d::dotProduct(seamRight[npanel] - head, gaffV) > EPS_DISTANCE)
+                    rightEdge[npanel] = GaffIntersection;
                 else {
-                    p2[npanel] = seamL.intersectionPoint(luffLine, "seam and luff");
-                    t2[npanel] = LuffIntersection;
+                    seamRight[npanel] = seamLine.intersectionPoint(luffLine, "seam and luff");
+                    rightEdge[npanel] = LuffIntersection;
                 }
             }
 
             // fill right side points
-            if (t2[npanel-1] == LuffIntersection && t2[npanel] == LuffIntersection) {
+            if (rightEdge[npanel-1] == LuffIntersection && rightEdge[npanel] == LuffIntersection) {
                  // Full luff.
-                 fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], LUFF_EDGE, leechV);
+                 fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], LUFF_EDGE, leechV);
             }
-            else if (t2[npanel-1] == GaffIntersection && t2[npanel] == LuffIntersection) {
+            else if (rightEdge[npanel-1] == GaffIntersection && rightEdge[npanel] == LuffIntersection) {
                 // Gaff-head-luff.
-                fillSide(lay[npanel-1].right, p2[npanel-1], head, p2[npanel], GAFF_EDGE, LUFF_EDGE, leechV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], head, seamRight[npanel], GAFF_EDGE, LUFF_EDGE, leechV);
             }
             else {
                 // Full gaff.
-                fillSide(lay[npanel-1].right, p2[npanel-1], p2[npanel], GAFF_EDGE, leechV);
+                fillSide(sail[npanel-1].right, seamRight[npanel-1], seamRight[npanel], GAFF_EDGE, leechV);
             }
 
             // fill left side points which are all on the mitre
-            lay[npanel-1].left.fill(p1[npanel-1], p1[npanel]);
-            if (!qFuzzyCompare(p1[npanel-1], p1[npanel])) { // clew limit
-                for ( k = 0; k < npl; k++ )
-                    lay[npanel-1].left[k] = MitreIntersect(lay[npanel-1].left[k], leechV);
+            sail[npanel-1].left.fill(seamLeft[npanel-1], seamLeft[npanel]);
+            // Clew limit.
+            if (!qFuzzyCompare(seamLeft[npanel-1], seamLeft[npanel])) {
+                for ( k = 0; k < sidePoints; k++ )
+                    sail[npanel-1].left[k] = MitreIntersect(sail[npanel-1].left[k], leechV);
             }
 
             // fill bottom points
-            lay[npanel-1].bottom.fill(lay[npanel-1].left[0], lay[npanel-1].right[0]);
+            sail[npanel-1].bottom.fill(sail[npanel-1].left[0], sail[npanel-1].right[0]);
             if ( npanel == npanelFoot +1 ) {  // bottom is on the leech
-                for ( k = 0; k < npb; k++ )
-                    lay[npanel-1].bottom[k] = EdgeIntersect( LEECH_EDGE,lay[npanel-1].bottom[k], leechVP);
+                for ( k = 0; k < seamPoints; k++ )
+                    sail[npanel-1].bottom[k] = EdgeIntersect( LEECH_EDGE,sail[npanel-1].bottom[k], leechVP);
             }
 
             // fill top side points on seam
-            lay[npanel-1].top.fill(lay[npanel-1].left[npl-1], lay[npanel-1].right[npl-1]);
+            sail[npanel-1].top.fill(sail[npanel-1].left[sidePoints-1], sail[npanel-1].right[sidePoints-1]);
             /* Now we go over all the points and calculate their z */
-            lay[npanel-1] = Zpanel(lay[npanel-1]);
+            sail[npanel-1] = Zpanel(sail[npanel-1]);
 
             /* Now we develop the current panel. The top of the last panel is on the
              * mitre, so it cannot be used to align the panel.
              */
             if ( npanel == npanelFoot +1 )
-                dev[npanel-1] = lay[npanel-1].develop(flag ? ALIGN_BOTTOM : ALIGN_TOP);
+                developed[npanel-1] = sail[npanel-1].develop(isLastPanel ? ALIGN_BOTTOM : ALIGN_TOP);
             else
-                dev[npanel-1] = developNextPanel(lay[npanel-1], deviaPrev);
+                developed[npanel-1] = developNextPanel(sail[npanel-1], previousDeviation);
 
             /* Straighten the top edge, except if this is the last panel. */
-            if ( flag == false )
-                deviation = straightenTopEdge(dev[npanel-1]);
+            if ( !isLastPanel )
+                seamDeviation = straightenTopEdge(developed[npanel-1]);
 
             /* Now we add the seam and hems allowance to the leech panels*/
             const real bottomHemW = npanel == npanelFoot +1 ? leechHemW : 0;
 
             /* Width of the last panel, without the corners of hems. */
-            const real lastPanelW = dev[npanel-1].boundingRect().height() + bottomHemW;
+            const real lastPanelW = developed[npanel-1].boundingRect().height() + bottomHemW;
 
-            if ( flag == true )
-                dev[npanel-1].add6Hems( 0, 0, 0, luffHemW, luffHemW, bottomHemW );
-                // old code dev[npanel-1].add6Hems( 0, 0, luffHemW, hemsW, hemsW, 0 );
+            if ( isLastPanel )
+                developed[npanel-1].add6Hems( 0, 0, 0, hemsW, hemsW, bottomHemW );
             else
-                dev[npanel-1].add6Hems( 0, 0, seamW, hemsW, hemsW, bottomHemW );
+                developed[npanel-1].add6Hems( 0, 0, seamW, hemsW, hemsW, bottomHemW );
 
             /* Now we check the width of developed panel and correct for the next loop */
-            exc = (flag ? lastPanelW : dev[npanel-1].boundingRect().height()) - clothW;
+            excess = (isLastPanel ? lastPanelW : developed[npanel-1].boundingRect().height()) - clothW;
 
             // If the last panel is too wide, split it.
-            step = flag ? step / 2 : reduceStep(step, exc);
+            step = isLastPanel ? step / 2 : reduceStep(step, excess);
 
-            if (cnt == cntMax)
-                std::cout << "CSailWorker::LayoutMitre2  Leech panel " << npanel << " may be wider than cloth by " << exc << "mm." << std::endl;
+            if (tries == maxTries)
+                std::cout << "CSailWorker::LayoutMitre2  Leech panel " << npanel << " may be wider than cloth by " << excess << "mm." << std::endl;
         }
-        while ( exc > 0 && cnt < cntMax );
+        while ( excess > 0 && tries < maxTries );
         /* loop DO as long as the excess of width is positive  AND counter <9 */
 
-        deviaPrev = deviation;
+        previousDeviation = seamDeviation;
 
         /* Now we reposition the developed panel such that bottom left is X=0 Y=0 */
-        dev[npanel-1].reframe();
+        developed[npanel-1].reframe();
 
         /* check if peak has been reached to break off */
-        if ( flag == true )
+        if ( isLastPanel )
             break;
 
     }  /* Loop FOR next seam */
@@ -2526,13 +2480,13 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
         throw layout_error("CSailWorker::LayoutMitre2 -f : MAX_PANELS without reaching Miter Intersect Point at Luff. Please increase cloth width.");
 
     /* Drop the unused panels. */
-    lay.resize(npanel);
-    dev.resize(npanel);
-    flatsail = dev;
+    sail.resize(npanel);
+    developed.resize(npanel);
+    flatsail = developed;
 
     dispsail = prepareDisplaySail(flatsail, 2 * seamW + 10);
 
-    return lay;
+    return sail;
 } /* end LayoutMitre2 ////////////////// */
 
 
