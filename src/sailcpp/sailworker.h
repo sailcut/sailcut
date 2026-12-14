@@ -77,7 +77,7 @@ public:
 
 protected:
     /** The Cross cut and Horizontal cut layout of sail's panels. */
-    CPanelGroup Layout0( CPanelGroup &flatsail, CPanelGroup &dispsail ) const;
+    CPanelGroup LayoutCross( CPanelGroup &flatsail, CPanelGroup &dispsail ) const;
     /** The Twist cut layout of sail's panels. */
     CPanelGroup LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsail ) const;
     /** The Vertical cut layout of sail's panels. */
