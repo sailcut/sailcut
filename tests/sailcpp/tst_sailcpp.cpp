@@ -1262,6 +1262,21 @@ void tst_SailCpp::testMakeSail_data()
     def.gaffDeg = 9;
     QTest::newRow("mitre hem spike") << def;
 
+    // The mitre meets the luff just below the head.
+    def = CSailDef();
+    def.sailCut = MITRE;
+    def.rake = 150;
+    def.luffL = 3000;
+    def.luffR = 0;
+    def.footL = 2400;
+    def.footR = 70;
+    def.leechL = 6580;
+    def.leechR = -25;
+    def.gaffL = 3600;
+    def.gaffR = 70;
+    def.gaffDeg = 50;
+    QTest::newRow("mitre near head") << def;
+
     // The last panel is too wide for the cloth.
     def = CSailDef();
     def.sailType = JIB;

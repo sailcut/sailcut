@@ -1942,6 +1942,9 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
     /** Then lay the leech panels perpendicular to the leech,
      *  starting from clew and moving upwards to the peak.  */
 
+    // On wide sails with a short luff, the mitre passes above the head.
+    const bool mitreMeetsLuff = CVector3d::dotProduct(head - mitreLuffPt, luffV.normalized()) > EPS_DISTANCE;
+
     isLastPanel = false;
     for ( npanel = npanel +1 ; npanel < MAX_PANELS -1 ; npanel++ )
     {
@@ -2036,6 +2039,18 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                     }
                 }
 
+                /* The left side of a panel can only go around one corner, so end the seam
+                 * at the head instead of going around both the end of the mitre and the head.
+                 */
+                bool aroundMitreEnd = leftEdge[npanel-1] == MitreIntersection && leftEdge[npanel] == LuffIntersection;
+                if ( mitreMeetsLuff && leftEdge[npanel-1] == MitreIntersection && leftEdge[npanel] == GaffIntersection )
+                {
+                    aroundMitreEnd = true;
+                    step = CVector3d::dotProduct(head - seamRight[npanel-1], leechV.normalized());
+                    seamLeft[npanel] = head;
+                    seamRight[npanel] = seamRight[npanel-1] + step * leechV.normalized();
+                }
+
                 /* We now add intermediate points on all sides of the normal panel */
 
                 /* Below is the code for the left side depending
@@ -2056,8 +2071,9 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
                     // Luff-head-gaff.
                     fillSide(sail[npanel-1].left, seamLeft[npanel-1], head, seamLeft[npanel], LUFF_EDGE, GAFF_EDGE, leechVP);
                 }
-                else if ( leftEdge[npanel-1] == MitreIntersection && leftEdge[npanel] == LuffIntersection )
-                { // mitre-luff
+                else if ( aroundMitreEnd )
+                {
+                    // Mitre-luff.
                     sail[npanel-1].left.fill(seamLeft[npanel-1] , mitreLuffPt , seamLeft[npanel]);
                     for (k = 0 ; k < sidePoints/2 ; k++)
                         sail[npanel-1].left[k] = MitreIntersect(sail[npanel-1].left[k] , leechVP);
