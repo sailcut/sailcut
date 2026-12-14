@@ -39,6 +39,9 @@ jobs:
       - name: Test
         run: make check --keep-going
         shell: bash
+        env:
+          # Otherwise test results are not printed on Windows.
+          QT_ASSUME_STDERR_HAS_CONSOLE: 1
       - name: Build package
         if: matrix.os != 'ubuntu-latest'
         run: make package
