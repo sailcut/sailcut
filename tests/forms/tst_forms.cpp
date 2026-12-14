@@ -21,6 +21,7 @@
 #include <QSpinBox>
 #include <QtTest>
 
+#include "formhulldef.h"
 #include "formrigdef.h"
 #include "formsaildef.h"
 
@@ -36,6 +37,7 @@ class tst_Forms : public QObject
     Q_OBJECT
 
 private slots:
+    void testHullDefDeckAngle();
     void testRigDefAdjusted();
     void testRigDefSpreaders();
     void testRigDefTyping();
@@ -44,6 +46,21 @@ private slots:
     void testSailDefFractions();
     void testSailDefUnchanged();
 };
+
+/** Checks that the side angle of the deck can be displayed and changed.
+ */
+void tst_Forms::testHullDefDeckAngle()
+{
+    CHullDef def;
+    def.DSlopeA = 8;
+    CFormHullDef form(nullptr, &def);
+    QSpinBox *field = form.findChild<QSpinBox*>("spinBox_DSlopeA");
+    QCOMPARE(field->value(), 8);
+
+    field->setValue(15);
+    form.check();
+    QCOMPARE(def.DSlopeA, 15);
+}
 
 /** Checks that the dimensions which are out of limits are adjusted and highlighted.
  */

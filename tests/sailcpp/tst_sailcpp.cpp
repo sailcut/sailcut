@@ -251,6 +251,8 @@ private slots:
     void testExportPanels_data();
     void testExportPanels();
     void testHand();
+    void testHullMaxWidthPosition_data();
+    void testHullMaxWidthPosition();
     void testIsDocument();
     void testLoadPanels_data();
     void testLoadPanels();
@@ -862,6 +864,36 @@ void tst_SailCpp::testHand()
     const QByteArray hand = toHand(sail);
     QVERIFY(hand.startsWith("My sail\r\n===== CPanel : 0 ====\r\n"));
     QCOMPARE(hand.count("===== CPanel : "), 2);
+}
+
+void tst_SailCpp::testHullMaxWidthPosition_data()
+{
+    QTest::addColumn<int>("position");
+
+    QTest::newRow("stem") << 0;
+    QTest::newRow("forward") << 35;
+    QTest::newRow("aft") << 70;
+    QTest::newRow("transom") << 100;
+}
+
+/** Checks that the bottom of a hull is widest at the position which the user chose.
+ */
+void tst_SailCpp::testHullMaxWidthPosition()
+{
+    QFETCH(int, position);
+
+    CHullDef def;
+    def.BBWPos = position;
+    const CSide chine = CHullWorker(def).makeHull()[0].bottom;
+
+    size_t widest = 0;
+    for (size_t i = 0; i < chine.size(); i++) {
+        QVERIFY(std::isfinite(chine[i].z()));
+        if (chine[i].z() > chine[widest].z())
+            widest = i;
+    }
+    QCOMPARE(chine[widest].z(), def.BBW / 2);
+    QCOMPARE(chine[widest].x() - chine[0].x(), def.BLWL * position / 100);
 }
 
 /** Lays out the default sail and all the sample sails using every cut.

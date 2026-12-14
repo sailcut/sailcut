@@ -51,8 +51,6 @@ public:
     real DBW;
     /** deck aft width in millimeter */
     real DaftW;
-    /** deck max beam width position in percent of deck length */
-    int DBWPos;
     /** stem angle in degree from horizontal */
     int StemA;
     /** transom angle in degree from horizontal */
@@ -71,7 +69,7 @@ public:
     real BBW;
     /** bottom chine aft width in millimeter */
     real BaftW;
-    /** bottom chine max beam width position in percent of deck length */
+    /** bottom chine max beam width position in percent of bottom length */
     int BBWPos;
     /** bottom plank dead rise angle in degree from horizontal */
     int BDeadriseA;
