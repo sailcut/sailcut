@@ -723,8 +723,8 @@
         <translation>Невозможно рассчитать панели этого паруса. Проверьте размеры и ширину ткани или попробуйте другой крой.</translation>
     </message>
     <message>
-        <source>Some dimensions were out of limits and have been adjusted. Please check them.</source>
-        <translation>Некоторые размеры выходили за допустимые пределы и были изменены. Проверьте их.</translation>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Эти размеры выходили за допустимые пределы и были изменены: %1.</translation>
     </message>
     <message>
         <source>Sail corners coordinates</source>

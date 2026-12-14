@@ -37,7 +37,7 @@ class CFormSailDef : public QDialog, private Ui::CFormSailDefBase
 public:
     CFormSailDef( QWidget *, CSailDef* );
 
-    bool check();
+    SailAdjustments check();
     void compute();
 
     enumSailCut  getSailCut();
@@ -58,6 +58,8 @@ protected:
     CSailDef *saildef;
 
 private:
+    void readDimensions();
+    void showDimensions(const SailAdjustments &adjustments);
     void showMeasurements();
 };
 

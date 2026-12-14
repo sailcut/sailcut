@@ -721,8 +721,8 @@
         <translation>Die Bahnen dieses Segels können nicht berechnet werden. Prüfen Sie die Abmessungen und die Tuchbreite oder versuchen Sie einen anderen Schnitt.</translation>
     </message>
     <message>
-        <source>Some dimensions were out of limits and have been adjusted. Please check them.</source>
-        <translation>Einige Abmessungen lagen außerhalb der Grenzen und wurden angepasst. Bitte prüfen Sie sie.</translation>
+        <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation>Diese Abmessungen lagen außerhalb der Grenzen und wurden angepasst: %1.</translation>
     </message>
     <message>
         <source>Sail corners coordinates</source>
