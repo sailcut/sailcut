@@ -211,6 +211,35 @@ std::vector<CPoint3d> CPanel::cutOutline() const
 }
 
 
+/** Projects the left or right side of a panel on the plane of the panel's end.
+ *
+ *  The whole panel bends with the depth of the sail, so this depth does not change
+ *  the shape of the side once the panel is flat.
+ *
+ * @param side the side of the panel
+ * @param along the direction of the panel at this end
+ */
+static CSide flattenSide(const CSide &side, const CVector3d &along)
+{
+    const CVector3d chord = side.back() - side.front();
+    if (CVector3d::crossProduct(chord, along).length() < EPS_DISTANCE)
+        return side;
+    const CVector3d normal = CVector3d::crossProduct(chord, along).normalized();
+    const CVector3d outward = CVector3d::crossProduct(normal, chord).normalized();
+
+    CSide flat = side;
+    for (size_t i = 1; i + 1 < side.size(); i++)
+    {
+        const CVector3d v = side[i] - side.front();
+        flat[i] = side[i] - normal * CVector3d::dotProduct(v, normal);
+
+        // A side which goes around a corner of the sail is too long to be in a plane.
+        if (std::fabs(CVector3d::dotProduct(v, outward)) > chord.length() / 20)
+            return side;
+    }
+    return flat;
+}
+
 /** This routine returns the development of the panel.
  *  The developed panel will be horizontal with its upper or lower edge
  *  aligned to X axis depending on parameter "align"=ALIGN_TOP or ALIGN_BOTTOM
@@ -220,6 +249,8 @@ CPanel CPanel::develop(enumDevelopAlign align) const
     CPanel flatpanel;
     unsigned int npl = left.size();   // number of right/left points
     unsigned int npb = bottom.size(); // number of top/bottom points
+    const CSide flatLeft = flattenSide(left, (bottom[1] - bottom[0]) + (top[1] - top[0]));
+    const CSide flatRight = flattenSide(right, (bottom[npb-1] - bottom[npb-2]) + (top[npb-1] - top[npb-2]));
     unsigned int i;
     real a = 0, b = 0, c = 0; // sides of triangle
     real CC = 0;  // angle opposite to side c of triangle
@@ -252,7 +283,7 @@ CPanel CPanel::develop(enumDevelopAlign align) const
     /** develop left side of panel by triangulation */
     for (i = 0 ; i < npl ; i++)
     {
-        p3 = left[i];
+        p3 = flatLeft[i];
         b = ( p3 - p1 ).length(); // lower side of triangle
         c = ( p3 - p2 ).length(); // upper side of triangle
         CC = Atriangle( c , a , b );      // angle of bottom corner = opposite to upper side
@@ -308,7 +339,7 @@ CPanel CPanel::develop(enumDevelopAlign align) const
     a= c;  // set baseline on last 2 points
     for (i = 0 ; i < npl ; i++)
     {
-        p1 = right[i];
+        p1 = flatRight[i];
         b = CVector3d(p3-p1).length(); // lower side of triangle
         c = CVector3d(p4-p1).length(); // upper side of triangle
         CC = Atriangle(c,a,b);      // angle of bottom corner = opposite to upper side

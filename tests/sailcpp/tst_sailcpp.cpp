@@ -98,6 +98,61 @@ static real projectedArea(const CPanelGroup &sail)
     return area;
 }
 
+/** Returns the triangles which cover all the panels.
+ */
+static std::vector<CTriangle> allTriangles(const CPanelGroup &panels)
+{
+    std::vector<CTriangle> all;
+    for (const CPanel &panel : panels) {
+        const std::vector<CTriangle> triangles = panel.triangles();
+        all.insert(all.end(), triangles.begin(), triangles.end());
+    }
+    return all;
+}
+
+/** Returns the sum of the angles, in radians, of the triangles which meet at a point.
+ *
+ * @param point a point of the sail
+ * @param sail the triangles of the sail, where the point is looked up
+ * @param panels the triangles to measure, in the same order as those of the sail
+ */
+static real angleAround(const CPoint3d &point, const std::vector<CTriangle> &sail, const std::vector<CTriangle> &panels)
+{
+    real angle = 0;
+    for (size_t t = 0; t < sail.size(); t++) {
+        const CTriangle &panel = panels[t];
+        for (size_t i = 0; i < 3; i++)
+            if ((sail[t][i] - point).length() < 0.01)
+                angle += Atriangle3d(panel[i], panel[(i + 1) % 3], panel[(i + 2) % 3]);
+    }
+    return angle;
+}
+
+/** Returns how far the flat panels of a radial sail are from the angles of the sail,
+ *  in degrees, along the seams between its sections.
+ */
+static real crossSeamError(const CPanelGroup &sail, const CPanelGroup &flat)
+{
+    const std::vector<CTriangle> sailTriangles = allTriangles(sail);
+    const std::vector<CTriangle> flatTriangles = allTriangles(flat);
+
+    real error = 0;
+    for (const CPanel &panel : sail) {
+        for (const CSide *side : {&panel.left, &panel.right}) {
+            // Skip the corners of the panels, as this is where flat panels give the sail its depth.
+            for (size_t i = 1; i + 1 < side->size(); i++) {
+                const real sailAngle = angleAround(side->at(i), sailTriangles, sailTriangles);
+                const real flatAngle = angleAround(side->at(i), sailTriangles, flatTriangles);
+
+                // Panels only go all the way around the points inside the sail.
+                if (sailAngle > 1.5 * M_PI)
+                    error = std::max(error, std::fabs(sailAngle - flatAngle));
+            }
+        }
+    }
+    return error * 180 / M_PI;
+}
+
 static const struct {
     const char *name;
     enumSailCut cut;
@@ -179,6 +234,7 @@ private slots:
     void testAdd6HemsLongCorners();
     void testAdd6HemsStraightSides();
     void testCarlson();
+    void testDevelop();
     void testDxf();
     void testExportPanels_data();
     void testExportPanels();
@@ -368,6 +424,28 @@ void tst_SailCpp::testCarlson()
     QCOMPARE(carlson.count("\r\ndraw            56\r\n"), flatsail.size());
     QCOMPARE(carlson.count("\r\ncut             56\r\n"), flatsail.size());
     QVERIFY(!carlson.contains("\r\r\n"));
+}
+
+/** Checks that the ends of a bent panel are straight once it is flat.
+ */
+void tst_SailCpp::testDevelop()
+{
+    // The panel is part of a cylinder, and its ends are perpendicular to the axis.
+    const real radius = 3000, length = 2000, angle = 0.3;
+    CPanel panel;
+    panel.bottom.fill(CPoint3d(0, -radius * sin(angle / 2), radius * cos(angle / 2)),
+                      CPoint3d(length, -radius * sin(angle / 2), radius * cos(angle / 2)));
+    panel.top.fill(CPoint3d(0, radius * sin(angle / 2), radius * cos(angle / 2)),
+                   CPoint3d(length, radius * sin(angle / 2), radius * cos(angle / 2)));
+    for (size_t i = 0; i < panel.left.size(); i++) {
+        const real a = angle * (real(i) / (panel.left.size() - 1) - 0.5);
+        panel.left[i] = CPoint3d(0, radius * sin(a), radius * cos(a));
+        panel.right[i] = CPoint3d(length, radius * sin(a), radius * cos(a));
+    }
+
+    const CPanel flat = panel.develop(ALIGN_BOTTOM);
+    QVERIFY(std::fabs(sideRound(flat.left)) < 0.001);
+    QVERIFY(std::fabs(sideRound(flat.right)) < 0.001);
 }
 
 void tst_SailCpp::testDxf()
@@ -728,6 +806,12 @@ void tst_SailCpp::testMakeSail()
     }
 
     compareLayout(def, flat);
+
+    // The sections of a radial sail must fit together without bulging at the seams.
+    if (def.sailCut == RADIAL && def.sailType != WING) {
+        const real error = crossSeamError(sail, flat);
+        QVERIFY2(error < 0.3, qPrintable(QString("the flat panels are off by %1 degrees at a cross seam").arg(error)));
+    }
 
     // Whatever the cut, the panels must cover the whole sail without overlapping.
     if (def.sailType != WING) {
