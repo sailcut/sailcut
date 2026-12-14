@@ -20,6 +20,7 @@
 #include <QLineEdit>
 #include <QtTest>
 
+#include "formrigdef.h"
 #include "formsaildef.h"
 
 /** Returns the color of the text in a field of a dialog.
@@ -34,10 +35,47 @@ class tst_Forms : public QObject
     Q_OBJECT
 
 private slots:
+    void testRigDefTyping();
+    void testRigDefUnchanged();
     void testSailDefAdjusted();
     void testSailDefFractions();
     void testSailDefUnchanged();
 };
+
+/** Checks that a dimension can be typed one digit at a time.
+ */
+void tst_Forms::testRigDefTyping()
+{
+    CRigDef def;
+    CFormRigDef form(nullptr, &def);
+    QLineEdit *field = form.findChild<QLineEdit*>("txt_foreI");
+    field->selectAll();
+    QTest::keyClicks(field, "5000");
+    QCOMPARE(field->text(), QString("5000"));
+}
+
+/** Checks that a rig is kept as is if the user does not change anything.
+ */
+void tst_Forms::testRigDefUnchanged()
+{
+    CRigDef expected;
+    expected.MRndPos = 60;
+    expected.BAD = 600;
+    expected.HAD = 6000;
+    expected.SPNB = 1;
+    expected.SPH[1] = 3500;
+    CRigDef def = expected;
+    CFormRigDef form(nullptr, &def);
+    QCOMPARE(form.findChild<QLineEdit*>("txt_BAD")->text(), QString("600"));
+
+    QVERIFY(form.check());
+    QCOMPARE(def.MRndPos, expected.MRndPos);
+    QCOMPARE(def.BAD, expected.BAD);
+    QCOMPARE(def.HAD, expected.HAD);
+    QCOMPARE(def.CSH, expected.CSH);
+    QCOMPARE(def.SPNB, expected.SPNB);
+    QCOMPARE(def.SPH[1], expected.SPH[1]);
+}
 
 /** Checks that the dimensions which are out of limits are adjusted and highlighted.
  */

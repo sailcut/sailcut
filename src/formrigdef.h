@@ -39,7 +39,7 @@ public:
     virtual void accept();
 
 protected slots:
-    void slotChanged();
+    void slotCheck();
 
 private slots:
     void languageChange();
@@ -48,6 +48,8 @@ protected:
     /** a pointer to the rig definion */
     CRigDef *rigdef;
 
+private:
+    void showMainSail();
 };
 
 #endif
