@@ -38,6 +38,8 @@ public:
     RigAdjustments check();
     virtual void accept();
 
+    static QString dimensionNames(const RigAdjustments &adjustments);
+
 protected slots:
     bool slotCheck();
     void slotSpreaderNumber(int number);

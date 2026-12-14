@@ -89,6 +89,14 @@ void CFormRigDef::accept()
 }
 
 
+/** Returns the translated names of some dimensions, separated by commas.
+ */
+QString CFormRigDef::dimensionNames(const RigAdjustments &adjustments)
+{
+    return ::dimensionNames(adjustments, dimensionLabels, "CFormRigDefBase");
+}
+
+
 /** Sets the strings of the subwidgets using the current
  *  language.
  */
@@ -253,7 +261,7 @@ bool CFormRigDef::slotCheck()
     if (adjustments.empty())
         return true;
 
-    QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments, dimensionLabels, "CFormRigDefBase")));
+    QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments)));
     return false;
 }
 

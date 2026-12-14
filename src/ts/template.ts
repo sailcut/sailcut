@@ -725,10 +725,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>error</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1381,6 +1377,10 @@
     </message>
     <message>
         <source>These dimensions were out of limits and have been adjusted: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some dimensions in this file are out of limits. If you edit the dimensions, these will be adjusted: %1.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

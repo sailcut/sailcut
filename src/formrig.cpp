@@ -16,6 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+#include "adjustments.h"
 #include "formrig.h"
 #include "formrigdef.h"
 #include "sailcpp/rigworker.h"
@@ -59,9 +60,18 @@ void CFormRig::languageChange()
 }
 
 
+/**
+ * Reads a rig from a file, and warns the user if its dimensions are out of limits.
+ *
+ * @param filename
+ */
 void CFormRig::read(const QString &filename)
 {
     setDef(readRigDef(filename));
+
+    // Only warn, as adjusting the dimensions would change the user's rig.
+    CRigDef adjusted = def;
+    warnOutOfLimits(this, CFormRigDef::dimensionNames(adjustDimensions(adjusted)));
 }
 
 

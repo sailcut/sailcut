@@ -725,10 +725,6 @@
         <translation>&amp;Hjørnelapper</translation>
     </message>
     <message>
-        <source>Some dimensions of this sail are out of limits. If you edit it, these will be adjusted: %1.</source>
-        <translation>Nogle mål på dette sejl er uden for grænserne. Hvis du redigerer det, bliver disse justeret: %1.</translation>
-    </message>
-    <message>
         <source>error</source>
         <translation>Fejl</translation>
     </message>
@@ -1383,6 +1379,10 @@ stævn</translation>
     <message>
         <source>These dimensions were out of limits and have been adjusted: %1.</source>
         <translation>Disse mål var uden for grænserne og er blevet justeret: %1.</translation>
+    </message>
+    <message>
+        <source>Some dimensions in this file are out of limits. If you edit the dimensions, these will be adjusted: %1.</source>
+        <translation>Nogle mål i denne fil er uden for grænserne. Hvis du redigerer målene, bliver disse justeret: %1.</translation>
     </message>
 </context>
 </TS>

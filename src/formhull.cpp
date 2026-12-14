@@ -16,6 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+#include "adjustments.h"
 #include "formhull.h"
 #include "formhulldef.h"
 #include "sailcpp/hullworker.h"
@@ -58,9 +59,18 @@ void CFormHull::languageChange()
 }
 
 
+/**
+ * Reads a hull from a file, and warns the user if its dimensions are out of limits.
+ *
+ * @param filename
+ */
 void CFormHull::read(const QString &filename)
 {
     setDef(readHullDef(filename));
+
+    // Only warn, as adjusting the dimensions would change the user's hull.
+    CHullDef adjusted = def;
+    warnOutOfLimits(this, CFormHullDef::dimensionNames(adjustDimensions(adjusted)));
 }
 
 

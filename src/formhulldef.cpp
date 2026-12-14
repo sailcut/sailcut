@@ -94,6 +94,14 @@ void CFormHullDef::accept()
 }
 
 
+/** Returns the translated names of some dimensions, separated by commas.
+ */
+QString CFormHullDef::dimensionNames(const HullAdjustments &adjustments)
+{
+    return ::dimensionNames(adjustments, dimensionLabels, "CFormHullDef");
+}
+
+
 /** Checks the dimensions, and tells the user if some were adjusted.
  *  Slot connected to the Check button.
  *
@@ -105,7 +113,7 @@ bool CFormHullDef::slotCheck()
     if (adjustments.empty())
         return true;
 
-    QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments, dimensionLabels, "CFormHullDef")));
+    QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments)));
     return false;
 }
 
