@@ -17,6 +17,7 @@
  */
 
 #include <cmath>
+#include <stdexcept>
 
 #include "rigworker.h"
 #include "sailcalc.h"
@@ -33,9 +34,13 @@ CRigWorker::CRigWorker(const CRigDef &d) : CRigDef(d)
 /** Creates the rig.
  *
  * @return CPanelGroup
+ * @throws an exception if there are too many spreaders.
  */
 CPanelGroup CRigWorker::makeRig() const
 {
+    if (SPNB > 3)
+        throw std::runtime_error("too many spreaders");
+
     CPoint3d p0, p1, p2;
     CVector3d v1(1, 0, 0), vm(0, 1, 0);
     CPanel mast1, mast2; // half mast section
