@@ -109,8 +109,10 @@ static void limitMainSail(SailAdjustments &adjustments, CSailDef &def)
     limit(adjustments, LUFF_RAKE, def.rake, -0.3 * def.foreI, 0.3 * def.foreI);
     limit(adjustments, LUFF_LENGTH, def.luffL, 0.1 * def.foreI, 3 * def.foreI);
     limit(adjustments, LUFF_ROUND, def.luffR, -def.luffL / 10, def.luffL / 10);
-    limit(adjustments, FOOT_LENGTH, def.footL, 0.15 * def.luffL, 1.5 * def.luffL);
-    limit(adjustments, GAFF_LENGTH, def.gaffL, 5, def.footL);
+
+    // The foot and gaff of a lug sail can be longer than its luff.
+    limit(adjustments, FOOT_LENGTH, def.footL, 0.15 * def.luffL, 2 * def.luffL);
+    limit(adjustments, GAFF_LENGTH, def.gaffL, 5, 1.5 * def.footL);
     limit(adjustments, GAFF_ROUND, def.gaffR, 0, def.gaffL / 8);
     limitLeechAndFoot(adjustments, def, def.luffL + def.gaffL);
 }

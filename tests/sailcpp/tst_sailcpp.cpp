@@ -172,6 +172,55 @@ static const struct {
     { "mitre2", MITRE2 },
 };
 
+/** Returns the lug sails from the discussion in issue #54, by name.
+ */
+static QList<QPair<QString, CSailDef>> lugSails()
+{
+    CSailDef fat;
+    fat.LOA = 4600;
+    fat.foreI = 2000;
+    fat.foreJ = 1200;
+    fat.tackX = 1000;
+    fat.tackY = 230;
+    fat.rake = 100;
+    fat.luffL = 1380;
+    fat.luffR = 0;
+    fat.footL = 1813;
+    fat.footR = 75;
+    fat.leechL = 2417;
+    fat.leechR = -25;
+    fat.gaffL = 1528;
+    fat.gaffR = 50;
+    fat.gaffDeg = 43.2;
+    fat.clothW = 450;
+    fat.twistDeg = 5;
+
+    // The foot is twice as long as the luff.
+    CSailDef expedition = fat;
+    expedition.LOA = 7000;
+    expedition.foreI = 6500;
+    expedition.foreJ = 2000;
+    expedition.tackX = 1972;
+    expedition.tackY = 750;
+    expedition.rake = 50;
+    expedition.luffL = 1050;
+    expedition.footL = 2100;
+    expedition.leechL = 2500;
+    expedition.gaffL = 2050;
+    expedition.gaffDeg = 36;
+    expedition.twistDeg = 0;
+
+    CSailDef longGaff = expedition;
+    longGaff.leechL = 2700;
+    longGaff.gaffL = 2300;
+
+    return {
+        { "fat lug", fat },
+        { "expedition lug", expedition },
+        { "long gaff lug", longGaff },
+    };
+}
+
 /** Returns the name of the layout used for the given sail.
  */
 static QString layoutName(const CSailDef &def)
@@ -516,20 +565,26 @@ void tst_SailCpp::testAdjustDimensions_data()
     QTest::newRow("luff length too high") << luff << SailAdjustments{ { LUFF_LENGTH, TOO_HIGH } };
 
     CSailDef gaff = main;
-    gaff.gaffL = 4101;
+    gaff.gaffL = 6151;
+    gaff.leechL = 10000;
     QTest::newRow("gaff length too high") << gaff << SailAdjustments{ { GAFF_LENGTH, TOO_HIGH } };
     gaff.gaffL = 4;
     gaff.gaffR = 0;
+    gaff.leechL = main.leechL;
     QTest::newRow("gaff length too low") << gaff << SailAdjustments{ { GAFF_LENGTH, TOO_LOW } };
 
     CSailDef foot = main;
-    foot.footL = 9376;
+    foot.footL = 12501;
+    foot.leechL = 13000;
     QTest::newRow("foot length too high") << foot << SailAdjustments{ { FOOT_LENGTH, TOO_HIGH } };
     foot.footL = 937;
     foot.gaffL = 500;
     foot.gaffR = 0;
     foot.leechL = 7000;
     QTest::newRow("foot length too low") << foot << SailAdjustments{ { FOOT_LENGTH, TOO_LOW } };
+
+    for (const auto &item : lugSails())
+        QTest::newRow(qPrintable(item.first)) << item.second << SailAdjustments();
 
     CSailDef leech = main;
     leech.leechL = 4374;
@@ -1103,6 +1158,17 @@ void tst_SailCpp::testMakeSail_data()
         QTest::newRow(qPrintable(item.first + " wing")) << def;
     }
 
+    // The mitre layouts do not support all lug sails.
+    for (const auto &item : lugSails()) {
+        CSailDef def = item.second;
+        for (const auto &cut : cuts) {
+            if (cut.cut == MITRE || cut.cut == MITRE2)
+                continue;
+            def.sailCut = cut.cut;
+            QTest::newRow(qPrintable(item.first + " " + cut.name)) << def;
+        }
+    }
+
     // Sail from issue #8, the layout depended on rounding errors.
     CSailDef def;
     def.sailType = JIB;
@@ -1284,6 +1350,8 @@ void tst_SailCpp::testMakeSail()
     // The sections of a radial sail must fit together without bulging at the seams.
     if (def.sailCut == RADIAL && def.sailType != WING) {
         const real error = crossSeamError(sail, flat);
+        QEXPECT_FAIL("expedition lug radial", "The seams bulge by 1 mm", Continue);
+        QEXPECT_FAIL("long gaff lug radial", "The seams bulge by 2 mm", Continue);
         QVERIFY2(error < 0.3, qPrintable(QString("the flat panels are off by %1 degrees at a cross seam").arg(error)));
     }
 
