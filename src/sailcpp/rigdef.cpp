@@ -31,7 +31,7 @@ CRigDef::CRigDef()
     foreI  = 6500;    // height of fore triangle
     foreJ  = 2000;    // base of fore triangle
     MHeight = 8000;   // mast height
-    MCord = 140;
+    MChord = 140;
     MWidth = 70;
     MRakeM = 220;
     MRakeD = radiansToDegrees(atan2(MRakeM, MHeight));
@@ -63,8 +63,8 @@ CRigDef::CRigDef()
 static void limitMast(RigAdjustments &adjustments, CRigDef &def)
 {
     limit(adjustments, MAST_HEIGHT, def.MHeight, def.foreI, 1.8 * def.foreI);
-    limit(adjustments, MAST_CORD, def.MCord, def.MHeight / 200, def.MHeight / 10);
-    limit(adjustments, MAST_WIDTH, def.MWidth, def.MCord / 5, def.MCord);
+    limit(adjustments, MAST_CHORD, def.MChord, def.MHeight / 200, def.MHeight / 10);
+    limit(adjustments, MAST_WIDTH, def.MWidth, def.MChord / 5, def.MChord);
     limit(adjustments, MAST_RAKE, def.MRakeM, -def.MHeight / 5, def.MHeight / 5);
     limit(adjustments, MAST_ROUND, def.MRnd, NO_MINIMUM, def.MHeight / 10);
 

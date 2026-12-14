@@ -542,7 +542,7 @@
         <translation>= MC</translation>
     </message>
     <message>
-        <source>Mast cord</source>
+        <source>Mast chord</source>
         <translation>Mastens korde</translation>
     </message>
     <message>
@@ -646,7 +646,7 @@
         <translation>Kontroller</translation>
     </message>
     <message>
-        <source>All dimensions are in millimeter and angles in degrees</source>
+        <source>All dimensions are in millimeters and angles in degrees</source>
         <translation>Alle mål er i millimeter og vinkler i grader</translation>
     </message>
     <message>
@@ -1317,7 +1317,7 @@
         <translation>grader</translation>
     </message>
     <message>
-        <source>cord</source>
+        <source>chord</source>
         <translation>korde</translation>
     </message>
 </context>

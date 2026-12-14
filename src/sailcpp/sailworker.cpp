@@ -2455,7 +2455,7 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
 } /* end LayoutMitre2 ////////////////// */
 
 
-/** Routine used for computing the cord of the profiles.
+/** Routine used for computing the chord of the profiles.
  *  Return a 3d point which is the aft intersection of
  *  the horizontal line passing by p1 with the leech.
  *  If the point p1 is above or below the leech segment then
@@ -2662,7 +2662,7 @@ real CSailWorker::LuffLength( const real &h )
 
 
 /**
- *  Routine used for computing the forward end of the cord of the profile.
+ *  Routine used for computing the forward end of the chord of the profile.
  *  Return a 3d point which is the forward intersection of
  *  the horizontal line passing by p1 with either foot, luff or gaff.
  */
@@ -2919,22 +2919,23 @@ CPoint3d CSailWorker::Zpoint( const CPoint3d &p1 ) const
 {
     CPoint3d p2 = p1;      // p2 will be the returned point with Z added to p1
 
-    real x=0,  z=0, twist=0, pivotX=0, pos=0, cord=1;
-    CPoint3d pFwd = FwdIntersect( p1 );   // forward end of the cord
-    CPoint3d pAft = AftIntersect( p1 );    // rear end of the cord
+    real x=0,  z=0, twist=0, pivotX=0, pos=0, chord=1;
+    // Forward and rear ends of the chord.
+    CPoint3d pFwd = FwdIntersect( p1 );
+    CPoint3d pAft = AftIntersect( p1 );
 
-    /* computing local cord of the profile */
-    cord = CVector3d( pAft - pFwd ).length();
+    // Compute the local chord of the profile.
+    chord = CVector3d( pAft - pFwd ).length();
 
-    /* computing Z from normalised position on profile */
-    if ( cord < 1 )   // to avoid division by cord = zero
+    // Compute Z from the normalised position on the profile, without dividing by zero.
+    if ( chord < 1 )
     {
         pos = 0 ;
         z = 0;
     }
     else   // position on profile
     {
-        pos = ( CVector3d( p1 - pFwd ).length() ) / cord;
+        pos = ( CVector3d( p1 - pFwd ).length() ) / chord;
 
         /* computing the relative height on the sail */
         real h1 = (p1.y() - tack.y()) / (peak.y() - tack.y());  // for mould
@@ -2946,7 +2947,7 @@ CPoint3d CSailWorker::Zpoint( const CPoint3d &p1 ) const
         *  the vertical position of the middle profile entered in the
         *  left vertical pane of formmouldbase.
         */
-        z = cord * mould.interpol( h1 ).z(pos);
+        z = chord * mould.interpol( h1 ).z(pos);
     }
 
     /* computing the twist from the relative height on straight leech */

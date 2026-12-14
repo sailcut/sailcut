@@ -62,7 +62,7 @@ static const std::map<RigDimension, const char*> dimensionLabels = {
     { RIG_FORETRIANGLE_HOIST, "Fore triangle hoist" },
     { RIG_FORETRIANGLE_BASE, "Fore triangle base" },
     { MAST_HEIGHT, "Mast height" },
-    { MAST_CORD, "Mast cord" },
+    { MAST_CHORD, "Mast chord" },
     { MAST_WIDTH, "Mast width" },
     { MAST_RAKE, "Mast rake" },
     { MAST_ROUND, "Mast round" },
@@ -106,7 +106,7 @@ void CFormRigDef::languageChange()
     lbl_foreJ->setText( tr("Fore triangle base") );
     lbl_foreI->setText( tr("Fore triangle height") );
     lbl_MastWidth->setText( tr("Mast width") );
-    lbl_MastCord->setText( tr("Mast cord") );
+    lbl_MastChord->setText( tr("Mast chord") );
     lbl_MastRakeAngle->setText( tr("Mast rake angle") );
     lbl_MastRake->setText( tr("Mast rake") );
     lbl_MastHeight->setText( tr("Mast height") );
@@ -155,7 +155,7 @@ void CFormRigDef::readDimensions()
     rigdef->foreI = txt_foreI->text().toDouble();
     rigdef->foreJ = txt_foreJ->text().toDouble();
     rigdef->MHeight = txt_MH->text().toDouble();
-    rigdef->MCord = txt_MC->text().toDouble();
+    rigdef->MChord = txt_MC->text().toDouble();
     rigdef->MWidth = txt_MW->text().toDouble();
     rigdef->MRakeM = txt_MRkM->text().toDouble();
     rigdef->MRnd = txt_MRnd->text().toDouble();
@@ -185,7 +185,7 @@ void CFormRigDef::showDimensions(const RigAdjustments &adjustments)
     showDimension(txt_foreI, rigdef->foreI, RIG_FORETRIANGLE_HOIST, adjustments);
     showDimension(txt_foreJ, rigdef->foreJ, RIG_FORETRIANGLE_BASE, adjustments);
     showDimension(txt_MH, rigdef->MHeight, MAST_HEIGHT, adjustments);
-    showDimension(txt_MC, rigdef->MCord, MAST_CORD, adjustments);
+    showDimension(txt_MC, rigdef->MChord, MAST_CHORD, adjustments);
     showDimension(txt_MW, rigdef->MWidth, MAST_WIDTH, adjustments);
     showDimension(txt_MRkM, rigdef->MRakeM, MAST_RAKE, adjustments);
     showDimension(txt_MRnd, rigdef->MRnd, MAST_ROUND, adjustments);
@@ -213,8 +213,8 @@ void CFormRigDef::showDimensions(const RigAdjustments &adjustments)
 void CFormRigDef::showMainSail()
 {
     CRigWorker worker(*rigdef);
-    rigdef->MStack = worker.mastCenter( rigdef->BAD ) + CVector3d(rigdef->MCord /2, 0, 0);
-    rigdef->MShead = worker.mastCenter( rigdef->HAD ) + CVector3d(rigdef->MCord /2, 0, 0);
+    rigdef->MStack = worker.mastCenter( rigdef->BAD ) + CVector3d(rigdef->MChord /2, 0, 0);
+    rigdef->MShead = worker.mastCenter( rigdef->HAD ) + CVector3d(rigdef->MChord /2, 0, 0);
 
     CVector3d MSluff = CVector3d(rigdef->MShead - rigdef->MStack);
 
@@ -228,7 +228,7 @@ void CFormRigDef::showMainSail()
         j++;
         p1 = rigdef->MStack + MSluff*(real( j ) / 50);
         h = p1.y();
-        p2 = worker.mastCenter( h ) + CVector3d(rigdef->MCord /2, 0, 0);
+        p2 = worker.mastCenter( h ) + CVector3d(rigdef->MChord /2, 0, 0);
         rd2 = CVector3d(p1-p2).x();
 
         if (fabs(rd2) < fabs(rd1) )

@@ -1094,9 +1094,9 @@
        </widget>
       </item>
       <item row="4" column="0" >
-       <widget class="QLabel" name="lbl_MastCord" >
+       <widget class="QLabel" name="lbl_MastChord" >
         <property name="text" >
-         <string>Mast cord</string>
+         <string>Mast chord</string>
         </property>
        </widget>
       </item>
@@ -1469,7 +1469,7 @@
       </font>
      </property>
      <property name="text" >
-      <string>All dimensions are in millimeter and angles in degrees</string>
+      <string>All dimensions are in millimeters and angles in degrees</string>
      </property>
      <property name="alignment" >
       <set>Qt::AlignHCenter|Qt::AlignTop</set>

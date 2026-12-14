@@ -199,8 +199,8 @@ CWidgetProfile::CWidgetProfile( QWidget *parent, CProfile *ptr,
 
     lblMaxPosValue = new QLabel(grpProfile);
     dataBoxesLayout->addWidget (lblMaxPosValue);
-    lblMaxPosCord = new QLabel(grpProfile);
-    dataBoxesLayout->addWidget (lblMaxPosCord);
+    lblMaxPosChord = new QLabel(grpProfile);
+    dataBoxesLayout->addWidget (lblMaxPosChord);
     QSpacerItem* spacer_6 = new QSpacerItem( 20, 20, QSizePolicy::MinimumExpanding, QSizePolicy::Minimum );
     dataBoxesLayout->addItem( spacer_6 );
 
@@ -253,7 +253,7 @@ void CWidgetProfile::languageChange()
     lblLeech->setText( tr( "Leech shape" ) );
     // ancillary data labels
     lblLuffSlopeDegrees->setText( tr( "degrees" ) );
-    lblMaxPosCord->setText( tr( "cord") );
+    lblMaxPosChord->setText( tr( "chord" ) );
     lblLeechSlopeDegrees->setText( tr( "degrees" ) );
 }
 

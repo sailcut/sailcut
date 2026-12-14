@@ -542,8 +542,8 @@
         <translation>= MC</translation>
     </message>
     <message>
-        <source>Mast cord</source>
-        <translation>Mastschnur</translation>
+        <source>Mast chord</source>
+        <translation>Mastsehne</translation>
     </message>
     <message>
         <source>= MRkD</source>
@@ -646,7 +646,7 @@
         <translation>Prüfen</translation>
     </message>
     <message>
-        <source>All dimensions are in millimeter and angles in degrees</source>
+        <source>All dimensions are in millimeters and angles in degrees</source>
         <translation>Alle Massangaben sind in Millimeter und Grad </translation>
     </message>
     <message>
@@ -1317,8 +1317,8 @@
         <translation>°</translation>
     </message>
     <message>
-        <source>cord</source>
-        <translation>Schnur</translation>
+        <source>chord</source>
+        <translation>Sehne</translation>
     </message>
 </context>
 <context>

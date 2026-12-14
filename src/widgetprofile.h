@@ -98,8 +98,8 @@ public:
     QLabel* lblLuffSlopeDegrees;
     /** label for max depth position */
     QLabel* lblMaxPosValue;
-    /** label for max depth 'cord' */
-    QLabel* lblMaxPosCord;
+    /** Label for the chord, after the position of the maximum depth. */
+    QLabel* lblMaxPosChord;
     /** label for leech slope value */
     QLabel* lblLeechSlopeValue;
     /** label for leech slope 'degrees' */

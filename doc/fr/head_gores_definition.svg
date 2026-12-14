@@ -80,15 +80,15 @@
  6060,8520 6064,8543 6068,8561 6071,8575 6073,8585 6074,8590 6075,8594 6075,8595
 "
 	stroke="#000000" stroke-width="8px" stroke-linejoin="bevel"/>
-<text xml:space="preserve" x="4860" y="2520" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">4 panneaux Radiaux en tout</text>
+<text xml:space="preserve" x="4860" y="2520" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">4 panneaux radiaux en tout</text>
 <text xml:space="preserve" x="5400" y="4590" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Cette voile a 3 sections</text>
 <text xml:space="preserve" x="2700" y="765" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">Tête</text>
 <text xml:space="preserve" x="3330" y="9045" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Bordure</text>
 <text xml:space="preserve" x="5760" y="6435" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Chute</text>
 <text xml:space="preserve" x="990" y="6390" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Guindant </text>
-<text xml:space="preserve" x="5985" y="8955" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">Ecoute</text>
+<text xml:space="preserve" x="5985" y="8955" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">Écoute</text>
 <text xml:space="preserve" x="720" y="9000" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">Amure</text>
-<text xml:space="preserve" x="495" y="2925" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">vont de la tete à l'amure</text>
+<text xml:space="preserve" x="495" y="2925" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">vont de la tête à l'amure</text>
 <text xml:space="preserve" x="225" y="2565" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">2 panneaux radiaux de guindant</text>
 </g>
 </svg>
