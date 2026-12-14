@@ -117,7 +117,7 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
     // shape of sides
     painter->printDataSection(tr("Shape of edges"));
     painter->printDataLine(tr("Luff round"), QString::number(saildef.luffR), "mm");
-    painter->printDataLine(tr("Luff round position"), QString::number(saildef.footRP), "%");
+    painter->printDataLine(tr("Luff round position"), QString::number(saildef.luffRP), "%");
     painter->printDataLine(tr("Foot round"), QString::number(saildef.footR), "mm");
     painter->printDataLine(tr("Foot round position"), QString::number(saildef.footRP), "%");
     painter->printDataLine(tr("Leech round"), QString::number(saildef.leechR), "mm");
