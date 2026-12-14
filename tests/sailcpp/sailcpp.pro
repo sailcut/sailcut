@@ -21,5 +21,9 @@ SOURCES += \
     ../../src/sailcpp/sailmould.cpp \
     ../../src/sailcpp/sailworker.cpp \
     ../../src/saildoc.cpp \
+    ../../src/sailexport.cpp \
+    ../../src/sailwriter-carlson.cpp \
     ../../src/sailwriter-dxf.cpp \
+    ../../src/sailwriter-hand.cpp \
+    ../../src/sailwriter-txt.cpp \
     tst_sailcpp.cpp

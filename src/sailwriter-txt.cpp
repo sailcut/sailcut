@@ -17,23 +17,19 @@
  */
 
 #include "sailwriter-txt.h"
-#include <fstream>
-#include <QFile>
 
+#include <sstream>
 
-/** Write sail to TXT format.
+/** Converts a sail to text.
  *
- * @param sail the panel group to write
- * @param filename the file to write to
+ * @param sail the sail to convert
  */
-void CSailTxtWriter::write(const CPanelGroup &sail, const QString &filename) const
+QByteArray toTxt(const CPanelGroup &sail)
 {
-    std::ofstream myOut;
-    myOut.open(QFile::encodeName(filename), std::ios::out);
-    if (!myOut.is_open())
-        throw write_error("CSailTxtWriter::write : unable to write to specified file");
-    myOut << sail.title << std::endl;
-    myOut << sail;
-    myOut.close();
-}
+    std::ostringstream out;
+    out << sail.title << std::endl;
+    out << sail;
 
+    // Use the same line endings on all platforms.
+    return QByteArray::fromStdString(out.str()).replace("\n", "\r\n");
+}

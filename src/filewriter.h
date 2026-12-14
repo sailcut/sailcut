@@ -50,11 +50,6 @@ public:
         return _ext;
     };
 
-    QString getOpenFileName(const QString &filename) const
-    {
-        return QFileDialog::getOpenFileName(0, tr("Open"), QFileInfo(filename).absolutePath(), _desc + " (*" + _ext + ")");
-    };
-
     QString getSaveFileName(const QString &filename) const
     {
         QString newfilename = QFileDialog::getSaveFileName(0, tr("Save"), filename, _desc + " (*" + _ext + ")");
@@ -72,26 +67,6 @@ public:
     };
 
 
-    /** Display a dialog then read file.
-     *
-     * @param dest the object we read to
-     * @param filename initial file name
-     */
-    QString readDialog(objtype &dest, const QString &filename = QString()) const
-    {
-        const QString newfilename = getOpenFileName(filename);
-        if (!newfilename.isNull()) {
-            try {
-                dest = read(newfilename);
-            } catch (read_error const&) {
-                readErrorMessage();
-                return QString();
-            }
-        }
-        return newfilename;
-    };
-
-
     /** Show an error message indicating that reading failed.
      */
     static void readErrorMessage()
@@ -103,35 +78,6 @@ public:
     /** Perform the actual writing operation, must be overriden.
      */
     virtual void write(const objtype &, const QString &) const = 0;
-
-
-    /** Opens of a dialog to ask for a filename
-     *  then writes to a file.
-     *
-     *  @param obj The object to write.
-     *  @param filename The filename to start off with (default = "")
-     */
-    QString writeDialog(const objtype &obj, const QString &filename = QString()) const
-    {
-        const QString newfilename = getSaveFileName(filename);
-        if (!newfilename.isNull()) {
-            try {
-                write(obj, newfilename);
-            } catch (write_error const&) {
-                writeErrorMessage();
-                return QString();
-            }
-        }
-        return newfilename;
-    };
-
-
-    /** Show an error message indicating that writing failed.
-     */
-    static void writeErrorMessage()
-    {
-        QMessageBox::information(0, tr("error"), tr("There was an error writing to the selected file."));
-    };
 
 
     /**

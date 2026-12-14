@@ -19,19 +19,10 @@
 #ifndef SAILWRITER_HAND_H
 #define SAILWRITER_HAND_H
 
-#include "sailwriter-txt.h"
+#include <QByteArray>
 
-/** This class allows you to write a developed sail by using
- *  the deviation of the edge from the straight line instead
- *  of using absolute coordinates to a TXT file.
- *
- * @ingroup FileIo
- */
-class CSailHandWriter : public CSailTxtWriter
-{
-public:
-    virtual void write(const CPanelGroup &sail, const QString &filename) const;
-};
+#include "sailcpp/panelgroup.h"
 
+QByteArray toHand(const CPanelGroup &sail);
 
 #endif

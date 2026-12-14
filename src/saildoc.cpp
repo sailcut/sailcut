@@ -1107,3 +1107,14 @@ void CSailDoc::toFile(const QString &filename)
     writeFile(filename, toByteArray());
 }
 
+
+/** Converts a sail to an XML document.
+ *
+ * @param sail the sail to convert
+ */
+QByteArray toXml(const CPanelGroup &sail)
+{
+    CSailDoc doc;
+    doc.put(doc.top, sail, "panelgroup");
+    return doc.toByteArray();
+}

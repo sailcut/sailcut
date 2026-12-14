@@ -16,28 +16,13 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#ifndef TXTWRITER_H
-#define TXTWRITER_H
+#ifndef SAILWRITER_TXT_H
+#define SAILWRITER_TXT_H
 
-#include "filewriter.h"
+#include <QByteArray>
+
 #include "sailcpp/panelgroup.h"
 
-
-/** A class used to output a CPanelGroup to a TXT file.
- *
- * @ingroup FileIo
- */
-class CSailTxtWriter : public CFileWriter<CPanelGroup>
-{
-public:
-    /** The constructor.
-     */
-    CSailTxtWriter() : CFileWriter<CPanelGroup>(".txt","Text files")
-    {}
-    ;
-
-    virtual void write(const CPanelGroup &sail, const QString &filename) const;
-};
-
+QByteArray toTxt(const CPanelGroup &sail);
 
 #endif

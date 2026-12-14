@@ -17,27 +17,30 @@
  */
 
 #include "sailwriter-dxf.h"
-#include <QFile>
 
-#define DXF_ENTITY  0
-#define DXF_NAME    2
-#define DXF_LINE    6
-#define DXF_LAYER   8
-#define DXF_X       10
-#define DXF_Y       20
-#define DXF_Z       30
-#define DXF_COLOR   62
-#define DXF_FLAG    70
-#define DXF_COMMENT 999
+#include <QString>
+#include <QStringList>
 
-#define DXF_BLACK   "0"
-#define DXF_RED     "1"
-#define DXF_YELLOW  "2"
-#define DXF_GREEN   "3"
-#define DXF_CYAN    "4"
-#define DXF_BLUE    "5"
-#define DXF_MAGENTA "6"
-#define DXF_WHITE   "7"
+#define DXF_ENTITY       0
+#define DXF_NAME         2
+#define DXF_LINE         6
+#define DXF_LAYER        8
+#define DXF_X            10
+#define DXF_Y            20
+#define DXF_Z            30
+#define DXF_COLOR        62
+#define DXF_HAS_VERTICES 66
+#define DXF_FLAG         70
+#define DXF_COMMENT      999
+
+#define DXF_BLACK        "0"
+#define DXF_RED          "1"
+#define DXF_YELLOW       "2"
+#define DXF_GREEN        "3"
+#define DXF_CYAN         "4"
+#define DXF_BLUE         "5"
+#define DXF_MAGENTA      "6"
+#define DXF_WHITE        "7"
 
 /***********************************
 
@@ -45,171 +48,152 @@
 
 ***********************************/
 
-/** Write a DXF atom to the file output stream.
+/** Write a DXF atom.
  *
- * @param out the output stream
+ * @param out the output
  * @param code atom code
  * @param content atom content
  */
-void CSailDxfWriter::writeAtom(std::ofstream &out, int code, const QString& content) const
+static void writeAtom(QByteArray &out, int code, const QString &content)
 {
-    out << code << std::endl << std::string(content.toLocal8Bit()) << std::endl;
+    // Use the same line endings on all platforms.
+    out += QByteArray::number(code) + "\r\n" + content.toLatin1() + "\r\n";
 }
 
 
-/** Open the given file, then write comment and header section.
+/** Write a point.
  *
- * @param out the output stream
- * @param filename the output file name
+ * @param out the output
+ * @param p the point
+ * @param index the index of the point in the entity
  */
-void CSailDxfWriter::writeBegin(std::ofstream &out, const QString &filename) const
+static void writePoint(QByteArray &out, const CPoint3d &p, int index)
 {
-    out.open(QFile::encodeName(filename), std::ios::out);
-    if (!out.is_open())
-        throw write_error("CSailDxfWriter::writeBegin : unable to write to specified file");
-
-    // write comment
-    writeAtom(out, DXF_COMMENT, "DXF created by Sailcut CAD");
-
-    // write header section
-    writeAtom(out, DXF_ENTITY, "SECTION");
-    writeAtom(out, DXF_NAME, "HEADER");
-    writeAtom(out, DXF_ENTITY, "ENDSEC");
+    writeAtom(out, DXF_X + index, QString::number(p.x()));
+    writeAtom(out, DXF_Y + index, QString::number(p.y()));
+    writeAtom(out, DXF_Z + index, QString::number(p.z()));
 }
 
 
-/** Write end of file then close file.
+/** Write a triangular face, unless it is empty.
  *
- * @param out the output stream
- */
-void CSailDxfWriter::writeEnd(std::ofstream &out) const
-{
-    writeAtom(out, DXF_ENTITY, "EOF");
-
-    // The output is buffered, so some errors only occur when closing the file.
-    out.close();
-    if (!out)
-        throw write_error("CSailDxfWriter::writeEnd : unable to write to specified file");
-}
-
-
-/** Return the name of the file for a single panel, when writing one file per panel.
- *
- * @param filename the file name chosen by the user
- * @param panel the number of the panel
- */
-QString CSailDxfWriter::panelFileName(const QString &filename, unsigned int panel) const
-{
-    QString base = filename;
-    QString ext = fileExtension();
-    if (isDocument(filename))
-    {
-        // Keep the extension as the user typed it.
-        ext = filename.right(ext.length());
-        base.chop(ext.length());
-    }
-    return base + "-" + QString::number(panel) + ext;
-}
-
-
-/** Write a triangular face to the file output stream.
- *
- * @param out the output stream
+ * @param out the output
  * @param p0 first point
  * @param p1 second point
  * @param p2 third point
  * @param layer
  */
-void CSailDxfWriter::writeFace(std::ofstream &out, CPoint3d p0, CPoint3d p1, CPoint3d p2, unsigned int layer) const
+static void writeFace(QByteArray &out, const CPoint3d &p0, const CPoint3d &p1, const CPoint3d &p2, unsigned int layer)
 {
-    // skip empty face
-    real area = CVector3d::crossProduct(p1 - p0, p2 - p0).length();
-    //std::cout << "area : " << area << std::endl;
-    if ( area <= EPS )
-    {
-        std::cout << "CSailDxfWriter::writeFace : skipping empty face" << std::endl;
+    const real area = CVector3d::crossProduct(p1 - p0, p2 - p0).length();
+    if (area <= EPS)
         return;
-    }
 
     writeAtom(out, DXF_ENTITY, "3DFACE");
-    // set the layer
     writeAtom(out, DXF_LAYER, QString::number(layer));
-    // set the points
-    writeAtom(out, DXF_X, QString::number(p0.x()));
-    writeAtom(out, DXF_Y, QString::number(p0.y()));
-    writeAtom(out, DXF_Z, QString::number(p0.z()));
+    writePoint(out, p0, 0);
+    writePoint(out, p1, 1);
+    writePoint(out, p2, 2);
 
-    writeAtom(out, DXF_X + 1, QString::number(p1.x()));
-    writeAtom(out, DXF_Y + 1, QString::number(p1.y()));
-    writeAtom(out, DXF_Z + 1, QString::number(p1.z()));
-
-    writeAtom(out, DXF_X + 2, QString::number(p2.x()));
-    writeAtom(out, DXF_Y + 2, QString::number(p2.y()));
-    writeAtom(out, DXF_Z + 2, QString::number(p2.z()));
-
-    // duplicate last point for stupid AutoCAD
-    writeAtom(out, DXF_X + 3, QString::number(p2.x()));
-    writeAtom(out, DXF_Y + 3, QString::number(p2.y()));
-    writeAtom(out, DXF_Z + 3, QString::number(p2.z()));
+    // AutoCAD expects four points, so repeat the last one.
+    writePoint(out, p2, 3);
 }
 
 
-/** Write a DXF layer to the file output stream.
+/** Write a 2D vertex.
  *
- * @param out the output stream
- * @param layer
- * @param color the color
- */
-void CSailDxfWriter::writeLayer(std::ofstream &out, unsigned int layer, const QString &color) const
-{
-    writeAtom(out, DXF_ENTITY, "LAYER");
-    writeAtom(out, DXF_NAME, QString::number(layer));
-    writeAtom(out, DXF_FLAG, "64");
-    writeAtom(out, DXF_COLOR, color);
-    writeAtom(out, DXF_LINE, "CONTINUOUS");
-}
-
-
-/** Write a DXF Polyline header to the file output stream.
- *
- * @param out the output stream
- * @param layer
- * @param color the color
- */
-void CSailDxfWriter::writePolyline(std::ofstream &out, unsigned int layer, const QString &color) const
-{
-    writeAtom(out, DXF_ENTITY, "POLYLINE");
-    // set the layer
-    writeAtom(out, DXF_LAYER, QString::number(layer));
-    // set color
-    writeAtom(out, DXF_COLOR, color);
-    // set vertice follows flag
-    writeAtom(out, 66, "1");
-    // set line type
-    writeAtom(out, DXF_LINE, "CONTINUOUS");
-}
-
-
-/** Write a 2D DXF Vertex to the file output stream.
- *
- * @param out the output stream
+ * @param out the output
  * @param pt point
  * @param layer
  */
-void CSailDxfWriter::writeVertex(std::ofstream &out, CPoint3d pt, unsigned int layer) const
+static void writeVertex(QByteArray &out, const CPoint3d &pt, unsigned int layer)
 {
     writeAtom(out, DXF_ENTITY, "VERTEX");
-    // set the layer
     writeAtom(out, DXF_LAYER, QString::number(layer));
-    // set 3D flag
-    //writeAtom(out, DXF_FLAG, "32"); // flag 3D vertex
-
-    // set the points
     writeAtom(out, DXF_X, QString::number(pt.x()));
     writeAtom(out, DXF_Y, QString::number(pt.y()));
-    //writeAtom(out, DXF_Z, QString::number(pt.z())); // for 3D
 }
 
+
+/** Write an outline as a closed 2D polyline.
+ *
+ * @param out the output
+ * @param points the points of the outline
+ * @param layer
+ * @param color the color
+ */
+static void writeOutline(QByteArray &out, const std::vector<CPoint3d> &points, unsigned int layer, const QString &color)
+{
+    writeAtom(out, DXF_ENTITY, "POLYLINE");
+    writeAtom(out, DXF_LAYER, QString::number(layer));
+    writeAtom(out, DXF_COLOR, color);
+    writeAtom(out, DXF_HAS_VERTICES, "1");
+    writeAtom(out, DXF_LINE, "CONTINUOUS");
+
+    CPoint3d last = points[0];
+    writeVertex(out, last, layer);
+    for (const CPoint3d &point : points)
+    {
+        // Skip repeated points.
+        if (CVector3d(point - last).length() > EPS_DISTANCE)
+        {
+            writeVertex(out, point, layer);
+            last = point;
+        }
+    }
+
+    // Close the outline.
+    writeVertex(out, points[0], layer);
+    writeAtom(out, DXF_ENTITY, "SEQEND");
+}
+
+
+/** Write everything which comes before the panels.
+ *
+ * @param out the output
+ * @param layerColors the color of each layer
+ */
+static void writeBegin(QByteArray &out, const QStringList &layerColors)
+{
+    writeAtom(out, DXF_COMMENT, "DXF created by Sailcut CAD");
+
+    // Write an empty header section.
+    writeAtom(out, DXF_ENTITY, "SECTION");
+    writeAtom(out, DXF_NAME, "HEADER");
+    writeAtom(out, DXF_ENTITY, "ENDSEC");
+
+    // Write the layers.
+    writeAtom(out, DXF_ENTITY, "SECTION");
+    writeAtom(out, DXF_NAME, "TABLES");
+    writeAtom(out, DXF_ENTITY, "TABLE");
+    writeAtom(out, DXF_NAME, "LAYER");
+    writeAtom(out, DXF_FLAG, "6");
+    for (int i = 0; i < layerColors.size(); i++)
+    {
+        writeAtom(out, DXF_ENTITY, "LAYER");
+        writeAtom(out, DXF_NAME, QString::number(i + 1));
+        writeAtom(out, DXF_FLAG, "64");
+        writeAtom(out, DXF_COLOR, layerColors[i]);
+        writeAtom(out, DXF_LINE, "CONTINUOUS");
+    }
+    writeAtom(out, DXF_ENTITY, "ENDTAB");
+    writeAtom(out, DXF_ENTITY, "ENDSEC");
+
+    // Start the section which contains the panels.
+    writeAtom(out, DXF_ENTITY, "SECTION");
+    writeAtom(out, DXF_NAME, "ENTITIES");
+}
+
+
+/** Write everything which comes after the panels.
+ *
+ * @param out the output
+ */
+static void writeEnd(QByteArray &out)
+{
+    writeAtom(out, DXF_ENTITY, "ENDSEC");
+    writeAtom(out, DXF_ENTITY, "EOF");
+}
 
 
 /***********************************
@@ -218,293 +202,36 @@ void CSailDxfWriter::writeVertex(std::ofstream &out, CPoint3d pt, unsigned int l
 
 ***********************************/
 
-/** Writes a CPanelGroup to a simple DXF file.
+/** Write the draw and cut lines of a developed panel.
  *
- * @param sail the sail to write
- * @param filename the file to write to
- */
-void CSailDxfWriter2d::write(const CPanelGroup &sail, const QString &filename) const
-{
-    switch (type)
-    {
-    case NORMAL:
-        writeNormal(sail, filename);
-        break;
-    case BLOCKS:
-        writeBlocks(sail, filename);
-        break;
-    case SPLIT:
-        writeSplit(sail, filename);
-        break;
-    }
-}
-
-/** Writes a CPanelGroup to a simple 2D DXF file, one panel per layer.
- *
- * @param sail the sail to write
- * @param filename the file to write to
- */
-void CSailDxfWriter2d::writeNormal(const CPanelGroup &sail, const QString &filename) const
-{
-    std::ofstream out;
-    unsigned int pn;
-
-    // open file, write comment and header
-    writeBegin(out, filename);
-
-    // write tables section
-    writeAtom(out, DXF_ENTITY, "SECTION");
-    writeAtom(out, DXF_NAME, "TABLES");
-    writeAtom(out, DXF_ENTITY, "TABLE");
-    writeAtom(out, DXF_NAME, "LAYER");
-    writeAtom(out, DXF_FLAG, "6");
-
-    for (pn = 0; pn < sail.size(); pn++)
-        writeLayer(out, pn+1, DXF_GREEN);
-
-    writeAtom(out, DXF_ENTITY, "ENDTAB");
-    writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-    // write entities section
-    writeAtom(out, DXF_ENTITY, "SECTION");
-    writeAtom(out, DXF_NAME, "ENTITIES");
-
-    // loop over panels ////////
-    for (pn = 0; pn < sail.size(); pn++)
-        writePanel(out, sail[pn], pn+1);
-
-    writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-    // end of file
-    writeEnd(out);
-}
-
-
-/** Writes a CPanelGroup to a 2D DXF file with one block per panel on different layer.
- *
- * @param sail the sail to write
- * @param filename the file to write to
- */
-void CSailDxfWriter2d::writeBlocks(const CPanelGroup &sail, const QString &filename) const
-{
-    std::ofstream out;
-    unsigned int pn;
-
-    // open file, write comment and header
-    writeBegin(out, filename);
-
-    // write tables section
-    writeAtom(out, DXF_ENTITY, "SECTION");
-    writeAtom(out, DXF_NAME, "TABLES");
-    writeAtom(out, DXF_ENTITY, "TABLE");
-    writeAtom(out, DXF_NAME, "LAYER");
-    writeAtom(out, DXF_FLAG, "16");
-    for (pn = 0; pn < sail.size(); pn++)
-        writeLayer(out, pn+1, DXF_GREEN);
-    writeAtom(out, DXF_ENTITY, "ENDTAB");
-    writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-    // write entities section
-    writeAtom(out, DXF_ENTITY, "SECTION");
-    writeAtom(out, DXF_NAME, "BLOCKS");
-    for (pn = 0; pn < sail.size(); pn++)
-    {
-        writeAtom(out, DXF_ENTITY, "BLOCK");
-        writeAtom(out, 100, "AcDbEntity");
-        writeAtom(out, DXF_LAYER, QString::number(pn+1));
-        writeAtom(out, 100, "AcDbBlockBegin");
-        writeAtom(out, DXF_NAME, "panel "+QString::number(pn+1));
-        writeAtom(out, DXF_FLAG, "1");
-        writeAtom(out, DXF_X, "0");
-        writeAtom(out, DXF_Y, "0");
-        writeAtom(out, DXF_Z, "0");
-        writeAtom(out, 3, "panel "+QString::number(pn+1));
-
-        writePanel(out, sail[pn], pn+1);
-
-        writeAtom(out, DXF_ENTITY, "ENDBLCK");
-        writeAtom(out, 100, "AcDbBlockEnd");
-    }
-    writeAtom(out, DXF_ENTITY, "ENDSEC"); // end of BLOCKS section
-
-    // end of file
-    writeEnd(out);
-}
-
-
-/** Writes a CPanelGroup to a 2D DXF file with one file per panel.
- *
- * @param sail the sail to write
- * @param basename the file name from which the name of each file is derived
- */
-void CSailDxfWriter2d::writeSplit(const CPanelGroup &sail, const QString &basename) const
-{
-    std::ofstream out;
-    unsigned int pn;
-
-    for (pn = 0; pn < sail.size(); pn++)
-    {
-        // Open file, write comment and header.
-        writeBegin(out, panelFileName(basename, pn));
-
-        // Write tables section.
-        writeAtom(out, DXF_ENTITY, "SECTION");
-        writeAtom(out, DXF_NAME, "TABLES");
-        writeAtom(out, DXF_ENTITY, "TABLE");
-        writeAtom(out, DXF_NAME, "LAYER");
-        writeAtom(out, DXF_FLAG, "6");
-        writeLayer(out, 1, DXF_CYAN);
-        writeAtom(out, DXF_ENTITY, "ENDTAB");
-        writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-        // Write entities section.
-        writeAtom(out, DXF_ENTITY, "SECTION");
-        writeAtom(out, DXF_NAME, "ENTITIES");
-        writePanel(out, sail[pn], 1);
-        writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-        // End of file.
-        writeEnd(out);
-    }
-}
-
-
-/** Write a single 2D DXF developed panel draw and cut edges to the file output stream.
- *
- * @param out the output stream
- * @param panel the panel to be written
+ * @param out the output
+ * @param panel the panel to write
  * @param layer the layer on which the panel is written
  */
-void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsigned int layer) const
+static void writePanel2d(QByteArray &out, const CPanel &panel, unsigned int layer)
 {
-    //writeAtom(out, DXF_COMMENT, panel.label.name);
-
-    CSide top = panel.top;
-    CSide btm = panel.bottom;
-    CSide left = panel.left;
-    CSide right = panel.right;
-
-    CSide ctop = panel.cutTop;
-    CSide cbtm = panel.cutBottom;
-    CSide cleft = panel.cutLeft;
-    CSide cright = panel.cutRight;
-
-    CPoint3d pt;
-    CVector3d V;
-    unsigned int i=0;
-    int j=0;
-
-    //// polyline header for draw line
-    writePolyline(out, layer, DXF_BLUE);
-
-    // left edge
-    pt = left[0];
-    writeVertex(out, pt, layer);
-
-    for (i = 1; i < left.size(); i++)
-    {
-        V= left[i] - pt;
-        if (V.length() > EPS_DISTANCE)
-        {
-            pt = left[i];
-            writeVertex(out, pt, layer);
-        }
-    }
-
-    // panel top edge
-    for (i = 0; i < top.size(); i++)
-    {
-        V = top[i] - pt;
-        if (V.length() > EPS_DISTANCE)
-        {
-            pt = top[i];
-            writeVertex(out, pt, layer);
-        }
-    }
-
-    // panel right edge
-    for (j = right.size()-1; j > - 1; j--)
-    {
-        V = right[j] - pt;
-        if (V.length() > EPS_DISTANCE)
-        {
-            pt = right[j];
-            writeVertex(out, pt, layer);
-        }
-    }
-
-    // panel bottom edge
-    for (j = btm.size()-1; j > -1; j--)
-    {
-        V = btm[j] - pt;
-        if (V.length() > EPS_DISTANCE)
-        {
-            pt = btm[j];
-            writeVertex(out, pt, layer);
-        }
-    }
-    // close the circuit to start point
-    pt = left[0];
-    writeVertex(out, pt, layer);
-
-    writeAtom(out, DXF_ENTITY, "SEQEND"); // end draw line
-
-    //// polyline header for cut line
-    writePolyline(out, layer, DXF_RED);
-
-    // left edge
-    pt = cleft[0];
-    writeVertex(out, pt, layer);
-
-    for (i = 1; i < left.size(); i++)
-    {
-        V= cleft[i] - pt;
-        if (V.length() > EPS_DISTANCE)
-        {
-            pt = cleft[i];
-            writeVertex(out, pt, layer);
-        }
-    }
-
-    // panel top edge
-    for (i = 0; i < top.size(); i++)
-    {
-        V = ctop[i] - pt;
-        if (V.length() > EPS_DISTANCE)
-        {
-            pt = ctop[i];
-            writeVertex(out, pt, layer);
-        }
-    }
-
-    // panel right edge
-    for (j = right.size()-1; j > - 1; j--)
-    {
-        V = cright[j] - pt;
-        if (V.length() > EPS_DISTANCE)
-        {
-            pt = cright[j];
-            writeVertex(out, pt, layer);
-        }
-    }
-
-    // panel bottom edge
-    for (j = btm.size()-1; j > -1; j--)
-    {
-        V = cbtm[j] - pt;
-        if (V.length() > EPS_DISTANCE)
-        {
-            pt = cbtm[j];
-            writeVertex(out, pt, layer);
-        }
-    }
-    // close the circuit to start point
-    pt = cleft[0];
-    writeVertex(out, pt, layer);
-
-    writeAtom(out, DXF_ENTITY, "SEQEND"); // end cut line
+    writeOutline(out, panel.outline(), layer, DXF_BLUE);
+    writeOutline(out, panel.cutOutline(), layer, DXF_RED);
 }
 
+
+/** Converts a developed sail to a 2D DXF document, with one panel per layer.
+ *
+ * @param sail the sail to convert
+ */
+QByteArray toDxf2d(const CPanelGroup &sail)
+{
+    QStringList layerColors;
+    for (unsigned int i = 0; i < sail.size(); i++)
+        layerColors.append(DXF_GREEN);
+
+    QByteArray out;
+    writeBegin(out, layerColors);
+    for (unsigned int i = 0; i < sail.size(); i++)
+        writePanel2d(out, sail[i], i + 1);
+    writeEnd(out);
+    return out;
+}
 
 
 /***********************************
@@ -513,127 +240,54 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
 
 ***********************************/
 
-/** Writes a 3D CPanelGroup to a 3D DXF file.
+/** Write the faces of a 3D panel.
  *
- * @param sail the sail to write
- * @param filename the file to write to
- */
-void CSailDxfWriter3d::write(const CPanelGroup &sail, const QString &filename) const
-{
-    switch (type)
-    {
-    case NORMAL:
-        writeNormal(sail, filename);
-        break;
-    case SPLIT:
-        writeSplit(sail, filename);
-        break;
-    }
-}
-
-/** Writes a 3D CPanelGroup to a 3D DXF file with one panel per layer.
- *
- * @param sail the sail to write
- * @param filename the file to write to
- */
-void CSailDxfWriter3d::writeNormal(const CPanelGroup &sail, const QString &filename) const
-{
-    std::ofstream out;
-    unsigned int pn;
-
-    // open file, write comment and header
-    writeBegin(out, filename);
-
-    // write tables section
-    writeAtom(out, DXF_ENTITY, "SECTION");
-    writeAtom(out, DXF_NAME, "TABLES");
-    writeAtom(out, DXF_ENTITY, "TABLE");
-    writeAtom(out, DXF_NAME, "LAYER");
-    writeAtom(out, DXF_FLAG, "6");
-    for (pn = 0; pn < sail.size(); pn++)
-        writeLayer(out, pn + 1, (pn % 2) ? DXF_YELLOW : DXF_CYAN);
-    writeAtom(out, DXF_ENTITY, "ENDTAB");
-    writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-    // write entities section
-    writeAtom(out, DXF_ENTITY, "SECTION");
-    writeAtom(out, DXF_NAME, "ENTITIES");
-    for (pn = 0; pn < sail.size(); pn++)
-        writePanel(out, sail[pn], pn + 1);
-    writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-    // end of file
-    writeEnd(out);
-}
-
-
-/** Write a single 3D DXF panel to the file output stream.
- *
- * @param out the output stream
- * @param panel the number of the panel to be written
+ * @param out the output
+ * @param panel the panel to write
  * @param layer the layer on which the panel is written
  */
-void CSailDxfWriter3d::writePanel(std::ofstream &out, const CPanel &panel, unsigned int layer) const
+static void writePanel3d(QByteArray &out, const CPanel &panel, unsigned int layer)
 {
-    //writeAtom(out, DXF_COMMENT, panel.label.name);
-    //writeAtom(out, DXF_COMMENT, QString("panel : ") + QString::number(panel));
-    CSide top = panel.top;
-    CSide btm = panel.bottom;
-    CSide left = panel.left;
-    CSide right = panel.right;
-    CPoint3d pt;
-    unsigned int i=0;
+    const CSide &top = panel.top;
+    const CSide &btm = panel.bottom;
+    const CSide &left = panel.left;
+    const CSide &right = panel.right;
+    unsigned int i;
 
-    // left triangle fan
-    pt = (left[0]+left[left.size()-1])*0.5;
+    // Left triangle fan.
+    CPoint3d center = (left.front() + left.back()) * 0.5;
     for (i = 1; i < left.size(); i++)
-        writeFace(out, pt, left[i-1], left[i], layer);
+        writeFace(out, center, left[i-1], left[i], layer);
 
-    // panel triangle strip
+    // Panel triangle strip.
     for (i = 1; i < top.size(); i++)
     {
         writeFace(out, top[i-1], btm[i-1], top[i], layer);
         writeFace(out, top[i], btm[i], btm[i-1], layer);
     }
 
-    // right triangle fan
-    pt = (right[0]+right[right.size()-1])*0.5;
+    // Right triangle fan.
+    center = (right.front() + right.back()) * 0.5;
     for (i = 1; i < right.size(); i++)
-        writeFace(out, pt, right[i-1], right[i], layer);
+        writeFace(out, center, right[i-1], right[i], layer);
 }
 
 
-/** Writes a 3D CPanelGroup to a 3D DXF file with one file per panel.
+/** Converts a 3D sail to a 3D DXF document, with one panel per layer.
  *
- * @param sail the sail to write
- * @param basename the file name from which the name of each file is derived
+ * @param sail the sail to convert
  */
-void CSailDxfWriter3d::writeSplit(const CPanelGroup &sail, const QString &basename) const
+QByteArray toDxf3d(const CPanelGroup &sail)
 {
-    std::ofstream out;
+    // Alternate between two colors to tell the panels apart.
+    QStringList layerColors;
+    for (unsigned int i = 0; i < sail.size(); i++)
+        layerColors.append(i % 2 ? DXF_YELLOW : DXF_CYAN);
 
-    for (unsigned int pn = 0; pn < sail.size(); pn++)
-    {
-        // Open file, write comment and header.
-        writeBegin(out, panelFileName(basename, pn));
-
-        // Write tables section.
-        writeAtom(out, DXF_ENTITY, "SECTION");
-        writeAtom(out, DXF_NAME, "TABLES");
-        writeAtom(out, DXF_ENTITY, "TABLE");
-        writeAtom(out, DXF_NAME, "LAYER");
-        writeAtom(out, DXF_FLAG, "6");
-        writeLayer(out, 1, DXF_CYAN);
-        writeAtom(out, DXF_ENTITY, "ENDTAB");
-        writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-        // Write entities section.
-        writeAtom(out, DXF_ENTITY, "SECTION");
-        writeAtom(out, DXF_NAME, "ENTITIES");
-        writePanel(out, sail[pn], 1);
-        writeAtom(out, DXF_ENTITY, "ENDSEC");
-
-        // End of file.
-        writeEnd(out);
-    }
+    QByteArray out;
+    writeBegin(out, layerColors);
+    for (unsigned int i = 0; i < sail.size(); i++)
+        writePanel3d(out, sail[i], i + 1);
+    writeEnd(out);
+    return out;
 }

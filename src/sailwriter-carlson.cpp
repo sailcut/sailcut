@@ -17,173 +17,58 @@
  */
 
 #include "sailwriter-carlson.h"
-#include <fstream>
+
 #include <iomanip>
-#include <QFile>
+#include <sstream>
 
 #define CRLF "\r\n"
 
-/** Write the draw message
+/** Write the header of a panel.
  *
- * @param out the output stream
- * @param ct number of points to be written
+ * @param out the output
+ * @param label the label of the panel
  */
-void CSailCarlsonWriter::writeDraw(std::ofstream &out, unsigned int ct) const
+static void writePanelHeader(std::ostream &out, const CPanelLabel &label)
 {
-    out.setf(std::ios::left, std::ios::adjustfield);
-    out<< std::setw(16) <<"draw"<<  ct << CRLF;
+    // The label is always horizontal.
+    const int rotation = 0;
+
+    out << "panel, " << label.name << ", " << label.color
+        << ", " << label.origin.x() << ", " << label.origin.y()
+        << ", " << rotation << ", " << label.height << CRLF;
 }
 
 
-/** Write the cut message
+/** Write an outline.
  *
- * @param out the output stream
- * @param ct number of points to be written
+ * @param out the output
+ * @param command what to do with the outline, either "draw" or "cut"
+ * @param points the points of the outline
  */
-void CSailCarlsonWriter::writeCut(std::ofstream &out, unsigned int ct) const
+static void writeOutline(std::ostream &out, const char *command, const std::vector<CPoint3d> &points)
 {
-    out.setf(std::ios::left, std::ios::adjustfield);
-    out<< std::setw(16) <<"cut"<<  ct << CRLF;
+    // The first column is 16 characters wide.
+    out << std::left;
+    out << std::setw(16) << command << points.size() << CRLF;
+    for (const CPoint3d &point : points)
+        out << std::setw(16) << point.x() << point.y() << CRLF;
 }
 
 
-/** Write a point
+/** Converts a developed sail to the Carlson plotter format.
  *
- * @param out the output stream
- * @param p0 3d point to be written
+ * @param sail the sail to convert
  */
-void CSailCarlsonWriter::writePoint(std::ofstream &out, CPoint3d p0) const
+QByteArray toCarlson(const CPanelGroup &sail)
 {
-    real x=0, y=0;
-    x= p0.x();
-    y= p0.y();
-
-    out.setf(std::ios::left, std::ios::adjustfield);
-    out << std::setw(16) << x << y << CRLF;
-}
-
-
-/** Write panel header to Carlson plotter format
- *
- * @param out the output stream
- * @param panel the number of the panel to write
- *
- */
-void CSailCarlsonWriter::writePanelHeader(std::ofstream &out, const CPanel &panel) const
-{
-    //char identity;
-    //identity = panel.label.name;
-    unsigned int pencolor = panel.label.color;
-    unsigned int htx = panel.label.height;    // text height in mm
-    real xoff =0 , yoff = 0, rtx=0; // position and text rotation from x axis.
-    xoff= panel.label.origin.x();
-    yoff= panel.label.origin.y();
-    //rtx = atn2(  xoff= panel.label.direction.y(),  xoff= _sail[panel].label.direction.x());
-
-    out << "panel, "<< panel.label.name <<", "<<pencolor<<", "<< xoff<<", "<<yoff<<", "<<rtx<<", "<<htx << CRLF;
-}
-
-
-/** Write sail to Carlson plotter format.
- *
- * @param sail the sail to write
- * @param filename the file to write to
- */
-void CSailCarlsonWriter::write(const CPanelGroup &sail, const QString &filename) const
-{
-    std::ofstream out;
-
-    out.open(QFile::encodeName(filename), std::ios::out);
-    if (!out.is_open())
-        throw write_error("CSailCarlsonWriter::write : unable to write to specified file");
-
+    std::ostringstream out;
     out << "Sailcut Carlson plotter development: Test1" << CRLF;
-
-    unsigned int pn = 0;
-    for (pn = 0; pn < sail.size(); pn++)
-        writePanel( out, sail[pn] );
-
+    for (const CPanel &panel : sail)
+    {
+        writePanelHeader(out, panel.label);
+        writeOutline(out, "draw", panel.outline());
+        writeOutline(out, "cut", panel.cutOutline());
+    }
     out << "EOF" << CRLF;
-    out.close();
+    return QByteArray::fromStdString(out.str());
 }
-
-
-/** Write panel to Carlson plotter format
- *
- * @param out the output stream
- * @param panel the number of the panel to write
- *
- */
-void CSailCarlsonWriter::writePanel(std::ofstream &out, const CPanel &panel) const
-{
-    CSide top = panel.top;
-    CSide btm = panel.bottom;
-    CSide left = panel.left;
-    CSide right = panel.right;
-
-    CSide ctop = panel.cutTop;
-    CSide cbtm = panel.cutBottom;
-    CSide cleft = panel.cutLeft;
-    CSide cright = panel.cutRight;
-
-    unsigned int i=0; // ascending counter
-    int j = 0;  // descending counter
-
-    //// header of panel
-    writePanelHeader(out, panel);
-
-    ////  header for draw line
-    writeDraw (out, left.size()+top.size()+right.size()+btm.size());
-
-    // left edge
-    for (i = 0; i < left.size(); i++)
-    {
-        writePoint( out, left[i] );
-    }
-
-    // panel top edge
-    for (i = 0; i < top.size(); i++)
-    {
-        writePoint( out, top[i] );
-    }
-
-    // panel right edge
-    for (j = right.size() -1; j> -1; j--)
-    {
-        writePoint( out, right[j] );
-    }
-
-    //// panel bottom edge
-    for (j = btm.size() -1; j > -1; j--)
-    {
-        writePoint( out, btm[j] );
-    }
-
-    ////  header for cut line
-    writeCut ( out, left.size()+top.size()+right.size()+btm.size() );
-
-    // left edge
-    for (i = 0; i < left.size(); i++)
-    {
-        writePoint( out, cleft[i] );
-    }
-
-    // panel top edge
-    for (i = 0; i < top.size(); i++)
-    {
-        writePoint( out, ctop[i] );
-    }
-
-    // panel right edge
-    for (j = right.size() -1; j > - 1; j--)
-    {
-        writePoint( out, cright[j] );
-    }
-
-    // panel bottom edge
-    for (j = btm.size() -1; j > -1; j--)
-    {
-        writePoint( out, cbtm[j] );
-    }
-}
-

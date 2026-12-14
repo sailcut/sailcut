@@ -35,7 +35,11 @@
 #include "sailcpp/panel.h"
 #include "sailcpp/sailcalc.h"
 #include "sailcpp/sailworker.h"
+#include "sailexport.h"
+#include "sailwriter-carlson.h"
 #include "sailwriter-dxf.h"
+#include "sailwriter-hand.h"
+#include "sailwriter-txt.h"
 #include "sailwriter-xml.h"
 
 Q_DECLARE_METATYPE(CSailDef)
@@ -82,9 +86,11 @@ class tst_SailCpp : public QObject
 
 private slots:
     void testAdd6HemsStraightSides();
-    void testDxfSplit_data();
-    void testDxfSplit();
-    void testDxfWriteError();
+    void testCarlson();
+    void testDxf();
+    void testExportPanels_data();
+    void testExportPanels();
+    void testHand();
     void testMakeSail_data();
     void testMakeSail();
     void testPanelOutline();
@@ -95,6 +101,8 @@ private slots:
     void testSide();
     void testTriangle();
     void testTriangle3d();
+    void testTxt();
+    void testXml();
 };
 
 void tst_SailCpp::testAdd6HemsStraightSides()
@@ -113,7 +121,44 @@ void tst_SailCpp::testAdd6HemsStraightSides()
         QVERIFY(std::fabs(point.x() - 2030) < EPS_DISTANCE);
 }
 
-void tst_SailCpp::testDxfSplit_data()
+void tst_SailCpp::testCarlson()
+{
+    CPanelGroup flatsail, dispsail;
+    CSailWorker(CSailDef()).makeSail(flatsail, dispsail);
+
+    // Each panel has a draw line and a cut line.
+    const QByteArray carlson = toCarlson(flatsail);
+    QVERIFY(carlson.startsWith("Sailcut Carlson plotter development: Test1\r\npanel, 0, "));
+    QVERIFY(carlson.endsWith("\r\nEOF\r\n"));
+    QCOMPARE(carlson.count("\r\npanel, "), flatsail.size());
+    QCOMPARE(carlson.count("\r\ndraw            56\r\n"), flatsail.size());
+    QCOMPARE(carlson.count("\r\ncut             56\r\n"), flatsail.size());
+    QVERIFY(!carlson.contains("\r\r\n"));
+}
+
+void tst_SailCpp::testDxf()
+{
+    CPanelGroup flatsail, dispsail;
+    const CPanelGroup sail = CSailWorker(CSailDef()).makeSail(flatsail, dispsail);
+
+    // Each panel has a draw line and a cut line.
+    const QByteArray dxf2d = toDxf2d(dispsail);
+    QVERIFY(dxf2d.startsWith("999\r\nDXF created by Sailcut CAD\r\n0\r\nSECTION\r\n"));
+    QVERIFY(dxf2d.endsWith("0\r\nENDSEC\r\n0\r\nEOF\r\n"));
+    QCOMPARE(dxf2d.count("\r\nLAYER\r\n2\r\n"), dispsail.size());
+    QCOMPARE(dxf2d.count("\r\nPOLYLINE\r\n"), 2 * dispsail.size());
+    QCOMPARE(dxf2d.count("\r\nSEQEND\r\n"), 2 * dispsail.size());
+    QCOMPARE(dxf2d.count("\r\n3DFACE\r\n"), 0);
+
+    const QByteArray dxf3d = toDxf3d(sail);
+    QVERIFY(dxf3d.startsWith("999\r\nDXF created by Sailcut CAD\r\n0\r\nSECTION\r\n"));
+    QVERIFY(dxf3d.endsWith("0\r\nENDSEC\r\n0\r\nEOF\r\n"));
+    QCOMPARE(dxf3d.count("\r\nLAYER\r\n2\r\n"), sail.size());
+    QCOMPARE(dxf3d.count("\r\nPOLYLINE\r\n"), 0);
+    QVERIFY(dxf3d.count("\r\n3DFACE\r\n") > 0);
+}
+
+void tst_SailCpp::testExportPanels_data()
 {
     QTest::addColumn<QString>("filename");
     QTest::addColumn<QStringList>("expected");
@@ -126,48 +171,35 @@ void tst_SailCpp::testDxfSplit_data()
 
 /** Checks that there is one file per panel, next to the requested file.
  */
-void tst_SailCpp::testDxfSplit()
+void tst_SailCpp::testExportPanels()
 {
     QFETCH(QString, filename);
     QFETCH(QStringList, expected);
 
-    CPanelGroup flatsail, dispsail;
-    CPanelGroup sail = CSailWorker(CSailDef()).makeSail(flatsail, dispsail);
+    CPanelGroup sail = CSailWorker(CSailDef()).makeSail();
     sail.resize(2);
-    flatsail.resize(2);
 
     // The extension also appears in the directory's name.
     const QTemporaryDir temp;
     QVERIFY(temp.isValid());
     const QDir root(temp.path());
-    QVERIFY(root.mkpath("2d.dxf.d") && root.mkpath("3d.dxf.d"));
-    const QDir dir2d(root.filePath("2d.dxf.d")), dir3d(root.filePath("3d.dxf.d"));
+    QVERIFY(root.mkpath("test.dxf.d"));
+    const QDir dir(root.filePath("test.dxf.d"));
 
-    CSailDxfWriter2d(CSailDxfWriter2d::SPLIT).write(flatsail, dir2d.filePath(filename));
-    QCOMPARE(dir2d.entryList(QDir::Files, QDir::Name), expected);
-
-    CSailDxfWriter3d(CSailDxfWriter3d::SPLIT).write(sail, dir3d.filePath(filename));
-    QCOMPARE(dir3d.entryList(QDir::Files, QDir::Name), expected);
+    exportPanels(sail, dir.filePath(filename), { "DXF files", ".dxf", toDxf3d });
+    QCOMPARE(dir.entryList(QDir::Files, QDir::Name), expected);
+    for (int i = 0; i < expected.size(); i++)
+        QCOMPARE(readFile(dir.filePath(expected[i])), toDxf3d(CPanelGroup(sail[i])));
 }
 
-void tst_SailCpp::testDxfWriteError()
+void tst_SailCpp::testHand()
 {
-    // Writing to this device always fails because it is full.
-    const QString filename("/dev/full");
-    if (!QFile::exists(filename))
-        QSKIP("This platform does not have /dev/full.");
+    CPanelGroup sail(2);
+    sail.title = "My sail";
 
-    // A single panel fits in the stream's buffer, so the error only occurs when closing the file.
-    CPanelGroup sail;
-    sail.resize(1);
-    QVERIFY_THROWS_EXCEPTION(write_error, CSailDxfWriter2d(CSailDxfWriter2d::NORMAL).write(sail, filename));
-    QVERIFY_THROWS_EXCEPTION(write_error, CSailDxfWriter3d(CSailDxfWriter3d::NORMAL).write(sail, filename));
-
-    // A whole sail does not, so the error occurs earlier.
-    CPanelGroup flatsail, dispsail;
-    sail = CSailWorker(CSailDef()).makeSail(flatsail, dispsail);
-    QVERIFY_THROWS_EXCEPTION(write_error, CSailDxfWriter2d(CSailDxfWriter2d::NORMAL).write(dispsail, filename));
-    QVERIFY_THROWS_EXCEPTION(write_error, CSailDxfWriter3d(CSailDxfWriter3d::NORMAL).write(sail, filename));
+    const QByteArray hand = toHand(sail);
+    QVERIFY(hand.startsWith("My sail\r\n===== CPanel : 0 ====\r\n"));
+    QCOMPARE(hand.count("===== CPanel : "), 2);
 }
 
 /** Lays out the default sail and all the sample sails using every cut.
@@ -550,6 +582,32 @@ void tst_SailCpp::testTriangle3d()
     QCOMPARE(Atriangle3d(middle, start, end), M_PI);
     QCOMPARE(Atriangle3d(start, middle, end), 0.0);
     QCOMPARE(Atriangle3d(end, start, middle), 0.0);
+}
+
+void tst_SailCpp::testTxt()
+{
+    CPanelGroup sail(2);
+    sail.title = "My sail";
+
+    const QByteArray txt = toTxt(sail);
+    QVERIFY(txt.startsWith("My sail\r\n===== CPanel : 0 ====\r\n"));
+    QCOMPARE(txt.count("===== CPanel : "), 2);
+}
+
+/** Checks that an exported sail can be opened.
+ */
+void tst_SailCpp::testXml()
+{
+    const QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString filename = temp.filePath("test.panel3d");
+
+    const CPanelGroup sail = CSailWorker(CSailDef()).makeSail();
+    writeFile(filename, toXml(sail));
+    const CPanelGroup opened = CPanelGroupXmlWriter().read(filename);
+    QCOMPARE(opened.title, sail.title);
+    QCOMPARE(opened.size(), sail.size());
+    QCOMPARE(toXml(opened), toXml(sail));
 }
 
 QTEST_GUILESS_MAIN(tst_SailCpp)

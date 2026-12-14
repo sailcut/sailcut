@@ -22,6 +22,7 @@
 #include "formmain.h"
 #include "sailwriter-xml.h"
 
+struct ExportFormat;
 
 /** Dialog holding a sail.
  *
@@ -50,7 +51,6 @@ private slots:
     void slotExportFlatCarlson();
     void slotExportFlatDXF();
     void slotExportFlatDXFSplit();
-    void slotExportFlatDXFBlocks();
     void slotExportFlatHand();
     void slotExportFlatSVG();
     void slotExportFlatTXT();
@@ -64,6 +64,11 @@ private slots:
     void languageChange();
 
 private:
+    enum ExportMode {
+        SINGLE_FILE,
+        ONE_FILE_PER_PANEL,
+    };
+    void exportDialog(const CPanelGroup &group, const ExportFormat &format, ExportMode mode);
     void setDef(const CSailDef& newdef);
     void setupMenuBar();
     void setupMainWidget();
@@ -104,8 +109,6 @@ private:
     QAction *actionExportFlatDXF;
     /** Export flat sail to DXF (one file per file) */
     QAction *actionExportFlatDXFSplit;
-    /** Export flat sail to DXF blocks */
-    QAction *actionExportFlatDXFBlocks;
     /** Export flat sail to SVG */
     QAction *actionExportFlatSVG;
     /** Export flat sail to TXT */
