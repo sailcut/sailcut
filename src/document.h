@@ -28,17 +28,17 @@ class CBoatElement;
  */
 struct DocumentType
 {
-    /** description of the file type */
-    QString description;
+    /** description of the file type, to be translated when it is displayed */
+    const char *description;
     /** file extension, including the dot */
     QString extension;
 };
 
-const DocumentType boatDocument = { "Boat definitions", ".boatdef" };
-const DocumentType hullDocument = { "Hull definitions", ".hulldef" };
-const DocumentType panelsDocument = { "3D sails or hulls", ".panel3d" };
-const DocumentType rigDocument = { "Rig definitions", ".rigdef" };
-const DocumentType sailDocument = { "Sail definitions", ".saildef" };
+const DocumentType boatDocument = { QT_TRANSLATE_NOOP("QObject", "Boat definitions"), ".boatdef" };
+const DocumentType hullDocument = { QT_TRANSLATE_NOOP("QObject", "Hull definitions"), ".hulldef" };
+const DocumentType panelsDocument = { QT_TRANSLATE_NOOP("QObject", "3D sails or hulls"), ".panel3d" };
+const DocumentType rigDocument = { QT_TRANSLATE_NOOP("QObject", "Rig definitions"), ".rigdef" };
+const DocumentType sailDocument = { QT_TRANSLATE_NOOP("QObject", "Sail definitions"), ".saildef" };
 
 bool isDocument(const QString &filename, const DocumentType &type);
 void loadPanels(CBoatElement &element);

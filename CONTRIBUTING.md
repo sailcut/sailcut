@@ -59,6 +59,21 @@ then check that their differences are the ones you expect:
 UPDATE_LAYOUTS=1 make check
 ```
 
+## Translations
+
+Make every text which users can see translatable. A pull request which adds or
+changes such a text also translates it into all the languages in `src/ts`.
+
+Update the translation files using Qt's `lupdate`, then fill in the entries
+which are marked as `unfinished`, for instance with Qt Linguist:
+
+```shell
+src/ts/refresh
+```
+
+If you are not sure about a translation, leave it marked as `unfinished` and
+say so in your pull request.
+
 ## Before submitting
 
 **Review your changes critically.** Look for side effects on other parts of the

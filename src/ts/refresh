@@ -1,5 +1,9 @@
 #!/bin/sh
 set -e
 
+cd "$(dirname "$0")"
+
+# Leave out the line numbers, as they change all the time, and the texts which
+# are no longer used.
 echo "Refreshing translations"
-lupdate ../*.cpp ../*.h ../*.ui -ts *.ts
+lupdate ../*.cpp ../*.h ../*.ui -locations none -no-obsolete -ts *.ts
