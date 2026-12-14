@@ -145,6 +145,10 @@ protected:
     CSubSpace luffLine;
     /** The mitre straight 3D line. */
     CSubSpace mitreLine;
+
+private:
+    /** The panels of the Radial cut between the bottom corners and the centre of the foot. */
+    void layRadialFoot( const CPoint3d &centre, const CPoint3d &foot, unsigned int gores, CPanelGroup &sail, CPanelGroup &developed ) const;
 };
 
 #endif
