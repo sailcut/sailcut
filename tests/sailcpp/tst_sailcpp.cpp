@@ -926,6 +926,11 @@ void tst_SailCpp::testLoadPanelsLayoutError_data()
     hull.TransomA = 0;
     QTest::newRow("hull") << int(HULLDEF) << toXml(hull);
 
+    // There are too many spreaders.
+    CRigDef rig;
+    rig.SPNB = 4;
+    QTest::newRow("rig") << int(RIGDEF) << toXml(rig);
+
     // The leech is too short to reach the gaff.
     CSailDef sail;
     sail.leechL = 100;
