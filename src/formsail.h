@@ -43,6 +43,7 @@ protected:
 
 private slots:
     void slotDef();
+    void slotExport3MF();
     void slotExportDXF();
     void slotExportDXFSplit();
     void slotExportSVG();
@@ -90,6 +91,8 @@ private:
     /** Export flat panels submenu */
     QMenu *menuExportFlat;
 
+    /** Export 3D sail to 3MF */
+    QAction *actionExport3d3MF;
     /** Export 3D sail to DXF */
     QAction *actionExport3dDXF;
     /** Export 3D sail to DXF (one file per file) */

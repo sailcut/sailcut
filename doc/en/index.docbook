@@ -355,6 +355,10 @@
 <itemizedlist>
 
 <listitem>
+<para>3MF file using the <guimenuitem>to 3MF</guimenuitem> menu entry. Each panel is a separate object, made of triangles. This format can be opened by many CAD programs. The sail has no thickness, so it cannot be printed in 3D as it is.</para>
+</listitem>
+
+<listitem>
 <para>DXF file using the <guimenuitem>to DXF</guimenuitem> menu entry. All the panels will be placed in a single file with one panel per layer.</para>
 </listitem>
 

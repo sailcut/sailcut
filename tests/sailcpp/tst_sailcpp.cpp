@@ -41,6 +41,7 @@
 #include "sailcpp/sailcalc.h"
 #include "sailcpp/sailworker.h"
 #include "sailexport.h"
+#include "sailwriter-3mf.h"
 #include "sailwriter-carlson.h"
 #include "sailwriter-dxf.h"
 #include "sailwriter-hand.h"
@@ -159,6 +160,7 @@ private:
     QMap<QString, QMap<QString, QStringList>> m_layouts;
 
 private slots:
+    void test3mf();
     void cleanupTestCase();
     void initTestCase();
     void testAdd6HemsStraightSides();
@@ -250,6 +252,42 @@ void tst_SailCpp::initTestCase()
             else if (panels)
                 panels->append(text);
         }
+    }
+}
+
+void tst_SailCpp::test3mf()
+{
+    CPanelGroup sail = CSailWorker(CSailDef()).makeSail();
+    sail.title = "Main & jib";
+    const QByteArray archive = to3mf(sail);
+
+    // The archive starts with the types, whose checksum was verified using unzip.
+    QVERIFY(archive.startsWith(QByteArray("PK\x03\x04")));
+    QCOMPARE(archive.mid(14, 4).toHex(), QByteArray("1825d3a4"));
+    QCOMPARE(archive.mid(30, 19), QByteArray("[Content_Types].xml"));
+
+    // The model is the last file, it is followed by the directory.
+    const qsizetype start = archive.lastIndexOf("<?xml");
+    const qsizetype end = archive.indexOf("PK\x01\x02", start);
+    QDomDocument model;
+    QVERIFY(model.setContent(archive.mid(start, end - start)));
+    QCOMPARE(model.documentElement().attribute("unit"), QString("millimeter"));
+    QCOMPARE(model.elementsByTagName("metadata").at(0).toElement().text(), QString("Main & jib"));
+
+    const QDomNodeList objects = model.elementsByTagName("object");
+    QCOMPARE(objects.size(), int(sail.size()));
+    QCOMPARE(model.elementsByTagName("item").size(), int(sail.size()));
+    for (int i = 0; i < objects.size(); i++) {
+        const QDomElement object = objects.at(i).toElement();
+        const QDomNodeList vertices = object.elementsByTagName("vertex");
+        const QDomNodeList triangles = object.elementsByTagName("triangle");
+
+        // Triangles share their points, which are at most those of the grid.
+        QVERIFY(vertices.size() <= int(sail[i].left.size() * sail[i].top.size()));
+        QCOMPARE(triangles.size(), int(sail[i].triangles().size()));
+        for (int j = 0; j < triangles.size(); j++)
+            for (const char *corner : {"v1", "v2", "v3"})
+                QVERIFY(triangles.at(j).toElement().attribute(corner, "-1").toUInt() < uint(vertices.size()));
     }
 }
 
