@@ -17,23 +17,27 @@
  */
 
 #include "sailwriter-svg.h"
-#include "sailprinter.h"
 
+#include <QBuffer>
 #include <QSvgGenerator>
 
-/**
- *  Write a 3D sail to 2D SVG format.
+#include "sailpainter.h"
+#include "sailprinter.h"
+
+/** Converts a sail to a 2D SVG drawing.
  *
- * @param sail the sail to write
- * @param filename the file to write to
+ * @param sail the sail to convert
  */
-void CSailSvgWriter::write(const CPanelGroup &sail, const QString &filename) const
+QByteArray toSvg(const CPanelGroup &sail)
 {
-    // SVG generator
+    QBuffer buffer;
     QSvgGenerator generator;
-    generator.setFileName(filename);
+    generator.setOutputDevice(&buffer);
 
     CTextPainter painter(&generator);
     CSailDrawingPrinter(sail, false).print(&painter, 0, 1.0, 10);
-}
 
+    // The drawing is only written once the painter is done.
+    painter.end();
+    return buffer.data();
+}

@@ -19,23 +19,10 @@
 #ifndef SAILWRITER_SVG_H
 #define SAILWRITER_SVG_H
 
-#include "filewriter.h"
+#include <QByteArray>
+
 #include "sailcpp/panelgroup.h"
 
-/** A class used to output a CPanelGroup to an SVG file.
- *
- * @ingroup FileIo
- */
-class CSailSvgWriter : public CFileWriter<CPanelGroup>
-{
-public:
-    /** The constructor.
-     */
-    CSailSvgWriter() : CFileWriter<CPanelGroup>(".svg", "SVG files")
-    {}
-    ;
-
-    void write(const CPanelGroup &sail, const QString &filename) const;
-};
+QByteArray toSvg(const CPanelGroup &sail);
 
 #endif

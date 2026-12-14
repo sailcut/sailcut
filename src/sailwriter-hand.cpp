@@ -17,47 +17,27 @@
  */
 
 #include "sailwriter-hand.h"
-#include <fstream>
-#include <QFile>
 
+#include <sstream>
 
-/** Write sail to TXT "hand" format.
+/** Converts a developed sail to text for plotting by hand.
  *
- * @param sail the panel group to write
- * @param filename the file to write to
+ * @todo Write the deviation of the edges from the straight line, instead of
+ * absolute coordinates.
+ *
+ * @param sail the sail to convert
  */
-void CSailHandWriter::write(const CPanelGroup &sail, const QString &filename) const
+QByteArray toHand(const CPanelGroup &sail)
 {
-    // open the output file
-    std::ofstream myOut;
-    myOut.open(QFile::encodeName(filename), std::ios::out);
-    if (!myOut.is_open())
-        throw write_error("CSailWriter::write : unable to write to specified file");
+    std::ostringstream out;
+    out << sail.title << std::endl;
 
-    // write the name of the sail
-    myOut << sail.title << std::endl;
-
-    // TODO : modify code to write actual hand output
-    //
-    // sail is the sail, loop over its panels
-    for (unsigned int i=0; i < sail.size(); i++)
+    for (unsigned int i = 0; i < sail.size(); i++)
     {
-        myOut << "===== CPanel : " << i << " ====" << std::endl;
-        myOut << sail[i].label;
-        myOut << "== CSide : left ==" << std::endl << sail[i].left;
-        myOut << "== CSide : top ==" << std::endl << sail[i].top;
-        myOut << "== CSide : right ==" << std::endl << sail[i].right;
-        myOut << "== CSide : bottom ==" << std::endl << sail[i].bottom;
-
-        if (sail[i].hasHems)
-        {
-            myOut << "== CSide : cutLeft ==" << std::endl << sail[i].cutLeft;
-            myOut << "== CSide : cutTop ==" << std::endl << sail[i].cutTop;
-            myOut << "== CSide : cutRight ==" << std::endl << sail[i].cutRight;
-            myOut << "== CSide : cutBottom ==" << std::endl << sail[i].cutBottom;
-        }
+        out << "===== CPanel : " << i << " ====" << std::endl;
+        out << sail[i];
     }
 
-    myOut.close();
+    // Use the same line endings on all platforms.
+    return QByteArray::fromStdString(out.str()).replace("\n", "\r\n");
 }
-

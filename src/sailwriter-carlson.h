@@ -19,32 +19,10 @@
 #ifndef SAILWRITER_CARLSON_H
 #define SAILWRITER_CARLSON_H
 
-#include "filewriter.h"
+#include <QByteArray>
+
 #include "sailcpp/panelgroup.h"
-#include <fstream>
 
-/** A class for writing to Carlson plotter files.
- *
- * @ingroup FileIo
- */
-class CSailCarlsonWriter : public CFileWriter<CPanelGroup>
-{
-public:
-    /** The constructor.
-     */
-    CSailCarlsonWriter()
-            : CFileWriter<CPanelGroup>(".sp4","Carlson plotter files")
-    {}
-    ;
-
-    void write(const CPanelGroup &sail, const QString &filename) const;
-    void writePanel(std::ofstream &out, const CPanel &panel) const;
-    void writePanelHeader(std::ofstream &out, const CPanel &panel) const;
-    void writeDraw(std::ofstream &out, unsigned int ct) const;
-    void writeCut(std::ofstream &out, unsigned int ct) const;
-    void writePoint(std::ofstream &out, CPoint3d p0) const;
-
-};
+QByteArray toCarlson(const CPanelGroup &sail);
 
 #endif
-

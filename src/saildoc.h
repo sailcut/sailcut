@@ -127,6 +127,7 @@ public:
     void put(QDomNode &parent, const CPrefs &p, const QString &name="" );
     void put(QDomNode &parent, const CRigDef &d, const QString &name="" );
 
+    using QDomDocument::toByteArray;
     void toFile(const QString &filename);
 
     /** the toplevel element */
@@ -175,6 +176,6 @@ protected:
     }
 };
 
+QByteArray toXml(const CPanelGroup &sail);
 
 #endif
-

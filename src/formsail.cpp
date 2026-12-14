@@ -21,6 +21,8 @@
 #include "formsaildef.h"
 #include "formmould.h"
 
+#include "fileio.h"
+#include "sailexport.h"
 #include "sailprinter.h"
 #include "sailcpp/sailworker.h"
 #include "sailwriter-carlson.h"
@@ -29,11 +31,21 @@
 #include "sailwriter-svg.h"
 #include "sailwriter-txt.h"
 
+#include <QFileDialog>
 #include <QLayout>
 #include <QMenu>
+#include <QMessageBox>
 #include <QTabWidget>
 #include <QPrintDialog>
 #include <QPrinter>
+
+static const ExportFormat carlson = { "Carlson plotter files", ".sp4", toCarlson };
+static const ExportFormat dxf2d = { "DXF files", ".dxf", toDxf2d };
+static const ExportFormat dxf3d = { "DXF files", ".dxf", toDxf3d };
+static const ExportFormat hand = { "Text files", ".txt", toHand };
+static const ExportFormat svg = { "SVG files", ".svg", toSvg };
+static const ExportFormat txt = { "Text files", ".txt", toTxt };
+static const ExportFormat xml = { "3D sails or hulls", ".panel3d", toXml };
 
 
 /**
@@ -87,7 +99,6 @@ void CFormSail::languageChange()
     actionExportFlatCarlson->setText( tr("to &Carlson plotter") );
     actionExportFlatDXF->setText( tr("to &DXF") );
     actionExportFlatDXFSplit->setText( tr("to DXF (split)") );
-    //actionExportFlatDXFBlocks->setText( tr("to &DXF-BLOCKS") );
     actionExportFlatHand->setText( tr("to &Hand-plotting format") );
     actionExportFlatSVG->setText( tr("to &SVG") );
     actionExportFlatTXT->setText( tr("to &TXT sail") );
@@ -121,6 +132,33 @@ bool CFormSail::write(const QString &filename)
         return true;
     } catch (write_error const&) {
         return false;
+    }
+}
+
+
+/**
+ * Displays a dialog to choose a file, then exports a sail to it.
+ *
+ * @param group the sail to export
+ * @param format the file format
+ * @param mode whether to write a single file or one file per panel
+ */
+void CFormSail::exportDialog(const CPanelGroup &group, const ExportFormat &format, ExportMode mode)
+{
+    const QString filter = format.description + " (*" + format.extension + ")";
+    QString filename = QFileDialog::getSaveFileName(this, tr("Save"), QString(), filter);
+    if (filename.isNull())
+        return;
+    if (!filename.endsWith(format.extension, Qt::CaseInsensitive))
+        filename += format.extension;
+
+    try {
+        if (mode == ONE_FILE_PER_PANEL)
+            exportPanels(group, filename, format);
+        else
+            exportSail(group, filename, format);
+    } catch (write_error const&) {
+        QMessageBox::information(this, tr("error"), tr("There was an error writing to the selected file."));
     }
 }
 
@@ -166,7 +204,6 @@ void CFormSail::setupMenuBar()
     actionExportFlatCarlson = menuExportFlat->addAction("", this, SLOT( slotExportFlatCarlson() ) );
     actionExportFlatDXF = menuExportFlat->addAction("", this, SLOT( slotExportFlatDXF() ) );
     actionExportFlatDXFSplit = menuExportFlat->addAction("", this, SLOT( slotExportFlatDXFSplit() ) );
-    //actionExportFlatDXFBlocks = menuExportFlat->addAction("", this, SLOT( slotExportFlatDXFBlocks() ) );
     actionExportFlatHand = menuExportFlat->addAction("", this, SLOT( slotExportFlatHand() ) );
     actionExportFlatSVG = menuExportFlat->addAction("", this, SLOT( slotExportFlatSVG() ) );
     actionExportFlatTXT = menuExportFlat->addAction("", this, SLOT( slotExportFlatTXT() ) );
@@ -223,7 +260,7 @@ void CFormSail::slotDef()
  */
 void CFormSail::slotExportDXF()
 {
-    CSailDxfWriter3d(CSailDxfWriter3d::NORMAL).writeDialog(sail);
+    exportDialog(sail, dxf3d, SINGLE_FILE);
 }
 
 
@@ -232,7 +269,7 @@ void CFormSail::slotExportDXF()
  */
 void CFormSail::slotExportDXFSplit()
 {
-    CSailDxfWriter3d(CSailDxfWriter3d::SPLIT).writeDialog(sail);
+    exportDialog(sail, dxf3d, ONE_FILE_PER_PANEL);
 }
 
 
@@ -241,7 +278,7 @@ void CFormSail::slotExportDXFSplit()
  */
 void CFormSail::slotExportSVG()
 {
-    CSailSvgWriter().writeDialog(sail);
+    exportDialog(sail, svg, SINGLE_FILE);
 }
 
 
@@ -250,7 +287,7 @@ void CFormSail::slotExportSVG()
  */
 void CFormSail::slotExportTXT()
 {
-    CSailTxtWriter().writeDialog(sail);
+    exportDialog(sail, txt, SINGLE_FILE);
 }
 
 
@@ -259,7 +296,7 @@ void CFormSail::slotExportTXT()
  */
 void CFormSail::slotExportXML()
 {
-    CPanelGroupXmlWriter().writeDialog(sail);
+    exportDialog(sail, xml, SINGLE_FILE);
 }
 
 
@@ -268,7 +305,7 @@ void CFormSail::slotExportXML()
  */
 void CFormSail::slotExportFlatCarlson()
 {
-    CSailCarlsonWriter().writeDialog(flatsail);
+    exportDialog(flatsail, carlson, SINGLE_FILE);
 }
 
 
@@ -277,7 +314,7 @@ void CFormSail::slotExportFlatCarlson()
   */
 void CFormSail::slotExportFlatDXF()
 {
-    CSailDxfWriter2d(CSailDxfWriter2d::NORMAL).writeDialog(dispsail);
+    exportDialog(dispsail, dxf2d, SINGLE_FILE);
 }
 
 
@@ -286,17 +323,7 @@ void CFormSail::slotExportFlatDXF()
  */
 void CFormSail::slotExportFlatDXFSplit()
 {
-    CSailDxfWriter2d(CSailDxfWriter2d::SPLIT).writeDialog(flatsail);
-}
-
-
-/**
- * Exports the flat sail with panels superimposed to a DXF file with blocks
-  */
-void CFormSail::slotExportFlatDXFBlocks()
-{
-    // FIXME: shouldn't this be BLOCKS ?
-    CSailDxfWriter2d(CSailDxfWriter2d::NORMAL).writeDialog(flatsail);
+    exportDialog(flatsail, dxf2d, ONE_FILE_PER_PANEL);
 }
 
 
@@ -305,7 +332,7 @@ void CFormSail::slotExportFlatDXFBlocks()
  */
 void CFormSail::slotExportFlatHand()
 {
-    CSailHandWriter().writeDialog(flatsail);
+    exportDialog(flatsail, hand, SINGLE_FILE);
 }
 
 
@@ -314,7 +341,7 @@ void CFormSail::slotExportFlatHand()
  */
 void CFormSail::slotExportFlatSVG()
 {
-    CSailSvgWriter().writeDialog(dispsail);
+    exportDialog(dispsail, svg, SINGLE_FILE);
 }
 
 
@@ -323,7 +350,7 @@ void CFormSail::slotExportFlatSVG()
  */
 void CFormSail::slotExportFlatTXT()
 {
-    CSailTxtWriter().writeDialog(flatsail);
+    exportDialog(flatsail, txt, SINGLE_FILE);
 }
 
 
@@ -332,7 +359,7 @@ void CFormSail::slotExportFlatTXT()
  */
 void CFormSail::slotExportFlatXML()
 {
-    CPanelGroupXmlWriter().writeDialog(flatsail);
+    exportDialog(flatsail, xml, SINGLE_FILE);
 }
 
 

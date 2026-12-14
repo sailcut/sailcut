@@ -57,6 +57,7 @@ HEADERS += \
     saildisp.h \
     saildisplabel.h \
     saildoc.h \
+    sailexport.h \
     sailpainter.h \
     sailprinter.h \
     sailtreeitem.h \
@@ -110,6 +111,7 @@ SOURCES += \
     saildispgl.cpp \
     saildisplabel.cpp \
     saildoc.cpp \
+    sailexport.cpp \
     sailpainter.cpp \
     sailprinter.cpp \
     sailtreeitem.cpp \
