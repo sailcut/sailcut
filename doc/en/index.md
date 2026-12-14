@@ -3,7 +3,7 @@ title: The Sailcut CAD Handbook
 author:
 - Robert Lainé
 - Jeremy Lainé
-date: Sailcut CAD 1.5.1 - 23 April 2025
+date: Sailcut CAD 1.6.0 - 14 December 2026
 lang: en
 toc-title: Table of Contents
 ---

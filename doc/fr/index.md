@@ -3,7 +3,7 @@ title: Manuel de Sailcut CAD
 author:
 - Robert Lainé
 - Jeremy Lainé
-date: Sailcut CAD 1.5.1 - 23 avril 2025
+date: Sailcut CAD 1.6.0 - 14 décembre 2026
 lang: fr
 toc-title: Table des matières
 ---
