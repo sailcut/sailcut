@@ -54,6 +54,7 @@ protected:
     void addFileMenu(QMenu *menu);
     void addViewAction(QAction *action);
     void closeEvent(QCloseEvent *e);
+    void updateTitle();
 
 private slots:
     void slotAbout();

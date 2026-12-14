@@ -83,7 +83,7 @@ void CFormBoat::add(const QString &newfile)
  */
 void CFormBoat::languageChange()
 {
-    setWindowTitle( tr("boat") );
+    updateTitle();
     menuAdd->setTitle( tr("&Add") );
     actionAddFile->setText( tr("file") );
 }
