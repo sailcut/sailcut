@@ -21,6 +21,8 @@
 #include <cstdlib>
 #include <ctime>
 #include <limits>
+#include <set>
+#include <utility>
 
 #include <QDir>
 #include <QMap>
@@ -351,6 +353,7 @@ private slots:
     void testLoadPanels();
     void testLoadPanelsLayoutError_data();
     void testLoadPanelsLayoutError();
+    void testMakeRigShrouds();
     void testMakeSail_data();
     void testMakeSail();
     void testOpenFilter();
@@ -1220,6 +1223,52 @@ void tst_SailCpp::testLoadPanelsLayoutError()
 
     // The current panels are kept.
     QCOMPARE(element.size(), size_t(1));
+}
+
+/** The distances of the bottom and the top of shrouds from the central plane,
+ *  which are negative on one side of the rig.
+ */
+typedef std::set<std::pair<real, real>> ShroudEnds;
+
+/** Returns the ends of the shrouds of a rig which start at the deck.
+ */
+static ShroudEnds shroudsAtDeck(const CRigDef &def)
+{
+    ShroudEnds ends;
+    for (const CPanel &panel : CRigWorker(def).makeRig())
+    {
+        const CPoint3d bottom = panel.left.front();
+        const CPoint3d top = panel.right.front();
+
+        // The mast also starts at the deck, but is close to the central plane.
+        if (bottom.y() == 0 && std::fabs(bottom.z()) > def.MWidth)
+            ends.insert({ bottom.z(), top.z() });
+    }
+    return ends;
+}
+
+/** Checks that the lower and cap shrouds start at their own base width.
+ */
+void tst_SailCpp::testMakeRigShrouds()
+{
+    CRigDef def;
+    def.MWidth = 70;
+    def.LSB = 400;
+    def.CSB = 500;
+    def.SPW[1] = 450;
+
+    // The lower shrouds go to the mast, the cap shrouds to the spreaders.
+    const ShroudEnds lowerAndCap = { { 400, 35 }, { -400, -35 }, { 500, 450 }, { -500, -450 } };
+    QCOMPARE(shroudsAtDeck(def), lowerAndCap);
+
+    // This does not depend on whether the dimensions were checked.
+    adjustDimensions(def);
+    QCOMPARE(shroudsAtDeck(def), lowerAndCap);
+
+    // Without spreaders, the cap shroud is identical to the lower shroud.
+    def.SPNB = 0;
+    const ShroudEnds lower = { { 400, 35 }, { -400, -35 } };
+    QCOMPARE(shroudsAtDeck(def), lower);
 }
 
 void tst_SailCpp::testMakeSail_data()

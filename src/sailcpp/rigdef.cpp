@@ -89,7 +89,6 @@ static void limitShrouds(RigAdjustments &adjustments, CRigDef &def)
         limit(adjustments, CAP_SHROUD_BASE, def.CSB, def.LSB, 2 * def.LSB);
 
     def.SPH[0] = 0;
-    def.SPW[0] = def.LSB;
     if (def.SPNB >= 1)
         limit(adjustments, SPREADER_HEIGHT_1, def.SPH[1], def.CSH / (2 + spreaders), def.CSH / (0.5 + spreaders));
     if (def.SPNB >= 2) {

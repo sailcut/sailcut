@@ -23,6 +23,33 @@
 #include "sailcalc.h"
 
 
+/** Adds a shroud on each side of a rig.
+ *
+ * @param rig the rig
+ * @param bottom the point of the central plane at the height of the bottom of the shrouds
+ * @param bottomDistance the distance from this point to the bottom of each shroud
+ * @param top the point of the central plane at the height of the top of the shrouds
+ * @param topDistance the distance from this point to the top of each shroud
+ * @param width the width of the shrouds
+ */
+static void addShrouds(CPanelGroup &rig, const CPoint3d &bottom, real bottomDistance, const CPoint3d &top, real topDistance, real width)
+{
+    const CVector3d halfWidth(width / 2, 0, 0);
+    for (int side : { 1, -1 })
+    {
+        const CPoint3d start = bottom + CVector3d(0, 0, side * bottomDistance);
+        const CPoint3d end = top + CVector3d(0, 0, side * topDistance);
+
+        CPanel shroud;
+        shroud.bottom.fill(start + halfWidth, end + halfWidth);
+        shroud.top.fill(start - halfWidth, end - halfWidth);
+        shroud.left.fill(shroud.bottom.front(), shroud.top.front());
+        shroud.right.fill(shroud.bottom.back(), shroud.top.back());
+        rig.push_back(shroud);
+    }
+}
+
+
 /** The constructor does some preliminary calculations to set
  *  internal variables.
  */
@@ -120,94 +147,29 @@ CPanelGroup CRigWorker::makeRig() const
         rig.push_back(mast1);
     }
 
-    // add shrouds //
-    // Half width of the shrouds.
-    chord = MChord / 12;
-    p1 = p0;  // mast base centre
+    // Add the shrouds, starting from the centre of the mast base.
+    const real shroudWidth = MChord / 6;
+    p1 = p0;
 
-    if (SPNB >= 1)    // add inner shroud if at least one spreader
+    for (i = 1; i <= SPNB; i++)
     {
-        for (i = 1; i <= SPNB; i++)
-        {
-            p2 = mastCenter( SPH[i] );
-            // make +Z shroud
-            mast1.bottom[0] = p1 + chord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
-            mast1.top[0] = p1 - chord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
-            mast1.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) + CVector3d(0,0,MWidth/2);
-            mast1.top[npb-1] = p2 - chord * CVector3d(1,0,0) + CVector3d(0,0,MWidth/2);
+        p2 = mastCenter( SPH[i] );
 
-            mast1.bottom.fill(mast1.bottom[0],mast1.bottom[npb-1]);
-            mast1.top.fill(mast1.top[0],mast1.top[npb-1]);
-            mast1.left.fill(mast1.bottom[0],mast1.top[0]);
-            mast1.right.fill(mast1.bottom[npb-1],mast1.top[npb-1]);
-            // make -Z symetrical
-            mast2.bottom[0] = p1 + chord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
-            mast2.top[0] = p1 - chord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
-            mast2.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) - CVector3d(0,0,MWidth/2);
-            mast2.top[npb-1] = p2 - chord * CVector3d(1,0,0) - CVector3d(0,0,MWidth/2);
+        // Shrouds start at the tip of the spreaders below, except at the deck.
+        const real innerBase = (i == 1) ? LSB : SPW[i-1];
+        const real outerBase = (i == 1) ? CSB : SPW[i-1];
 
-            mast2.bottom.fill(mast2.bottom[0],mast2.bottom[npb-1]);
-            mast2.top.fill(mast2.top[0],mast2.top[npb-1]);
-            mast2.left.fill(mast2.bottom[0],mast2.top[0]);
-            mast2.right.fill(mast2.bottom[npb-1],mast2.top[npb-1]);
-            // add inner shrouds to rig
-            rig.push_back(mast1);
-            rig.push_back(mast2);
+        // The inner shrouds go to the mast, the outer ones to the tip of the spreaders.
+        addShrouds(rig, p1, innerBase, p2, MWidth/2, shroudWidth);
+        addShrouds(rig, p1, outerBase, p2, SPW[i], shroudWidth);
 
-            // add outer shroud to tip of spreaders
-            // make +Z shroud
-            mast1.bottom[0] = p1 + chord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
-            mast1.top[0] = p1 - chord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
-            mast1.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i]);
-            mast1.top[npb-1] = p2 - chord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i]);
-
-            mast1.bottom.fill(mast1.bottom[0],mast1.bottom[npb-1]);
-            mast1.top.fill(mast1.top[0],mast1.top[npb-1]);
-            mast1.left.fill(mast1.bottom[0],mast1.top[0]);
-            mast1.right.fill(mast1.bottom[npb-1],mast1.top[npb-1]);
-            // make -Z symetrical
-            mast2.bottom[0] = p1 + chord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
-            mast2.top[0] = p1 - chord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
-            mast2.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i]);
-            mast2.top[npb-1] = p2 - chord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i]);
-
-            mast2.bottom.fill(mast2.bottom[0],mast2.bottom[npb-1]);
-            mast2.top.fill(mast2.top[0],mast2.top[npb-1]);
-            mast2.left.fill(mast2.bottom[0],mast2.top[0]);
-            mast2.right.fill(mast2.bottom[npb-1],mast2.top[npb-1]);
-            // add outer shroud to rig
-            rig.push_back(mast1);
-            rig.push_back(mast2);
-
-            p1 = p2;
-        }
+        p1 = p2;
     }
-    // add cap shroud bit which is also the only shroud if n==0
-    p2 = mastCenter( CSH );
-    // make +Z
-    mast1.bottom[0] = p1 + chord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
-    mast1.top[0] = p1 - chord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
-    mast1.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) + CVector3d(0,0,MWidth/2);
-    mast1.top[npb-1] = p2 - chord * CVector3d(1,0,0) + CVector3d(0,0,MWidth/2);
 
-    mast1.bottom.fill(mast1.bottom[0],mast1.bottom[npb-1]);
-    mast1.top.fill(mast1.top[0],mast1.top[npb-1]);
-    mast1.left.fill(mast1.bottom[0],mast1.top[0]);
-    mast1.right.fill(mast1.bottom[npb-1],mast1.top[npb-1]);
-    // make -Z symetrical
-    mast2.bottom[0] = p1 + chord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
-    mast2.top[0] = p1 - chord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
-    mast2.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) - CVector3d(0,0,MWidth/2);
-    mast2.top[npb-1] = p2 - chord * CVector3d(1,0,0) - CVector3d(0,0,MWidth/2);
+    // Add the top of the cap shrouds, which are the only ones if there are no spreaders.
+    const real capBase = (SPNB == 0) ? LSB : SPW[SPNB];
+    addShrouds(rig, p1, capBase, mastCenter( CSH ), MWidth/2, shroudWidth);
 
-    mast2.bottom.fill(mast2.bottom[0],mast2.bottom[npb-1]);
-    mast2.top.fill(mast2.top[0],mast2.top[npb-1]);
-    mast2.left.fill(mast2.bottom[0],mast2.top[0]);
-    mast2.right.fill(mast2.bottom[npb-1],mast2.top[npb-1]);
-    // add cap shroud to rig
-    rig.push_back(mast1);
-    rig.push_back(mast2);
-    //
     return rig;
 }
 
