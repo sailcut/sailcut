@@ -84,6 +84,7 @@ class tst_SailCpp : public QObject
     Q_OBJECT
 
 private slots:
+    void testAdd6HemsStraightSides();
     void testDxfSplit_data();
     void testDxfSplit();
     void testDxfWriteError();
@@ -97,6 +98,22 @@ private slots:
     void testTriangle();
     void testTriangle3d();
 };
+
+void tst_SailCpp::testAdd6HemsStraightSides()
+{
+    CPanel panel;
+    panel.left.fill(CPoint3d(0, 0), CPoint3d(0, 900));
+    panel.right.fill(CPoint3d(2000, 0), CPoint3d(2000, 900));
+    panel.bottom.fill(panel.left.front(), panel.right.front());
+    panel.top.fill(panel.left.back(), panel.right.back());
+    panel.add6Hems(10, 10, 20, 30, 30, 40);
+
+    // The whole side must be moved by the width of the hem.
+    for (const CPoint3d &point : panel.cutLeft)
+        QVERIFY(std::fabs(point.x() + 10) < EPS_DISTANCE);
+    for (const CPoint3d &point : panel.cutRight)
+        QVERIFY(std::fabs(point.x() - 2030) < EPS_DISTANCE);
+}
 
 void tst_SailCpp::testDxfSplit_data()
 {
@@ -247,6 +264,26 @@ void tst_SailCpp::testMakeSail_data()
     def.gaffR = 0;
     def.gaffDeg = 41;
     QTest::newRow("mitre obtuse tack 2") << def;
+
+    // The side of a leech panel is almost straight, so its hem must not have a spike.
+    def = CSailDef();
+    def.sailCut = MITRE;
+    def.clothW = 1300;
+    def.seamW = 21;
+    def.hemsW = 20;
+    def.leechHemW = 32;
+    def.footHemW = 11;
+    def.rake = 200;
+    def.luffL = 5687.5;
+    def.luffR = 80;
+    def.footL = 4961;
+    def.footR = 80;
+    def.leechL = 9453;
+    def.leechR = 40;
+    def.gaffL = 1300;
+    def.gaffR = 20;
+    def.gaffDeg = 9;
+    QTest::newRow("mitre hem spike") << def;
 }
 
 void tst_SailCpp::testMakeSail()
