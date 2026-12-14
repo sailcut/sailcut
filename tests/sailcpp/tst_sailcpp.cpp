@@ -163,6 +163,7 @@ private slots:
     void test3mf();
     void cleanupTestCase();
     void initTestCase();
+    void testAdd6HemsLongCorners();
     void testAdd6HemsStraightSides();
     void testCarlson();
     void testDxf();
@@ -292,6 +293,35 @@ void tst_SailCpp::test3mf()
         for (int j = 0; j < triangles.size(); j++)
             for (const char *corner : {"v1", "v2", "v3"})
                 QVERIFY(triangles.at(j).toElement().attribute(corner, "-1").toUInt() < uint(vertices.size()));
+    }
+}
+
+/** Checks that the hems do not extend far from the corners of the panel.
+ */
+void tst_SailCpp::testAdd6HemsLongCorners()
+{
+    const struct {
+        CPoint3d bottomLeft, topLeft, topRight, bottomRight;
+    } tests[] = {
+        // The upper left corner is very sharp.
+        { CPoint3d(1900, 730), CPoint3d(0, 900), CPoint3d(2000, 900), CPoint3d(2000, 730) },
+        // The left side almost extends the bottom one.
+        { CPoint3d(0, 0), CPoint3d(-500, 5), CPoint3d(0, 900), CPoint3d(2000, 0) },
+    };
+    for (const auto &test : tests) {
+        CPanel panel;
+        panel.left.fill(test.bottomLeft, test.topLeft);
+        panel.top.fill(test.topLeft, test.topRight);
+        panel.right.fill(test.bottomRight, test.topRight);
+        panel.bottom.fill(test.bottomLeft, test.bottomRight);
+        const CRect3d rect = panel.boundingRect();
+
+        panel.addHems(30, 30, 30, 10);
+        const CRect3d cutRect = panel.boundingRect();
+        QVERIFY(rect.min.x() - cutRect.min.x() < 200);
+        QVERIFY(rect.min.y() - cutRect.min.y() < 200);
+        QVERIFY(cutRect.max.x() - rect.max.x() < 200);
+        QVERIFY(cutRect.max.y() - rect.max.y() < 200);
     }
 }
 
