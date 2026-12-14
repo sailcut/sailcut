@@ -168,7 +168,7 @@ mac {
     desktop.path = $$PREFIX/share/applications
 
     icons.files = ../icons/sailcut.svg
-    icons.path = $$PREFIX/share/icons/hicolor/scalable
+    icons.path = $$PREFIX/share/icons/hicolor/scalable/apps
 
     metainfo.files = ../extras/org.sailcut.cad.metainfo.xml
     metainfo.path = $$PREFIX/share/metainfo
