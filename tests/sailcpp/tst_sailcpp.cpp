@@ -21,6 +21,7 @@
 #include <ctime>
 
 #include <QDir>
+#include <QMap>
 #include <QObject>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -83,11 +84,83 @@ static real projectedArea(const CPanelGroup &sail)
     return area;
 }
 
+static const struct {
+    const char *name;
+    enumSailCut cut;
+} cuts[] = {
+    { "cross", CROSS },
+    { "twist", TWIST },
+    { "horizontal", HORIZONTAL },
+    { "vertical", VERTICAL },
+    { "radial", RADIAL },
+    { "mitre", MITRE },
+    { "mitre2", MITRE2 },
+};
+
+/** Returns the name of the layout used for the given sail.
+ */
+static QString layoutName(const CSailDef &def)
+{
+    if (def.sailType == WING)
+        return "wing";
+    for (const auto &cut : cuts)
+        if (cut.cut == def.sailCut)
+            return cut.name;
+    return QString();
+}
+
+/** Returns how far a side extends from the straight line between its ends,
+ *  positive if it is on the left when going from the first to the last point.
+ */
+static real sideRound(const CSide &side)
+{
+    const CVector3d chord = side.back() - side.front();
+    if (chord.length() < EPS_DISTANCE)
+        return 0;
+
+    real round = 0;
+    for (const CPoint3d &point : side) {
+        const real distance = CVector3d::crossProduct(chord.normalized(), point - side.front()).z();
+        if (std::fabs(distance) > std::fabs(round))
+            round = distance;
+    }
+    return round;
+}
+
+/** Returns the measurements which define the shape of a developed panel, in mm.
+ */
+static QList<real> measurePanel(const CPanel &panel)
+{
+    const CSide* outlines[][4] = {
+        { &panel.left, &panel.top, &panel.right, &panel.bottom },
+        { &panel.cutLeft, &panel.cutTop, &panel.cutRight, &panel.cutBottom },
+    };
+
+    QList<real> values;
+    for (const auto &sides : outlines) {
+        for (const CSide *side : sides)
+            values << (side->back() - side->front()).length();
+        // The diagonal, without it the angles between the sides are not known.
+        values << (sides[2]->back() - sides[0]->front()).length();
+        for (const CSide *side : sides)
+            values << sideRound(*side);
+    }
+    return values;
+}
+
 class tst_SailCpp : public QObject
 {
     Q_OBJECT
 
+private:
+    void compareLayout(const CSailDef &def, const CPanelGroup &flat);
+
+    /** The expected measurements of the panels, by layout then by sail. */
+    QMap<QString, QMap<QString, QStringList>> m_layouts;
+
 private slots:
+    void cleanupTestCase();
+    void initTestCase();
     void testAdd6HemsStraightSides();
     void testCarlson();
     void testDxf();
@@ -114,6 +187,70 @@ private slots:
     void testTxt();
     void testXml();
 };
+
+/** Compares the panels with the ones stored in the `layouts` directory.
+ */
+void tst_SailCpp::compareLayout(const CSailDef &def, const CPanelGroup &flat)
+{
+    QStringList &expected = m_layouts[layoutName(def)][QTest::currentDataTag()];
+
+    if (qEnvironmentVariableIsSet("UPDATE_LAYOUTS")) {
+        expected.clear();
+        for (const CPanel &panel : flat) {
+            QStringList fields;
+            for (const real value : measurePanel(panel))
+                // Adding zero avoids writing "-0.0".
+                fields << QString::number(std::round(value * 10) / 10 + 0.0, 'f', 1);
+            expected << fields.join(' ');
+        }
+        return;
+    }
+
+    QCOMPARE(flat.size(), expected.size());
+    for (int i = 0; i < expected.size(); i++) {
+        const QList<real> values = measurePanel(flat[i]);
+        const QStringList fields = expected[i].split(' ');
+        QCOMPARE(values.size(), fields.size());
+        for (int j = 0; j < values.size(); j++)
+            QVERIFY2(std::fabs(values[j] - fields[j].toDouble()) < 0.1,
+                     qPrintable(QString("panel %1, column %2 is %3 instead of %4 mm").arg(i + 1).arg(j + 1).arg(values[j], 0, 'f', 1).arg(fields[j])));
+    }
+}
+
+void tst_SailCpp::cleanupTestCase()
+{
+    if (!qEnvironmentVariableIsSet("UPDATE_LAYOUTS"))
+        return;
+
+    const QDir dir(QFINDTESTDATA("layouts"));
+    for (auto layout = m_layouts.cbegin(); layout != m_layouts.cend(); ++layout) {
+        QString text =
+            "# The shape of each developed panel in mm, without then with the hems:\n"
+            "# length of the left, top, right and bottom sides and of the diagonal,\n"
+            "# then round of the left, top, right and bottom sides.\n";
+        for (auto sail = layout->cbegin(); sail != layout->cend(); ++sail)
+            text += "\n" + sail.key() + "\n  " + sail->join("\n  ") + "\n";
+        writeFile(dir.filePath(layout.key() + ".txt"), text.toUtf8());
+    }
+}
+
+void tst_SailCpp::initTestCase()
+{
+    const QDir dir(QFINDTESTDATA("layouts"));
+    for (const QFileInfo &file : dir.entryInfoList(QStringList("*.txt"), QDir::Files)) {
+        QStringList *panels = nullptr;
+        for (const QString &line : QString::fromUtf8(readFile(file.filePath())).split('\n')) {
+            const QString text = line.trimmed();
+            if (text.isEmpty() || text.startsWith('#'))
+                continue;
+            // The lines which describe panels are indented.
+            if (!line.startsWith(' '))
+                panels = &m_layouts[file.completeBaseName()][text];
+            else if (panels)
+                panels->append(text);
+        }
+    }
+}
 
 void tst_SailCpp::testAdd6HemsStraightSides()
 {
@@ -268,19 +405,6 @@ void tst_SailCpp::testLoadPanels()
 
 void tst_SailCpp::testMakeSail_data()
 {
-    const struct {
-        const char *name;
-        enumSailCut cut;
-    } cuts[] = {
-        { "cross", CROSS },
-        { "twist", TWIST },
-        { "horizontal", HORIZONTAL },
-        { "vertical", VERTICAL },
-        { "radial", RADIAL },
-        { "mitre", MITRE },
-        { "mitre2", MITRE2 },
-    };
-
     QTest::addColumn<CSailDef>("def");
 
     QList<QPair<QString, CSailDef>> defs;
@@ -449,6 +573,8 @@ void tst_SailCpp::testMakeSail()
         QVERIFY2(isFinite(flat[i]), qPrintable(QString("flat panel %1").arg(i)));
         QVERIFY2(isFinite(disp[i]), qPrintable(QString("display panel %1").arg(i)));
     }
+
+    compareLayout(def, flat);
 
     // Whatever the cut, the panels must cover the whole sail without overlapping.
     if (def.sailType != WING) {

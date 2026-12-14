@@ -51,6 +51,14 @@ the code you change.
 
 Code changes must come with tests, which are in the `tests` directory.
 
+The expected shape of the panels of the sample sails is stored in
+`tests/sailcpp/layouts`. If you change a layout on purpose, update these files
+then check that their differences are the ones you expect:
+
+```shell
+UPDATE_LAYOUTS=1 make check
+```
+
 ## Before submitting
 
 **Review your changes critically.** Look for side effects on other parts of the
