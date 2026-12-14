@@ -372,8 +372,8 @@
 <text xml:space="preserve" x="3060" y="4500" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Rond chute</text>
 <text xml:space="preserve" x="1260" y="8010" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Rond bordure</text>
 <text xml:space="preserve" x="180" y="8190" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Amure</text>
-<text xml:space="preserve" x="2745" y="8235" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Ecoute</text>
-<text xml:space="preserve" x="1575" y="1665" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Tete</text>
+<text xml:space="preserve" x="2745" y="8235" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Écoute</text>
+<text xml:space="preserve" x="1575" y="1665" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Tête</text>
 <text xml:space="preserve" x="6525" y="2250" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Position rond gaffe</text>
 <text xml:space="preserve" x="9495" y="990" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Pic</text>
 <text xml:space="preserve" x="9855" y="4725" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Position rond de chute</text>
@@ -381,13 +381,13 @@
 <text xml:space="preserve" x="5940" y="5670" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Position rond guindant</text>
 <text xml:space="preserve" x="6120" y="4095" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Rond guindant</text>
 <text xml:space="preserve" x="6120" y="4545" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">(valeur positive)</text>
-<text xml:space="preserve" x="10395" y="7740" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Ecoute</text>
+<text xml:space="preserve" x="10395" y="7740" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Écoute</text>
 <text xml:space="preserve" x="7605" y="7785" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Rond de bordure</text>
 <text xml:space="preserve" x="7560" y="8055" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">(valeur positive)</text>
 <text xml:space="preserve" x="4635" y="8100" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Amure</text>
-<text xml:space="preserve" x="4950" y="1620" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Tete</text>
+<text xml:space="preserve" x="4950" y="1620" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Tête</text>
 <text xml:space="preserve" x="5175" y="585" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Rond de gaffe</text>
 <text xml:space="preserve" x="5220" y="810" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">(valeur positive)</text>
-<text xml:space="preserve" x="6435" y="3240" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="300" text-anchor="start">Grand Voile</text>
+<text xml:space="preserve" x="6435" y="3240" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="300" text-anchor="start">Grand-voile</text>
 </g>
 </svg>

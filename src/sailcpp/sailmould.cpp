@@ -48,12 +48,12 @@ CProfile::CProfile( real rDepth, real rLeech, real rLuff)
 
 **************************************************************************/
 
-/** Compute the depth of the profile at a point located at dX along the cord
+/** Compute the depth of the profile at a point located at dX along the chord
  */
 real CProfile::z( real dX ) const
 {
     /*
-       dX = absiss 0 to 1 along the cord of the profile
+       dX = abscissa 0 to 1 along the chord of the profile
        kluff = luff shape factor
        kleech = leech shape factor
        depth = depth of the profile
@@ -86,12 +86,12 @@ real CProfile::z( real dX ) const
     return z;
 }
 
-/** Compute the slope of the profile at a point located at dX along the cord
+/** Compute the slope of the profile at a point located at dX along the chord
  */
 real CProfile::slope( real dX ) const
 {
     /*
-       dX = absiss 0 to 1 along the cord of the profile
+       dX = abscissa 0 to 1 along the chord of the profile
        kluff = luff shape factor
        kleech = leech shape factor
        depth = depth of the profile
@@ -124,12 +124,12 @@ real CProfile::slope( real dX ) const
     return dz;
 }
 
-/** Compute the camber of the profile at a point located at dX along the cord
+/** Compute the camber of the profile at a point located at dX along the chord
  */
 real CProfile::camber( real dX ) const
 {
     /*
-       dX = absiss 0 to 1 along the cord of the profile
+       dX = abscissa 0 to 1 along the chord of the profile
        kluff = luff shape factor
        kleech = leech shape factor
        depth = depth of the profile
@@ -166,7 +166,7 @@ real CProfile::camber( real dX ) const
     return camb;
 }
 
-/** Compute the absiss x of the point of maximum depth of a profile
+/** Compute the abscissa x of the point of maximum depth of a profile
  */
 void CProfile::calcMax()
 {

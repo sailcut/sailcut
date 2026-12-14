@@ -47,15 +47,16 @@ CPanelGroup CRigWorker::makeRig() const
     unsigned int i = 0, j = 0;
     //unsigned int npl = mast1.left.size();   // number of right/left points
     unsigned int npb = mast1.bottom.size(); // number of bottom/top points
-    real h = 0, cord;
+    real h = 0, chord;
 
     CPanelGroup rig;
     rig.type = RIG; // used for color scheme in saildispgl
     rig.title = rigID;
 
     // add mast //
-    cord = MCord / 2;
-    vm = CVector3d(MRakeM, MHeight, 0); //straight mast cord vector
+    chord = MChord / 2;
+    // Straight mast chord vector.
+    vm = CVector3d(MRakeM, MHeight, 0);
 
     // base section of mast
     h = 0;
@@ -63,9 +64,9 @@ CPanelGroup CRigWorker::makeRig() const
     for (j = 0 ; j < npb ; j++)
     {
         v1 = CVector3d(cos(M_PI * real(j) /(npb-1)), 0, sin(M_PI * real(j) /(npb-1) ) );
-        v1.setZ(v1.z() * MWidth / MCord);
-        mast1.top[j] = p0 + cord * v1;
-        mast2.top[j] = p0 - cord *v1;
+        v1.setZ(v1.z() * MWidth / MChord);
+        mast1.top[j] = p0 + chord * v1;
+        mast2.top[j] = p0 - chord *v1;
     }
 
     // all other sections of mast
@@ -78,11 +79,11 @@ CPanelGroup CRigWorker::makeRig() const
         for (j = 0 ; j < npb ; j++)
         {
             v1 = CVector3d(cos(M_PI * real(j) /(npb-1)), 0, sin(M_PI * real(j) /(npb-1) ) );
-            v1.setZ(v1.z() * MWidth / MCord);
+            v1.setZ(v1.z() * MWidth / MChord);
             mast1.bottom[j] = mast1.top[j];
             mast2.bottom[j] = mast2.top[j];
-            mast1.top[j] = p2 + cord *v1;
-            mast2.top[j] = p2 - cord * v1;
+            mast1.top[j] = p2 + chord *v1;
+            mast2.top[j] = p2 - chord * v1;
         }
         mast1.left.fill(mast1.bottom[0],mast1.top[0]);
         mast1.right.fill(mast1.bottom[npb-1],mast1.top[npb-1]);
@@ -95,7 +96,7 @@ CPanelGroup CRigWorker::makeRig() const
     }
 
     // add spreaders //
-    cord = MCord / 6;
+    chord = MChord / 6;
     for (i = 1; i <= SPNB; i++)
     {
         p2 = mastCenter ( SPH[i] );
@@ -104,7 +105,7 @@ CPanelGroup CRigWorker::makeRig() const
         {
             v1 = CVector3d(cos(M_PI * real(j) /(npb-1)), sin(M_PI * real(j) /(npb-1) ), 0 );
             v1.setY(v1.y() / 2);
-            mast1.bottom[j] = p2 + cord * v1;
+            mast1.bottom[j] = p2 + chord * v1;
             mast1.bottom[j] = mast1.bottom[j] + CVector3d(0 , 0 , -SPW[i]);
             mast1.top[j] = mast1.bottom[j] + CVector3d(0 , 0 , 2*SPW[i]);
         }
@@ -120,7 +121,8 @@ CPanelGroup CRigWorker::makeRig() const
     }
 
     // add shrouds //
-    cord = MCord /12;  // half width of shroud
+    // Half width of the shrouds.
+    chord = MChord / 12;
     p1 = p0;  // mast base centre
 
     if (SPNB >= 1)    // add inner shroud if at least one spreader
@@ -129,20 +131,20 @@ CPanelGroup CRigWorker::makeRig() const
         {
             p2 = mastCenter( SPH[i] );
             // make +Z shroud
-            mast1.bottom[0] = p1 + cord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
-            mast1.top[0] = p1 - cord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
-            mast1.bottom[npb-1] = p2 + cord * CVector3d (1,0,0) + CVector3d(0,0,MWidth/2);
-            mast1.top[npb-1] = p2 - cord * CVector3d(1,0,0) + CVector3d(0,0,MWidth/2);
+            mast1.bottom[0] = p1 + chord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
+            mast1.top[0] = p1 - chord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
+            mast1.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) + CVector3d(0,0,MWidth/2);
+            mast1.top[npb-1] = p2 - chord * CVector3d(1,0,0) + CVector3d(0,0,MWidth/2);
 
             mast1.bottom.fill(mast1.bottom[0],mast1.bottom[npb-1]);
             mast1.top.fill(mast1.top[0],mast1.top[npb-1]);
             mast1.left.fill(mast1.bottom[0],mast1.top[0]);
             mast1.right.fill(mast1.bottom[npb-1],mast1.top[npb-1]);
             // make -Z symetrical
-            mast2.bottom[0] = p1 + cord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
-            mast2.top[0] = p1 - cord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
-            mast2.bottom[npb-1] = p2 + cord * CVector3d (1,0,0) - CVector3d(0,0,MWidth/2);
-            mast2.top[npb-1] = p2 - cord * CVector3d(1,0,0) - CVector3d(0,0,MWidth/2);
+            mast2.bottom[0] = p1 + chord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
+            mast2.top[0] = p1 - chord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
+            mast2.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) - CVector3d(0,0,MWidth/2);
+            mast2.top[npb-1] = p2 - chord * CVector3d(1,0,0) - CVector3d(0,0,MWidth/2);
 
             mast2.bottom.fill(mast2.bottom[0],mast2.bottom[npb-1]);
             mast2.top.fill(mast2.top[0],mast2.top[npb-1]);
@@ -154,20 +156,20 @@ CPanelGroup CRigWorker::makeRig() const
 
             // add outer shroud to tip of spreaders
             // make +Z shroud
-            mast1.bottom[0] = p1 + cord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
-            mast1.top[0] = p1 - cord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
-            mast1.bottom[npb-1] = p2 + cord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i]);
-            mast1.top[npb-1] = p2 - cord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i]);
+            mast1.bottom[0] = p1 + chord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
+            mast1.top[0] = p1 - chord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
+            mast1.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i]);
+            mast1.top[npb-1] = p2 - chord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i]);
 
             mast1.bottom.fill(mast1.bottom[0],mast1.bottom[npb-1]);
             mast1.top.fill(mast1.top[0],mast1.top[npb-1]);
             mast1.left.fill(mast1.bottom[0],mast1.top[0]);
             mast1.right.fill(mast1.bottom[npb-1],mast1.top[npb-1]);
             // make -Z symetrical
-            mast2.bottom[0] = p1 + cord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
-            mast2.top[0] = p1 - cord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
-            mast2.bottom[npb-1] = p2 + cord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i]);
-            mast2.top[npb-1] = p2 - cord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i]);
+            mast2.bottom[0] = p1 + chord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
+            mast2.top[0] = p1 - chord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
+            mast2.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i]);
+            mast2.top[npb-1] = p2 - chord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i]);
 
             mast2.bottom.fill(mast2.bottom[0],mast2.bottom[npb-1]);
             mast2.top.fill(mast2.top[0],mast2.top[npb-1]);
@@ -183,20 +185,20 @@ CPanelGroup CRigWorker::makeRig() const
     // add cap shroud bit which is also the only shroud if n==0
     p2 = mastCenter( CSH );
     // make +Z
-    mast1.bottom[0] = p1 + cord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
-    mast1.top[0] = p1 - cord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
-    mast1.bottom[npb-1] = p2 + cord * CVector3d (1,0,0) + CVector3d(0,0,MWidth/2);
-    mast1.top[npb-1] = p2 - cord * CVector3d(1,0,0) + CVector3d(0,0,MWidth/2);
+    mast1.bottom[0] = p1 + chord * CVector3d (1,0,0) + CVector3d(0,0,SPW[i-1]);
+    mast1.top[0] = p1 - chord * CVector3d(1,0,0) + CVector3d(0,0,SPW[i-1]);
+    mast1.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) + CVector3d(0,0,MWidth/2);
+    mast1.top[npb-1] = p2 - chord * CVector3d(1,0,0) + CVector3d(0,0,MWidth/2);
 
     mast1.bottom.fill(mast1.bottom[0],mast1.bottom[npb-1]);
     mast1.top.fill(mast1.top[0],mast1.top[npb-1]);
     mast1.left.fill(mast1.bottom[0],mast1.top[0]);
     mast1.right.fill(mast1.bottom[npb-1],mast1.top[npb-1]);
     // make -Z symetrical
-    mast2.bottom[0] = p1 + cord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
-    mast2.top[0] = p1 - cord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
-    mast2.bottom[npb-1] = p2 + cord * CVector3d (1,0,0) - CVector3d(0,0,MWidth/2);
-    mast2.top[npb-1] = p2 - cord * CVector3d(1,0,0) - CVector3d(0,0,MWidth/2);
+    mast2.bottom[0] = p1 + chord * CVector3d (1,0,0) - CVector3d(0,0,SPW[i-1]);
+    mast2.top[0] = p1 - chord * CVector3d(1,0,0) - CVector3d(0,0,SPW[i-1]);
+    mast2.bottom[npb-1] = p2 + chord * CVector3d (1,0,0) - CVector3d(0,0,MWidth/2);
+    mast2.top[npb-1] = p2 - chord * CVector3d(1,0,0) - CVector3d(0,0,MWidth/2);
 
     mast2.bottom.fill(mast2.bottom[0],mast2.bottom[npb-1]);
     mast2.top.fill(mast2.top[0],mast2.top[npb-1]);
@@ -216,12 +218,12 @@ CPoint3d CRigWorker::mastCenter( const real &HM ) const
 {
     CPoint3d p0, p1;
     CVector3d vm;
-    real cord = MCord / 2;
+    real chord = MChord / 2;
 
-    //straight mast cord vector
+    // Straight mast chord vector.
     vm = CVector3d(MRakeM, MHeight, 0);
     // upright mast base centre point
-    p0 = CPoint3d (foreJ + cord , 0 , 0);
+    p0 = CPoint3d (foreJ + chord , 0 , 0);
     // base centre point offset by rake
     p0 = p0 + CVector3d(-(MRakeM * foreI / MHeight), 0, 0);
 

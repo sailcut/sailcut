@@ -31,7 +31,7 @@ enum RigDimension {
     RIG_FORETRIANGLE_HOIST,
     RIG_FORETRIANGLE_BASE,
     MAST_HEIGHT,
-    MAST_CORD,
+    MAST_CHORD,
     MAST_WIDTH,
     MAST_RAKE,
     MAST_ROUND,
@@ -71,8 +71,8 @@ public:
     ////// mast /////
     /** mast height */
     real MHeight;
-    /** mast cord */
-    real MCord;
+    /** Mast chord. */
+    real MChord;
     /** mast width */
     real MWidth;
     /** mast rake */

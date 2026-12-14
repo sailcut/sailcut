@@ -197,7 +197,7 @@
     </message>
     <message>
         <source>Chine angle</source>
-        <translation>angle du bouchain</translation>
+        <translation>Angle du bouchain</translation>
     </message>
     <message>
         <source>Sweep angle</source>
@@ -296,7 +296,7 @@
     </message>
     <message>
         <source>About Sailcut CAD</source>
-        <translation>A propos de Sailcut CAD</translation>
+        <translation>À propos de Sailcut CAD</translation>
     </message>
     <message>
         <source>error</source>
@@ -304,11 +304,11 @@
     </message>
     <message>
         <source>About &amp;Qt</source>
-        <translation>A propos de &amp;Qt</translation>
+        <translation>À propos de &amp;Qt</translation>
     </message>
     <message>
         <source>About &amp;Sailcut CAD</source>
-        <translation>A propos de &amp;Sailcut CAD</translation>
+        <translation>À propos de &amp;Sailcut CAD</translation>
     </message>
     <message>
         <source>Sailcut CAD &amp;Handbook</source>
@@ -390,7 +390,7 @@
     <name>CFormPanelGroup</name>
     <message>
         <source>panels</source>
-        <translation>panneau</translation>
+        <translation>panneaux</translation>
     </message>
 </context>
 <context>
@@ -405,7 +405,7 @@
     </message>
     <message>
         <source>Scale</source>
-        <translation>Echelle</translation>
+        <translation>Échelle</translation>
     </message>
 </context>
 <context>
@@ -423,7 +423,7 @@
     <name>CFormRigDefBase</name>
     <message>
         <source>Rig dimensions</source>
-        <translation>Dimension du gréement</translation>
+        <translation>Dimensions du gréement</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -479,7 +479,7 @@
     </message>
     <message>
         <source>Shrouds</source>
-        <translation>Hauban</translation>
+        <translation>Haubans</translation>
     </message>
     <message>
         <source>Cap shroud base width</source>
@@ -542,7 +542,7 @@
         <translation>= MC</translation>
     </message>
     <message>
-        <source>Mast cord</source>
+        <source>Mast chord</source>
         <translation>Corde du mât</translation>
     </message>
     <message>
@@ -646,8 +646,8 @@
         <translation>Vérifier</translation>
     </message>
     <message>
-        <source>All dimensions are in millimeter and angles in degrees</source>
-        <translation>Toutes les dimensions sont en millimetre et les angles en degrés</translation>
+        <source>All dimensions are in millimeters and angles in degrees</source>
+        <translation>Toutes les dimensions sont en millimètres et les angles en degrés</translation>
     </message>
     <message>
         <source>Description of rig</source>
@@ -872,7 +872,7 @@
     </message>
     <message>
         <source>Cloth</source>
-        <translation>Tissus</translation>
+        <translation>Tissu</translation>
     </message>
     <message>
         <source>Seam width</source>
@@ -888,7 +888,7 @@
     </message>
     <message>
         <source>Mitre cut</source>
-        <translation>Coupe mître</translation>
+        <translation>Coupe mitre</translation>
     </message>
     <message>
         <source>Cross cut</source>
@@ -952,7 +952,7 @@
     </message>
     <message>
         <source>Other hems</source>
-        <translation>Ourlet autres</translation>
+        <translation>Autres ourlets</translation>
     </message>
     <message>
         <source>Sheeting angle</source>
@@ -996,7 +996,7 @@
     </message>
     <message>
         <source>Mitre cut 2</source>
-        <translation>Coupe mître 2</translation>
+        <translation>Coupe mitre 2</translation>
     </message>
     <message>
         <source>Foot hem</source>
@@ -1071,7 +1071,7 @@
     </message>
     <message>
         <source>Mitre Cut 2</source>
-        <translation>Coupe à mître 2</translation>
+        <translation>Coupe à mitre 2</translation>
     </message>
     <message>
         <source>Sail layout</source>
@@ -1234,14 +1234,14 @@
     <name>CSailDevelPrinter</name>
     <message>
         <source>Scale</source>
-        <translation>Echelle</translation>
+        <translation>Échelle</translation>
     </message>
 </context>
 <context>
     <name>CSailDrawingPrinter</name>
     <message>
         <source>Scale</source>
-        <translation>Echelle</translation>
+        <translation>Échelle</translation>
     </message>
 </context>
 <context>
@@ -1256,11 +1256,11 @@
     </message>
     <message>
         <source>azimuth</source>
-        <translation>azimuth</translation>
+        <translation>azimut</translation>
     </message>
     <message>
         <source>Controls</source>
-        <translation>Controles</translation>
+        <translation>Contrôles</translation>
     </message>
     <message>
         <source>Reset view</source>
@@ -1268,7 +1268,7 @@
     </message>
     <message>
         <source>Labeling</source>
-        <translation>Etiquettes</translation>
+        <translation>Étiquettes</translation>
     </message>
     <message>
         <source>Zoom in</source>
@@ -1291,7 +1291,7 @@
     </message>
     <message>
         <source>wireframe view</source>
-        <translation>vue fil de  fer</translation>
+        <translation>vue fil de fer</translation>
     </message>
 </context>
 <context>
@@ -1317,7 +1317,7 @@
         <translation>degrés</translation>
     </message>
     <message>
-        <source>cord</source>
+        <source>chord</source>
         <translation>corde</translation>
     </message>
 </context>

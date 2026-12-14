@@ -542,7 +542,7 @@
         <translation>= MC</translation>
     </message>
     <message>
-        <source>Mast cord</source>
+        <source>Mast chord</source>
         <translation>Corda dell&apos;albero</translation>
     </message>
     <message>
@@ -646,7 +646,7 @@
         <translation>Controllo</translation>
     </message>
     <message>
-        <source>All dimensions are in millimeter and angles in degrees</source>
+        <source>All dimensions are in millimeters and angles in degrees</source>
         <translation>Tutte le dimensioni sono in millimetri e gli angoli in gradi</translation>
     </message>
     <message>
@@ -1317,7 +1317,7 @@
         <translation>gradi</translation>
     </message>
     <message>
-        <source>cord</source>
+        <source>chord</source>
         <translation>corda</translation>
     </message>
 </context>

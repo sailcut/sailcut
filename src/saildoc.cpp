@@ -626,7 +626,8 @@ void CSailDoc::get
     get(e, d.foreJ, "foreJ");
     /** read mast data */
     get(e, d.MHeight, "MHeight");
-    get(e, d.MCord, "MCord");
+    // The typo is kept for backwards compatibility.
+    get(e, d.MChord, "MCord");
     get(e, d.MWidth, "MWidth");
     get(e, d.MRakeM, "MRakeM");
     get(e, d.MRakeD, "MRakeD");
@@ -1070,7 +1071,8 @@ void CSailDoc::put(QDomNode &parent, const CRigDef &d, const QString &name )
     put(e, d.foreJ, "foreJ");
     /** write rig mast data*/
     put(e, d.MHeight, "MHeight");
-    put(e, d.MCord, "MCord");
+    // The typo is kept for backwards compatibility.
+    put(e, d.MChord, "MCord");
     put(e, d.MWidth, "MWidth");
     put(e, d.MRakeM, "MRakeM");
     put(e, d.MRakeD, "MRakeD");

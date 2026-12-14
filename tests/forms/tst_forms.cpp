@@ -165,7 +165,7 @@ void tst_Forms::testRigDefAdjusted()
     form.findChild<QLineEdit*>("txt_foreJ")->clear();
     form.findChild<QLineEdit*>("txt_MC")->setText("900");
 
-    const RigAdjustments expected = { { RIG_FORETRIANGLE_BASE, TOO_LOW }, { MAST_CORD, TOO_HIGH }, { MAST_WIDTH, TOO_LOW } };
+    const RigAdjustments expected = { { RIG_FORETRIANGLE_BASE, TOO_LOW }, { MAST_CHORD, TOO_HIGH }, { MAST_WIDTH, TOO_LOW } };
     QCOMPARE(form.check(), expected);
     QCOMPARE(form.findChild<QLineEdit*>("txt_foreJ")->text(), QString("650"));
     QCOMPARE(form.findChild<QLineEdit*>("txt_MC")->text(), QString("800"));
@@ -309,8 +309,8 @@ void tst_Forms::testWarnOutOfLimits()
     };
 
     QTimer::singleShot(0, closeMessage);
-    warnOutOfLimits(nullptr, CFormRigDef::dimensionNames({ { MAST_CORD, TOO_HIGH }, { MAST_RAKE, TOO_LOW } }));
-    QVERIFY(message.endsWith(": Mast cord, Mast rake."));
+    warnOutOfLimits(nullptr, CFormRigDef::dimensionNames({ { MAST_CHORD, TOO_HIGH }, { MAST_RAKE, TOO_LOW } }));
+    QVERIFY(message.endsWith(": Mast chord, Mast rake."));
 
     message.clear();
     QTimer::singleShot(0, closeMessage);

@@ -12,7 +12,7 @@ toc-title: Table of Contents
 
 ## About Sailcut CAD
 
-Sailcut is a software for designing boat sails and developing then into
+Sailcut is software for designing boat sails and developing them into
 flat panels. Sails can be either 4 sided sails like for old timer gaff
 rig or 3 sided sails like jibs or main sails for Marconi rig.
 
@@ -20,10 +20,10 @@ The first version of Sailcut was developed in 1978 and used by Robert
 Lainé for making the sails of his IOR 1/4 ton named "Flying Sheep
 III". Sailcut has been available on the web since 1994 and is used by
 many professional and amateur sail makers for offshore racing, cruising
-and recently for model yacht.
+and recently for model yachts.
 
 Sailcut uses a unique mathematical definition of the surface of the sail
-which ensure that the sail profile is smooth and aerodynamic.
+which ensures that the sail profile is smooth and aerodynamic.
 
 ## How to obtain Sailcut CAD?
 
@@ -68,7 +68,7 @@ preferences.
 When you start Sailcut CAD, you are presented with a default sail. At
 the top of the window you will find a number of roll down menus. The
 **File** menu is used for loading an existing sail, saving the parameters of
-the sail and Export the developed panels.
+the sail and exporting the developed panels.
 
 You can modify the dimensions of the sail by using the **Dimensions** entry
 of the **View** menu.
@@ -96,9 +96,9 @@ round (also called roach) in each side and the twist of the sail. The
 parameters defining the sail.
 
 You can use the **Compute** button to compute and display ancillary data
-like IRC width. This can result in some text box color being changed.
-Red color indicate that the value exceed the upper limit and purple
-indicate that it is below the lower limit. The value itself will be
+like IRC width. This can result in some text box colour being changed.
+Red colour indicates that the value exceeds the upper limit and purple
+indicates that it is below the lower limit. The value itself will be
 changed to the acceptable limit.
 
 When you have finished entering the dimensions, press **OK** to display the
@@ -107,7 +107,7 @@ sail in 3D.
 ### Rig geometry
 
 The first step is to select the type of sail you are going to work on,
-then enter the data defining the correspônding rig geometry and sail
+then enter the data defining the corresponding rig geometry and sail
 plan such that the sail will have the proper orientation.
 
 Select the type of sail by pressing the corresponding Radio Button:
@@ -116,7 +116,7 @@ Select the type of sail by pressing the corresponding Radio Button:
 
 - **Mainsail** for any sail set on a mast,
 
-- **Wing** for any type of kite symetrical about the foot.
+- **Wing** for any type of kite symmetrical about the foot.
 
 The rig data are used for displaying the sails in their proper relative
 position with the rig.
@@ -133,10 +133,10 @@ You enter there a text describing the sail you are working on (maximum
 This is where the dimensions of the sail are entered.
 
 On a main sail the minimum value for the gaff length (headboard) is
-constrained to 5 mm. Value smaller than that will default back to 5 mm.
+constrained to 5 mm. Values smaller than that will default back to 5 mm.
 The gaff angle is measured from the direction of the luff.
 
-Positive round (roach) of the luff, foot, leech and gaff extend the sail
+Positive round (roach) of the luff, foot, leech and gaff extends the sail
 outside of the straight edge line.
 
 Negative round is equivalent to hollowing that edge of the sail.
@@ -146,13 +146,13 @@ side length starting from the lower or most leftward end of that edge.
 
 ![Sailcut edges definition](sail_edges.svg){#fig.sail_edges}
 
-Dimensions and angles defining the sail plan are expressed in millimetre
+Dimensions and angles defining the sail plan are expressed in millimetres
 and degrees.
 
 Length of the sail sides and diagonal are the 3D straight line distance
 between the corners of the sail.
 
-The actual length on the finished sail lais on the floor can be slightly
+The actual length on the finished sail laid on the floor can be slightly
 longer depending on the shape of the sail. For example, the foot length
 entered in the screen below is 3600 mm. If the foot camber is null then
 that will be the actual distance between clew and tack (straight foot)
@@ -161,14 +161,14 @@ then the actual foot will be the length of the arc which has 10% camber,
 that is 2.7% longer than the straight line foot length.
 
 Having entered the sail main dimensions you can press on the **Compute**
-button to obtain additional informations on the sail, like the X-Y
+button to obtain additional information on the sail, like the X-Y
 coordinates of the corners of the sail, the perpendicular length LP
 measured from the clew to the luff as well as IRC racing rules width.
 
-The X-Y coordinates of the sail corners are usefull to quickly adjust
+The X-Y coordinates of the sail corners are useful to quickly adjust
 the data entered. For example if you find that the clew height (Y) is
 way below or above the height of the tack when you would like it to be
-leveled, then you can substract or add the difference to the leech
+levelled, then you can subtract or add the difference to the leech
 length.
 
 ### Layout
@@ -188,16 +188,16 @@ the cloth width and seam width entered in the **Cloth** box.
   lower panels are rotated such that they do not intersect the foot of
   the sail.
 
-- The **Horizontal cut** layout lay the seams in the horizontal plane.
+- The **Horizontal cut** layout lays the seams in the horizontal plane.
   This option can be used to visualise the profile of the sail at
   various levels and to output files with the 3D coordinates of the
   sails for use by CFD tools.
 
 - The **Vertical cut** layout places the panels parallel to the straight
-  line joining the peak to the clew of the sail. This is the favorite
+  line joining the peak to the clew of the sail. This is the favourite
   layout for the old timer's main sail.
 
-- The **Mitre cut** layout is the favorite for the old timer's genoa. The
+- The **Mitre cut** layout is the favourite for the old timer's genoa. The
   sail is divided in two parts by a line joining the clew to the mid
   point on the luff and the panels organised to be perpendicular to
   the foot in the lower part of the sail and perpendicular to the
@@ -222,7 +222,7 @@ The twist angle is the angle expressed in degrees by which the top of
 the sail is rotated with respect to the foot. The twist is globally
 determined by the amount by which the apparent wind at the top of the
 mast is rotated with respect to the apparent wind at deck level. For a
-jib the twist is sometime driven by the need to have the upper part of
+jib the twist is sometimes driven by the need to have the upper part of
 the leech sufficiently open to clear the spreaders. For a mainsail the
 twist is also driven by the ability of the rig to carry the tension in
 the leech, in particular a gaff rig will have more twist in its main
@@ -231,7 +231,7 @@ Sailcut reflects the reality of the shape of the leech when sailing in
 an average wind.
 
 The sheeting angle value is the actual sheeting angle measured from the
-boat centerline when the sail is set on the boat. It can be from 0 to 45
+boat centreline when the sail is set on the boat. It can be from 0 to 45
 degrees. The value is of importance to ensure that the sail is properly
 positioned when displayed in the boat viewer. You can then
 visualise for example the slot between a jib and the main sail as set on
@@ -243,13 +243,13 @@ angle of the profile at every height of the sail.
 Enter there the width of cloth used, the width of the seams between
 adjacent panels, the width of material to be added to the leech to make
 the leech hem and the width of material for the foot hem and for other
-edges hems.
+edge hems.
 
 [Sailcut seams and hems definition](#fig.sail_seams) describes the
 location of the various hems and seam width. Sailcut will compute the
 panels such that they fit within the declared cloth width including the
 seam and hems width as appropriate, except for a radial cut sail for
-which the width of each panels is computed from the number of radial
+which the width of each panel is computed from the number of radial
 panels entered.
 
 Note that when using the radial layout, the seam width between
@@ -267,10 +267,10 @@ located at the bottom (foot) the middle (sail's maximum depth height
 can be adjusted) and at the top of the sail.
 
 The position of the point of maximum depth of a profile is shown under
-the depth value. This position which depend of the luff and leech shape
-factors is expressed in relation to the cord of the profile. For
-exemple: 0.34 means that the point of maximum depth is at 34% of the
-local cord counting from the luff end of the profile.
+the depth value. This position which depends on the luff and leech shape
+factors is expressed in relation to the chord of the profile. For
+example: 0.34 means that the point of maximum depth is at 34% of the
+local chord counting from the luff end of the profile.
 
 The luff shape and the leech shape of each profile can be adjusted with
 the corresponding controls. For a loose-footed sail, it is recommended to
@@ -278,16 +278,16 @@ set both shape factors of the bottom profile to 0 to obtain an arc of
 circle.
 
 Under the luff shape factor, the corresponding value of the angle of
-entry of the profile is provided in degree. The angle under the leech
-shape factor is the exit angle of the profile. These angles are refered
-to the local cord and if you want to know for exemple the real entry
+entry of the profile is provided in degrees. The angle under the leech
+shape factor is the exit angle of the profile. These angles are referred
+to the local chord and if you want to know for example the real entry
 angle of a profile with respect to the axis of the boat you have to add
 to the entry angle the twist at the level of the profile plus the
 sheeting angle. For a jib, it is useful to check that the exit angle of
 the profiles added to the sheeting angle is not too negative, as the jib
 could then backwind the main sail.
 
-The vertical position of the sail's maximum depth profile is controled
+The vertical position of the sail's maximum depth profile is controlled
 by the vertical slide bar to the right of the left vertical frame.
 
 In order to avoid that the leech makes a hook in the upper part of the
@@ -299,20 +299,20 @@ leech shape value at the top be lower than the middle value.
 
 It is possible to zoom, pan and rotate the sail in the view window:
 
-- **Rotation** : you can control the rotation that is applied to the sail
+- **Rotation**: you can control the rotation that is applied to the sail
   by using the elevation and azimuth sliders located at the edges of
   the graphic pane.
 
-- **Pan** : click on a point with the left mouse to center the view on
+- **Pan**: click on a point with the left mouse button to centre the view on
   that point.
 
-- **Zoom** : to zoom in press CTRL + and to zoom out press CTRL -. You can
+- **Zoom**: to zoom in press CTRL + and to zoom out press CTRL -. You can
   also use the **zoom** buttons in the view controls or your mouse wheel
   to zoom in and out.
 
 ## Sail panels development
 
-The developed sail is display by clicking on the **Development** tab from
+The developed sail is displayed by clicking on the **Development** tab from
 Sailcut CAD's main window. This presents you with a view of the
 developed (flat) panels of the sail. The view controls are the same as
 those of the main window. The blue line represents the edge of the
@@ -337,11 +337,11 @@ the **Export development** submenu of the **File** menu:
 - Text file for plotting the panels by hand using the **to Hand-plotting
   format** menu entry.
 
-- XML dump of the points using **to XML sail** menu entry (see
+- XML dump of the points using the **to XML sail** menu entry (see
   [XML representation of a sail](#s.format_xml_sail) for file format
   details).
 
-- plain ASCII text dump of the points using the **to TXT sail** menu entry
+- Plain ASCII text dump of the points using the **to TXT sail** menu entry
   (see [Text representation of developed sail](#s.format_text_flat)
   for file format details).
 
@@ -355,7 +355,7 @@ it by using the **Open** entry of the **File** menu next time you want
 to work on it.
 
 Both the sail's dimensions and the parameters of the mould are saved
-simultanously. This feature allows you to reload a sail and reuse its
+simultaneously. This feature allows you to reload a sail and reuse its
 mould even if you change the dimensions of the sail to fit a new rig.
 
 Sailcut CAD uses XML files to store the sail data. These files are plain
@@ -398,24 +398,24 @@ possibilities:
 - The **data** menu entry will print the data of the sail.
 
 - The **drawing** menu entry will print a drawing of the complete sail. A
-  dialog box allows to preview the printout with a spin box to adjust
+  dialog box allows you to preview the printout with a spin box to adjust
   the scale factor. The scale factor is the factor by which the sail
   size is multiplied to obtain the drawing size. The scale factor can
-  be as small as 0.001 (1000 mm sail will be printed as 1mm), the
+  be as small as 0.001 (1000 mm sail will be printed as 1 mm), the
   default value is such that the sail fits in 80% of the paper size.
 
 - The **development** menu entry will print all the developed panels with key
-  points coordinates (1 panel per page). A dialog box allows to
-  preview the printout with a spin box to adjust the scale factor as
+  points coordinates (1 panel per page). A dialog box allows you
+  to preview the printout with a spin box to adjust the scale factor as
   for the complete sail. The layout of the paper is set to landscape.
   The definition of the developed panel key points coordinates is
   given in [Developed panels drawing](#fig.develop_panel_drawing).
   The X,Y coordinates are absolute coordinates referenced to the lower
   left corner of the box enveloping the contour of the CUT line of the
   panel (edge of cloth). The dX,dY coordinates are relative to the
-  straight line joining the end of the corresponding edge and it
+  straight line joining the ends of the corresponding edge and it
   should be remembered that the origin of dX is at the left end of the
-  edge and positive value of dY indicate that the point is left of the
+  edge and positive values of dY indicate that the point is left of the
   straight line joining the origin to the end points of the edge.
 
 The printout scaling is such that the sail drawing and the largest
@@ -427,7 +427,7 @@ file and use a CAD package to print the panels.
 
 # Creating a rig
 
-This module allow the design of a mast with up to 3 levels of spreaders.
+This module allows the design of a mast with up to 3 levels of spreaders.
 It is accessed via the **Rig** entry of the main screen's **File** **New** menu.
 
 The **Dimensions** entry of the **View** menu will display the screen from
@@ -436,11 +436,11 @@ which you can enter and modify the dimensions of the rig.
 The definition of the various dimensions is given in
 [Sailcut rig definition](#fig.rigplan). Please note that, in order to
 allow the design of sails independently from the design of the rig, the
-definition of the mast rake and mast curve are refered to the full mast
+definitions of the mast rake and mast curve are referred to the full mast
 length which are different from that of the sail luff rake and curve of
-the sail design module which are refered to the sail luff length. This
+the sail design module which are referred to the sail luff length. This
 rig module provides the data to be used when designing the mainsail
-which fit on the rig, based on the height of its tack and of its head.
+which fits on the rig, based on the height of its tack and of its head.
 
 ![Sailcut rig definition](rigplan.svg){#fig.rigplan}
 
@@ -461,7 +461,7 @@ view in wireframe or shaded surface modes.
 
 ## Rig dimensions
 
-The **Dimensions** entry of the **View** menu display the rig dimension screen
+The **Dimensions** entry of the **View** menu displays the rig dimension screen
 which is divided in boxes corresponding to the entities listed below.
 
 Note that angles are expressed in degrees and linear dimensions in
@@ -470,19 +470,19 @@ millimetres.
 ### Rig ID
 
 A free text identifying or describing the rig can be entered in this
-box. The number of characteres is limited to 40.
+box. The number of characters is limited to 40.
 
 ### Fore triangle
 
 The height *= I* and base *= J* of the fore triangle are entered in the
 corresponding fields. Note that the dimensions are measured in the
-vertical and horizontal directions. In particular be carefull when
+vertical and horizontal directions. In particular be careful when
 measuring the *J* dimension when the mast is inclined.
 
 ### Mast
 
 The mast is assumed to have a constant section from foot to tip. The
-heights are refered to the stem fitting horizontal plane.
+heights are referred to the stem fitting horizontal plane.
 
 *Mast height = MH* is the straight line height of the mast top above the
 stem. It shall not be less than the height I of the fore triangle.
@@ -497,7 +497,7 @@ in percentage of the mast height.
 mast and its foot. Sailcut CAD will compute and display the
 corresponding mast rake angle = MRkD.
 
-*Mast cord = MC* is the fore-aft width of the mast section.
+*Mast chord = MC* is the fore-aft width of the mast section.
 
 *Mast width = MW* is the transverse width of the mast section.
 
@@ -514,26 +514,26 @@ the outer shroud to the mast.
 measured from the central line.
 
 *Lower shrouds base width = LSB* is the base width of the lower (inner)
-shroud which shall be smaller or equal to the cap shroud base width.
+shroud which shall be smaller than or equal to the cap shroud base width.
 
 ### Spreaders
 
-*Number of spreaders = SPNB* can be from 0 (none) to maximum 3. If only
+*Number of spreaders = SPNB* can be from 0 (none) to maximum 3. If
 no spreader is present, the outer shroud will be identical to the lower
 shroud.
 
 *Spreaders height SPH* are measured from the horizontal reference plane
 and entered in ascending order with 1 being the lowest.
 
-*Spreaders length SPW* are measured from the ecentral line.
+*Spreaders length SPW* are measured from the central line.
 
 ### Checking and validating data
 
 Use the **Check** button any time after entering new data to perform a
-verification that the data entered are consistant with a reasonable rig
-design and the ancillary data are computed. In case of inconsistancy
-between data, the color of the fonts will tell you which data is
-suspicious. Red indicate a too high value and purple a too low value.
+verification that the data entered are consistent with a reasonable rig
+design and the ancillary data are computed. In case of inconsistency
+between data, the colour of the fonts will tell you which data is
+suspicious. Red indicates a too high value and purple a too low value.
 The value itself will be changed to the acceptable limit.
 
 Once you have entered all necessary data, click on the **OK** button to
@@ -543,9 +543,9 @@ it is corrected.
 
 ## Mainsail luff curve
 
-In most case users have designed sails independently from the design of
+In most cases users have designed sails independently from the design of
 a rig. However the user may wish to design a sail compatible with a rig.
-In the rig dimensions screen, the box labeled **Mainsail** is used to
+In the rig dimensions screen, the box labelled **Mainsail** is used to
 compute the mainsail tack position and luff curve which will fit the
 rig. These data can be used for creating the corresponding mainsail or
 to verify that a mainsail luff curve will fit the rig.
@@ -556,10 +556,10 @@ The only data to be entered are the mainsail *tack height = BAD* and
 # Creating a hull
 
 *Please note that this module is not yet fully operational, for the time
-being a single chine hull ouline will appear whatever the number of
-chine is entered.*
+being a single chine hull outline will appear whatever the number of
+chines is entered.*
 
-This module allow the design of a hard chines hull. It is accessed via
+This module allows the design of a hard chine hull. It is accessed via
 the **Hull** entry of the main screen's **File** **New** menu.
 
 ## View controls
@@ -587,7 +587,7 @@ dimensions of the hull are entered.
 
 The hull is constructed upward from the bottom planks. The most
 important line is the chine which defines the outer edge of the bottom
-planks. The height are refered to any arbitrary horizontal datum plane
+planks. The heights are referred to any arbitrary horizontal datum plane
 located conveniently near the bottom of the hull. Angles are measured in
 degrees from the same horizontal datum plane.
 
@@ -638,15 +638,15 @@ entered in this box.
 
 *Top plank angle*
 
-*lower plank angle*
+*Lower plank angle*
 
 ### Checking and validating data
 
 Use the **Check** button any time after entering new data to perform a
-verification that the data entered are consistant with a reasonable hull
-design and the ancillary data are computed. In case of inconsistancy
-between data, the color of the fonts will tell you which data is
-suspicious. Red indicate a too high value and purple a too low value.
+verification that the data entered are consistent with a reasonable hull
+design and the ancillary data are computed. In case of inconsistency
+between data, the colour of the fonts will tell you which data is
+suspicious. Red indicates a too high value and purple a too low value.
 The value itself will be changed to the acceptable limit.
 
 Once you have entered all necessary data, click on the **OK** button to
@@ -656,7 +656,7 @@ it is corrected.
 
 ## Planks adjustment
 
-Individual side planks can be ajusted by using the tab **Planks** of the
+Individual side planks can be adjusted by using the tab **Planks** of the
 screen **Dimensions** entry of the **View** menu.
 
 The *planks* screen is divided in boxes in which the various dimensions
@@ -675,10 +675,10 @@ of the hull are entered.
 ### Checking and validating data
 
 Use the **Check** button any time after entering new data to perform a
-verification that the data entered are consistant with a reasonable hull
-design and the ancillary data are computed. In case of inconsistancy
-between data, the color of the fonts will tell you which data is
-suspicious. Red indicate a too high value and purple a too low value.
+verification that the data entered are consistent with a reasonable hull
+design and the ancillary data are computed. In case of inconsistency
+between data, the colour of the fonts will tell you which data is
+suspicious. Red indicates a too high value and purple a too low value.
 The value itself will be changed to the acceptable limit.
 
 Once you have entered all necessary data, click on the **OK** button to
@@ -688,7 +688,7 @@ it is corrected.
 
 # Creating a boat
 
-This boat design module allows you to assemble hull, rig and sails files
+This boat design module allows you to assemble hull, rig and sail files
 created earlier and make a virtual boat. It is accessed via the **Boat**
 entry of the main screen's **File** **New** menu.
 
@@ -704,7 +704,7 @@ view in wireframe or shaded surface modes.
 The boat viewer is initially showing a black screen and files are added
 via the **Add** entry of the main screen's **File** menu. A new tab will
 appear with the details of the file selected and the element identification
-which was given at the time of creating the element (sail ID, Rig ID,
+which was given at the time of creating the element (Sail ID, Rig ID,
 Hull ID).
 
 A boat element can be removed by selecting the corresponding tab and
@@ -713,7 +713,7 @@ then clicking on the **Remove** button.
 ## Saving and loading a boat file
 
 The **Save** entry of the **File** menu is used to save the file of a boat
-with any combination of hull rig and sails.
+with any combination of hull, rig and sails.
 
 The file of a boat can be opened as an entity with the **Open** entry of the
 **File** menu.
@@ -721,7 +721,7 @@ The file of a boat can be opened as an entity with the **Open** entry of the
 ## Shifting boat elements
 
 All boat elements will be displayed in the position entered at the time
-the element was created. Please remember that the point of coordinate
+the element was created. Please remember that the point of coordinates
 X=0, Y=0, Z=0 is located at the forward end of the deck of the hull
 (stem).
 
@@ -742,18 +742,18 @@ on 21 May 2004.
 
 Sailcut software was initially written in 1978 in Basic language on a
 computer with 1.6 KB of memory, one line text screen and a small 32
-columns text printer. Hence the necessity to keep the surface
+column text printer. Hence the necessity to keep the surface
 formulation simple for designing the sails which Robert Lainé built and
 used on an IOR ¼ ton.
 
 This short cycle: "design => manufacturing => utilisation =>
-modification", without commercial constraints linked to sailmakers work
+modification", without commercial constraints linked to sailmakers' work
 habits has made it possible to converge quickly on a compact and robust
 way of describing the sail surface. The method is valid for classical
 triangular sails and also for quadrangular sails used on old timers and
-modern rigs with very large headboard. Later on, the use of Sailcut by
-professional sailmakers has necessitated the addition of graphic
-interface to the kernel of Sailcut, but that is an other story. A
+modern rigs with very large headboards. Later on, the use of Sailcut by
+professional sailmakers has necessitated the addition of a
+graphic interface to the kernel of Sailcut, but that is another story. A
 Microsoft Visual Basic version of Sailcut was released in 1993, and since
 2003, the source code of Sailcut re-written in C++ is available at
 <https://www.sailcut.org/>.
@@ -761,44 +761,44 @@ Microsoft Visual Basic version of Sailcut was released in 1993, and since
 ## Of the complexity of the definition of the surface of a sail
 
 A sail is a complex surface which sailmakers have historically defined
-by notions like depth at various height and position of the point of
-maximum depth along the local cord of the profile. This method of
+by notions like depth at various heights and position of the point of
+maximum depth along the local chord of the profile. This method of
 defining the surface of the sail by control points allows for an easy
 comparison of the shape between the intended design and reality.
 Unfortunately a large number of different surfaces can pass through
 these few control points. Then notions like the slope at the leading
-edge and trailing edge of the profiles were introduced to help sailmaker
+edge and trailing edge of the profiles were introduced to help sailmakers
 get a better control of the shape of the sail profile. Using
 interpolation between basic control points, with or without constraints
 on the tangents at the extremities of the profiles, to determine the
-depth of the sail in all points were too demanding for old days personal
+depth of the sail in all points was too demanding for old days personal
 computer processing capability.
 
-Robert Lainé had been interested in the aerodynamic of sails since
-starting to race. Reading the books *Theory of wings sections* by Ira H.
+Robert Lainé had been interested in the aerodynamics of sails since
+starting to race. Reading the books *Theory of wing sections* by Ira H.
 Abbott and Albert E. von Doenhoff, and *Sailing Theory and Practice* by
 C.A. Marchaj led to the conviction that the distribution of camber along
 the profile was the determining factor in the quality of a sail profile.
 The definition of a profile by its depth, the position of its maximum
-depth along the cord and segments of cubic or quadratic curves on either
+depth along the chord and segments of cubic or quadratic curves on either
 side seemed very doubtful. Rather than trying to reproduce existing sail
-shape based on depth measurements, the goal was to find a law of
+shapes based on depth measurements, the goal was to find a law of
 distribution of its camber giving a reasonably aerodynamic profile on the
 complete sail surface.
 
 The first attempt was to model directly the distribution of camber,
-however that required to process simultaneously the first and second
-derivative of the surface at many points of the sail surface, far too
+however that required processing simultaneously the first and second
+derivatives of the surface at many points of the sail surface, far too
 much work for a small computer. At the time Robert Lainé was racing on
 the North Sea, often in relatively heavy weather for a ¼ ton, and wanted
 sail profiles with a high peak of pressure very far forward to fight
 against the tendency of the depth to move backward as the cloth stretched
 in increasing winds. The equation which was finally selected is simple:
 it defines only the second derivative of the profile and gives a
-monotonic decrease of its value along the cord of the profile.
+monotonic decrease of its value along the chord of the profile.
 
 Experience showed that with the then available cloth, the leech was
-sometime falling to leeward in the upper part of the sail. A second term
+sometimes falling to leeward in the upper part of the sail. A second term
 was then introduced in the equation to be able to control the minimum
 value of the second derivative at the leech. This equation is therefore
 controlled by only two parameters.
@@ -810,9 +810,9 @@ the clew and the head of the luff. The X axis is horizontal and
 orientated positively from tack toward clew. The Y axis is vertical
 orientated upward and the Z axis (depth) is perpendicular to the X-Y
 plane. Profiles are defined by the intersection of the surface of the
-sail with an horizontal plane parallel to Z-X plane. The depth Z of any
+sail with a horizontal plane parallel to Z-X plane. The depth Z of any
 point of a given profile is a function of the local X ordinate
-normalised to the profile local cord as shown in [Sailcut coordinate
+normalised to the profile local chord as shown in [Sailcut coordinate
 system](#fig.coordinates_system).
 
 ![Sailcut coordinate system](coordinates_system.svg){#fig.coordinates_system}
@@ -838,7 +838,7 @@ constants B and C are:
     C = AR / 6 - B
 
 The maximum depth is obtained when the slope Z' is equal to zero, this
-allow to calculate K such that the depth at that point is the one
+allows calculating K such that the depth at that point is the one
 desired.
 
 The factors AV and AR give a measure of the camber at the leading edge
@@ -847,12 +847,12 @@ factors are sufficient to describe the profile of the sail at any
 height.
 
 The factor A defines different families of profiles with a different
-distribution of fullness fore/aft. In practice A = 1 give good profiles
+distribution of fullness fore/aft. In practice A = 1 gives good profiles
 for sails used in light conditions. Sailcut uses the factor A = 1 + AV / 4
 to obtain sail profiles with more fullness forward and a flatter leech,
 which give a good range of utilisation of the sails.
 
-The following table give an example of profile data obtained with the
+The following table gives an example of profile data obtained with the
 above equations.
 
     AV = 5.00
@@ -878,7 +878,7 @@ above equations.
 | 1.0 | -0.059 | -0.177 | 0.00   | -0.056    |
 
 Having defined a single equation for all profiles it is a matter of
-varying the maximum depth and the factors AV and AR as function of the
+varying the maximum depth and the factors AV and AR as a function of the
 height of the profile to generate the complete surface of the sail. The
 profile at foot level being always an arc of circle, the factors AV and
 AR are equal to zero and only the depth of the foot is entered by the
@@ -887,23 +887,23 @@ the height and the factors AV and AR are set such that the profile has
 the required shape. A third control profile defined as for the "mid
 profile" is located at the top of the sail. For all other profiles the
 depth value is interpolated by a quadratic equation and the factors AV
-and AR are interpolated linearly between between the foot, the middle
+and AR are interpolated linearly between the foot, the middle
 and top values.
 
-In total 3 values of depth, 2 pairs of factor (AV, AR) and the vertical
+In total 3 values of depth, 2 pairs of factors (AV, AR) and the vertical
 position of the "mid profile" are used to define the basic mould of
 the sail.
 
 Note that in Sailcut software the value displayed for the luff factor is
-equal to the AV ceofficient while the leech factor displayed is 50 time
+equal to the AV coefficient while the leech factor displayed is 50 times
 the AR coefficient used in the above equations such that the users can
-use more friendly range of data than second and third decimal figures.
+use a more friendly range of data than second and third decimal figures.
 
 ## Other aspects of the surface formulation
 
 The above basic mould is not sufficient to define a real sail. Indeed
 the luff, gaff, leech and foot of the sail are never straight and
-further more the sail profiles are always twisted from the foot to the
+furthermore the sail profiles are always twisted from the foot to the
 top of the sail. Sailcut uses the distance from the point of maximum
 round to the straight line and two arcs of parabola rejoining the
 adjacent corners to define the real edges of the sail. The profiles defined by
@@ -953,13 +953,13 @@ This section describes the structure of the file generated by Sailcut
 CAD using the **to TXT sail** entry of the **Export development** submenu
 of the **File** menu. The extension of a text sail file is ".txt".
 
-A sail is made of a number of panels, each panel has 4 basic sides :
+A sail is made of a number of panels, each panel has 4 basic sides:
 left, top, right, bottom which are joined by a drawing line. The origin
 is at the bottom left corner of a rectangle surrounding the panel. These
 four basic sides define the net area of the panel after assembly in the
 sail.
 
-Around the basic panel there is provision for stiching the panels and
+Around the basic panel there is provision for stitching the panels and
 sail edge hems, the outer side of the panel is defined by four sides
 named *cutLeft*, *cutTop*, *cutRight*, *cutBottom* and the material is
 cut along these sides.
@@ -969,7 +969,7 @@ sail some of these sides may be identical to the basic sides of the
 panel.
 
     Test main sail cross cut (flat)   // name of the sail
-    ===== CPanel : 0 ====           // begining of panel 0
+    ===== CPanel : 0 ====           // beginning of panel 0
     == CPanelLabel : name ==        // marker for panel label name
     0
     == CPanelLabel : height ==      // marker for label height
@@ -1039,11 +1039,11 @@ This section describes the structure of the file generated by Sailcut
 CAD using the menu **to TXT sail** entry of the **Export 3D sail** submenu of
 the **File** menu. The extension of a text sail file is ".txt".
 
-A 3D sail is made of a number of panels, each panel has 4 basic sides :
+A 3D sail is made of a number of panels, each panel has 4 basic sides:
 left, top, right, bottom which are joined by a drawing line.
 
     Test main sail cross cut (3D)   // name of the sail
-    ===== CPanel : 0 ====           // begining of panel 0
+    ===== CPanel : 0 ====           // beginning of panel 0
     == CPanelLabel : name ==        // marker for panel label name
     0
     == CPanelLabel : height ==      // marker for label height
@@ -1092,16 +1092,16 @@ left, top, right, bottom which are joined by a drawing line.
 
 ## XML representation of a sail {#s.format_xml_sail}
 
-This describe the structure of the file generated by Sailcut using the
+This describes the structure of the file generated by Sailcut using the
 menu **to XML sail** entry of the **Export development** or **Export 3D sail**
 submenus of the **File** menu. The extension of an XML sail file is
 ".panel3d".
 
-A sail is made of a number of panels Each panel has 4 basic sides :
+A sail is made of a number of panels. Each panel has 4 basic sides:
 left, top, right, bottom which are joined by a drawing line. The origin
 is at the bottom left corner of a rectangle surrounding the panel. These
 four basic sides define the net area of the panel after assembly in the
-sail. Around the basic panel there is provision for stiching the panels
+sail. Around the basic panel there is provision for stitching the panels
 and sail edge hems, the outer side of the panel is defined by four sides
 named cutLeft, cutTop, cutRight, cutBottom and the material is cut along
 these sides. Depending on whether or not you have added material for
@@ -1114,13 +1114,13 @@ sides of the panel.
     <vector size="10" name="panel" >    // indicate that the sail is made
                                            of 10 panels
     <CPanel name="0" >                  // begin panel 0
-    <CSide name="left" >                // begin of left side of the panel
+    <CSide name="left" >                // beginning of left side of the panel
     <vector size="7" name="point" >     // number of points on left side is 7
     <CPoint3d name="0" >                // first point = 0
     <real value="92.5718" name="x" />   // first point coordinate X
     <real value="886.006" name="y" />   // first point coordinate Y
     <real value="0" name="z" />         // coordinate Z is always 0
-                                        // for a developped panel
+                                        // for a developed panel
     </CPoint3d>                         // end of first point
     <CPoint3d name="1" >                // second point = 1
     <real value="92.5718" name="x" />

@@ -763,12 +763,12 @@ void tst_SailCpp::testAdjustRig_data()
     mast.MRnd = 801;
     QTest::newRow("mast round too high") << mast << RigAdjustments{ { MAST_ROUND, TOO_HIGH } };
     mast = rig;
-    mast.MCord = 39;
+    mast.MChord = 39;
     mast.MWidth = 20;
-    QTest::newRow("mast cord too low") << mast << RigAdjustments{ { MAST_CORD, TOO_LOW } };
-    mast.MCord = 801;
+    QTest::newRow("mast chord too low") << mast << RigAdjustments{ { MAST_CHORD, TOO_LOW } };
+    mast.MChord = 801;
     mast.MWidth = 200;
-    QTest::newRow("mast cord too high") << mast << RigAdjustments{ { MAST_CORD, TOO_HIGH } };
+    QTest::newRow("mast chord too high") << mast << RigAdjustments{ { MAST_CHORD, TOO_HIGH } };
 
     CRigDef shrouds = rig;
     shrouds.CSB = 399;
@@ -1675,7 +1675,7 @@ void tst_SailCpp::testWing()
     }
 }
 
-/** Checks that an exported sail can be opened.
+/** Checks that the files which are written can be opened.
  */
 void tst_SailCpp::testXml()
 {
@@ -1698,6 +1698,14 @@ void tst_SailCpp::testXml()
     writeFile(filename, toXml(boat));
     QCOMPARE(readBoatDef(filename).size(), boat.size());
     QCOMPARE(toXml(readBoatDef(filename)), toXml(boat));
+
+    // The name of the mast chord has a typo in files.
+    CRigDef rig;
+    rig.MChord = 150;
+    writeFile(filename, toXml(rig));
+    QVERIFY(toXml(rig).contains("name=\"MCord\""));
+    QCOMPARE(readRigDef(filename).MChord, rig.MChord);
+    QCOMPARE(toXml(readRigDef(filename)), toXml(rig));
 
     CPrefs prefs;
     prefs.language = "fr";

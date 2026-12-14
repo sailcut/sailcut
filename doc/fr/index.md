@@ -12,18 +12,18 @@ toc-title: Table des matières
 
 ## À propos de Sailcut CAD
 
-Sailcut is est un logiciel de tracé de voiles et de développement à plat
-des laizes. Les voiles peuvent être à 3 cotés ou à 4 cotés pour les
+Sailcut est un logiciel de tracé de voiles et de développement à plat
+des laizes. Les voiles peuvent être à 3 côtés ou à 4 côtés pour les
 gréements anciens par exemple.
 
 La première version de Sailcut a été développée en 1978 et utilisée par
 Robert Lainé sur son 1/4 ton IOR "Flying Sheep III". Sailcut est
 disponible sur la toile Internet depuis 1994 et est utilisé par beaucoup
-de professionels et amateurs maîtres voiliers, pour des bateaux de
+de professionnels et amateurs maîtres voiliers, pour des bateaux de
 course, de croisière ou maquettes navigantes.
 
 Sailcut utilise une définition mathématique de la surface des voiles qui
-garantie que le profil de la voile sera lisse et aérodynamique.
+garantit que le profil de la voile sera lisse et aérodynamique.
 
 ## Où obtenir Sailcut CAD?
 
@@ -41,11 +41,11 @@ sur GNU/Linux, Microsoft Windows et macOS.
 
 ## Notes sur l'utilisation de fichier de versions précédentes
 
-A partir de la version 0.6.5 Sailcut CAD utilise des extensions de nom
-de fichier distincts au lieu de l'extension générique ".xml". Si vous
+À partir de la version 0.6.5 Sailcut CAD utilise des extensions de nom
+de fichier distinctes au lieu de l'extension générique ".xml". Si vous
 souhaitez réutiliser des fichiers de données de voile de ce type vous
 devez les renommer avec l'extension ".saildef". Vous pourrez alors
-récupérer les données dimensionelles de la voile mais pas le moule que
+récupérer les données dimensionnelles de la voile mais pas le moule que
 vous devrez redéfinir avant de sauvegarder les données.
 
 ## Préférences utilisateur
@@ -58,8 +58,8 @@ fichier est placé dans votre répertoire personnel, qui est
 
 ### Internationalisation
 
-A partir de la version 0.5.5, Sailcut CAD est internationalisé. La
-traduction des interfaces utilisateur est disponibles dans plusieurs
+À partir de la version 0.5.5, Sailcut CAD est internationalisé. La
+traduction des interfaces utilisateur est disponible dans plusieurs
 langues. Sailcut CAD est en anglais tant que vous n'avez pas choisi une
 autre langue dans le sous-menu **Langue** du menu **Vue**. Votre choix est
 enregistré dans vos préférences.
@@ -67,7 +67,7 @@ enregistré dans vos préférences.
 # Créer une voile
 
 Au lancement Sailcut CAD vous présente une voile par défaut. En haut de
-la fenêtre vous trouverez une série de menus déroulant. Le menu **Fichier**
+la fenêtre vous trouverez une série de menus déroulants. Le menu **Fichier**
 est utilisé pour le chargement d'une voile existante, la sauvegarde des
 données et paramètres de la voile et l'export des panneaux développés.
 
@@ -87,20 +87,20 @@ Vous pouvez y accéder avec l'entrée **Dimensions** du menu **Vue**.
 
 Le programme est conçu pour traiter les voiles triangulaires et
 quadrangulaires. Une voile triangulaire peut être vue comme une voile
-quadrangulaire dont le coté haut est très petit.
+quadrangulaire dont le côté haut est très petit.
 
 La surface de la voile est générée à partir d'un jeu d'équations qui
-défini le profil de la voile à toutes les hauteurs. Ces profils reposent
-sur les bords de la voile qui sont eux même définis par leur longueur et
+définit le profil de la voile à toutes les hauteurs. Ces profils reposent
+sur les bords de la voile qui sont eux-mêmes définis par leur longueur et
 le rond de ces bords, ainsi que par le vrillage de la voile. La fenêtre
 **Définition de la voile** est constituée de boites regroupant les divers
 paramètres de la voile.
 
 Utilisez le bouton **Calculer** pour calculer et afficher des données
-auxiliaire et en particulier la largeur de la voile aux points spécifiés
+auxiliaires et en particulier la largeur de la voile aux points spécifiés
 par la règle IRC. Cette opération peut aussi changer la couleur de
 certaines zones de saisie. La couleur est rouge si la valeur est
-trop forte et mauve si elle est trop faible. La valeur elle même sera
+trop forte et mauve si elle est trop faible. La valeur elle-même sera
 changée pour être à la limite acceptable.
 
 Lorsque vous avez fini d'entrer les données pressez le bouton **OK** pour
@@ -117,12 +117,12 @@ correspondant:
 
 - **Grand-voile** pour toute voile montée sur un mât.
 
-- **Foc** pour toute voile montée sur un étais fixe ou mobile.
+- **Foc** pour toute voile montée sur un étai fixe ou mobile.
 
-- **Aile** pour toute voile cerf-volant ou planneur symétrique par rapport
+- **Aile** pour toute voile cerf-volant ou planeur symétrique par rapport
   à la bordure.
 
-Les dimensions du gréement sont utilisée pour que les voiles
+Les dimensions du gréement sont utilisées pour que les voiles
 s'affichent à la bonne position dans la vue d'un bateau.
 
 ![Définition du plan des voiles dans Sailcut](sailplan.svg){#fig.sailplan}
@@ -136,8 +136,8 @@ Vous pouvez attacher un nom explicite aux données de la voile (maximum
 
 C'est ici que vous entrez les dimensions de la voile.
 
-Pour une Grand-voile la longueur minimum de la vergue est de 5mm. Cette
-vergue peut aussi être la têtière. Une longueur inférieur à 5mm sera
+Pour une grand-voile la longueur minimum de la vergue est de 5 mm. Cette
+vergue peut aussi être la têtière. Une longueur inférieure à 5 mm sera
 corrigée automatiquement par Sailcut. L'angle de la vergue est mesuré par
 rapport à la direction du guindant.
 
@@ -147,8 +147,8 @@ les coins correspondants.
 
 Un rond négatif revient à creuser le bord de la voile.
 
-Laposition du rond est exprimé en pourcentage de la longueur du bord
-correspondant, mesuré en partant du coin gauche ou bas de ce bord.
+La position du rond est exprimée en pourcentage de la longueur du bord
+correspondant, mesurée en partant du coin gauche ou bas de ce bord.
 
 ![Définition des bords des laizes dans Sailcut](sail_edges.svg){#fig.sail_edges}
 
@@ -167,9 +167,9 @@ point d'amure et d'écoute sera 2.7% plus grande que la longueur
 entrée.
 
 Après avoir entré les dimensions de la voile, vous pouvez cliquer sur le
-bouton **Calculer** pour obtenir des informations supplémentaires, tel que
+bouton **Calculer** pour obtenir des informations supplémentaires, telles que
 les coordonnées des coins de la voile, la distance perpendiculaire LP
-mesurée du point d'écoute au guindant anisi que les largeurs de la
+mesurée du point d'écoute au guindant ainsi que les largeurs de la
 voile selon la règle de jauge IRC.
 
 Les coordonnées X-Y des coins de la voile sont utiles pour ajuster
@@ -185,11 +185,11 @@ L'arrangement des laizes n'affecte pas la forme de la voile qui est
 définie par ses dimensions et son moule.
 
 Sauf pour la coupe radiale, le nombre de panneaux est déterminé
-automatiquement par la largeur du tissus et la largeur de couture entrés
-dans la boite **Tissus**.
+automatiquement par la largeur du tissu et la largeur de couture entrées
+dans la boite **Tissu**.
 
 - La coupe la plus courante est la **Coupe transversale**. Les laizes sont
-  positionnées perpendiculairement à la ligne droite joignat le point
+  positionnées perpendiculairement à la ligne droite joignant le point
   d'écoute au pic de la voile.
 
 - La **Coupe twist** est similaire à la coupe transversale sauf que les
@@ -198,18 +198,18 @@ dans la boite **Tissus**.
 
 - La **Coupe horizontale** positionne les laizes horizontalement. Cette
   option peut être utilisée pour visualiser la forme de la voile et
-  pour sortir des fichiers de points 3D positionés dans des plans
+  pour sortir des fichiers de points 3D positionnés dans des plans
   horizontaux pour être utilisés par des outils de calcul
   d'écoulement de l'air.
 
-- La **Coupe verticale** positionne les laizes parallélement à la chute.
+- La **Coupe verticale** positionne les laizes parallèlement à la chute.
   C'est la coupe classique des grand-voiles de vieux gréements.
 
-- La **Coupe mître** est classiquement utilisée pour les génoas de vieux
+- La **Coupe mitre** est classiquement utilisée pour les génois de vieux
   gréements. La voile est divisée en deux par une ligne joignant le
   point d'écoute au milieu du guindant. Les laizes sont placées
   perpendiculairement à la bordure dans la moitié inférieure et
-  perpendiculairement à la chute dans la moitiée supérieure.
+  perpendiculairement à la chute dans la moitié supérieure.
 
 - La **Coupe radiale** est surtout utilisée en compétition avec les laizes
   orientées selon les directions de contrainte maximum. Avant
@@ -230,12 +230,12 @@ fenêtre **Moule de voile**.
 L'angle de vrillage exprimé en degrés est l'ouverture du haut de la
 voile par rapport à la bordure. Le vrillage est essentiel pour tenir
 compte de la différence de direction du vent apparent entre le bas de la
-voile et le haut. Quelque fois le vrillage des focs ou génoas est
+voile et le haut. Quelquefois le vrillage des focs ou génois est
 déterminé par le besoin de passer la chute en dehors des barres de
 flèche. Pour une grand-voile à vergue, le vrillage est aussi déterminé
 par la capacité du gréement à tenir la tension de la chute. Ceci fait
 que le vrillage de ces gréements est plus important que pour un gréement
-Bermudien. Dans tous les cas il est important d'entre un angle de
+bermudien. Dans tous les cas il est important d'entrer un angle de
 vrillage qui reflète la réalité de la forme de la voile sur le bateau
 dans les conditions de vent attendues.
 
@@ -244,26 +244,26 @@ d'amure au point d'écoute par rapport à l'axe du bateau. Il peut être de
 0 à 45 degrés. Il est important de donner la bonne valeur de façon à ce
 que l'ensemble grand-voile + foc soit bien positionné dans la vue d'un
 bateau. Ceci vous permettra de bien visualiser la fente entre le foc et la
-grand-voile, comme sur le bateau. Notez que
-cet angle d'ouverture s'ajoute au vrillage pour donner l'angle du
-profile de la voile à toutes les hauteurs dans la voile.
+grand-voile, comme sur le bateau. Notez que cet angle d'ouverture s'ajoute
+au vrillage pour donner l'angle du profil de la voile à toutes les
+hauteurs dans la voile.
 
-### Tissus
+### Tissu
 
-Entrez ici la largeur du tissus utilisé, la largeur de couture
-nécessaire pour assembler les laizes et les réservations de tissus pour
+Entrez ici la largeur du tissu utilisé, la largeur de couture
+nécessaire pour assembler les laizes et les réservations de tissu pour
 faire les ourlets de la chute, de la bordure et des autres bords de la
 voile.
 
 La figure [Définition des coutures et ourlets dans Sailcut](#fig.sail_seams)
 donne la position des réservations pour couture et ourlets. Sailcut CAD va
 calculer la position des coutures pour que les laizes utilisent au maximum
-la largeur du tissus, sauf dans la coupe radiale ou la largeur des laizes
+la largeur du tissu, sauf dans la coupe radiale où la largeur des laizes
 dépend du nombre de fuseaux.
 
 Notez que dans la coupe radiale, la largeur des coutures entre sections
 horizontales est le double de la largeur des coutures entre panneaux
-adjacent d'une section.
+adjacents d'une section.
 
 ![Définition des coutures et ourlets dans Sailcut](sail_seams.svg){#fig.sail_seams}
 
@@ -272,46 +272,46 @@ adjacent d'une section.
 Vous pouvez accéder au moule de la voile avec l'entrée **Moule** du menu
 **Vue**.
 
-La profondeur et la forme de la voile sont définies par trois profiles
+La profondeur et la forme de la voile sont définies par trois profils
 situés au niveau de la bordure, au milieu et en haut de la voile. Ces
-profiles peuvent être ajusté avec les 3 curseurs placé en dessous de
-chaque profile.
+profils peuvent être ajustés avec les 3 curseurs placés en dessous de
+chaque profil.
 
-La position du creux maximum de chaque profile est indiqué en dessous de
+La position du creux maximum de chaque profil est indiquée en dessous de
 la valeur du creux. Cette position dépend des coefficients de forme du
-guindant et de la chute, elle est exprimé par rapport à la corde de ce
-profile. Par exemple: 0.34 veut dire que le creux maximum du profile est
+guindant et de la chute, elle est exprimée par rapport à la corde de ce
+profil. Par exemple: 0.34 veut dire que le creux maximum du profil est
 situé à 34% de la corde en partant du guindant.
 
-La forme du profile coté guidant et coté chute peuvent être modifiés
+La forme du profil côté guindant et côté chute peut être modifiée
 avec les curseurs correspondants. Dans le cas d'une voile à bordure
 libre, il est recommandé de mettre les coefficients de forme du guindant
-et de la chute du profile bas à 0 pour avoir un arc de cercle.
+et de la chute du profil bas à 0 pour avoir un arc de cercle.
 
-Sous les coefficients de forme du guidant et de la chute, les valeurs
-correspondantes de l'angle d'entrée et de sortie du profile sont
-affichées en degrés. Ces angles sont rapportés à la corde du profile.
-Pour obtenir l'angle d'entrée ou de sortie du profile par rapport à
-l'axe du bateau il faut y ajouter l'angle de vrillage du profile et
+Sous les coefficients de forme du guindant et de la chute, les valeurs
+correspondantes de l'angle d'entrée et de sortie du profil sont
+affichées en degrés. Ces angles sont rapportés à la corde du profil.
+Pour obtenir l'angle d'entrée ou de sortie du profil par rapport à
+l'axe du bateau il faut y ajouter l'angle de vrillage du profil et
 l'angle d'ouverture de la voile. En particulier pour un foc il est
-utile de vérifier que l'angle de sortie des profiles ajouté à l'angle
+utile de vérifier que l'angle de sortie des profils ajouté à l'angle
 d'ouverture de la voile ne donne pas une valeur trop négative (risque
-de renvois dans la grand-voile).
+de renvoi dans la grand-voile).
 
-La position verticale du creux maximum de la voile peut être ajusté par
+La position verticale du creux maximum de la voile peut être ajustée par
 le curseur vertical situé à la droite du panneau vertical de gauche.
 
 Afin d'éviter que le haut de la voile ne se referme trop quand le vent
 augmente, il est recommandé de donner un coefficient de forme du
-guindant qui augmente avec la hauteur du profile et que par contre, le
-coefficient de forme de la chute diminue avec la hauteur du profile.
+guindant qui augmente avec la hauteur du profil et que par contre, le
+coefficient de forme de la chute diminue avec la hauteur du profil.
 
 ## Contrôle des vues
 
 Il est possible de faire un zoom, déplacer (pan) ou tourner les voiles
 dans une zone d'affichage graphique:
 
-- **Rotation** : Vous pouvez tourner la voile en azimuth et élévation avec
+- **Rotation** : Vous pouvez tourner la voile en azimut et élévation avec
   les curseurs situés au bord du panneau d'affichage.
 
 - **Déplacement** : Cliquez sur un point de la voile pour le placer au
@@ -325,8 +325,8 @@ dans une zone d'affichage graphique:
 
 Le développement de la voile s'affiche en cliquant sur l'onglet
 **Développement** de la fenêtre principale de Sailcut CAD. Les fonctions de
-controle de la vue sont les mêmes que pour la vue 3D. Les lignes bleues
-représentent les ligne de tracé des laizes et les ligne rouges les
+contrôle de la vue sont les mêmes que pour la vue 3D. Les lignes bleues
+représentent les lignes de tracé des laizes et les lignes rouges les
 lignes de découpe prenant en compte les marges de couture.
 
 Vous pouvez exporter les points qui définissent les lignes de tracé et
@@ -369,7 +369,7 @@ Les dimensions de la voile et la forme du moule sont sauvegardées
 simultanément. Ceci permet de recharger une voile et réutiliser son
 moule même si les dimensions de la voile sont changées par la suite.
 
-Sailcut CAD cré des fichiers XML pour sauvegarder les données des
+Sailcut CAD crée des fichiers XML pour sauvegarder les données des
 voiles. Ces fichiers peuvent être lus avec n'importe quel éditeur de
 texte.
 
@@ -412,17 +412,17 @@ d'impression:
   voile.
 
 - L'entrée **dessin** permet d'imprimer un dessin de la voile complète.
-  Une fenètre de prévisualiser l'impression et un spinbox permet de
+  Une fenêtre permet de prévisualiser l'impression et un spinbox permet de
   changer le facteur d'échelle. Le facteur d'échelle est le nombre
   par lequel on multiplie la dimension de la voile pour avoir sa
   taille sur le dessin imprimé. Le facteur d'échelle peut être aussi
-  petit que 0.001 (une voile de 1000mm sera imprimée dans 1mm), la
-  valeur par défaut est telle que la voile tiens dans 80% de la taille
+  petit que 0.001 (une voile de 1000 mm sera imprimée dans 1 mm), la
+  valeur par défaut est telle que la voile tient dans 80% de la taille
   du papier.
 
 - L'entrée **développement** permet d'imprimer le dessin d'une laize
   développée par page avec les coordonnées des points clés sur les
-  bords. Une fenètre de prévisualiser l'impression et un spinbox
+  bords. Une fenêtre permet de prévisualiser l'impression et un spinbox
   permet de changer le facteur d'échelle comme pour la voile entière.
   L'impression est en mode paysage. La définition des coordonnées des
   points clés est donnée dans
@@ -438,8 +438,8 @@ d'impression:
 
 Le facteur d'échelle d'impression est tel que le dessin de la voile et
 de la laize la plus grande logent sur une page. Pour imprimer les laizes
-à échelle 1 ou autre, il est préferrable d'exporter la voile au format
-DXF et d'utiliser un logicile de CAO pour piloter l'impression.
+à l'échelle 1 ou autre, il est préférable d'exporter la voile au format
+DXF et d'utiliser un logiciel de CAO pour piloter l'impression.
 
 ![Dessin des laizes développées](develop_panel_drawing.svg){#fig.develop_panel_drawing}
 
@@ -454,10 +454,10 @@ pouvez saisir et modifier les dimensions du gréement.
 
 La définition des diverses dimensions est donnée dans la figure
 [Définitions du gréement Sailcut](#fig.rigplan). Veuillez noter que pour
-assurer que l'on puisse définir des voiles indépendament du gréement,
+assurer que l'on puisse définir des voiles indépendamment du gréement,
 la définition de la quête et de la courbure du mât se réfère à la
-hauteur complète du mât alors que dans la grandvoile, la courbe du
-guindant et son inclinaison sont rapportées à la longeur du guindant. Le
+hauteur complète du mât alors que dans la grand-voile, la courbe du
+guindant et son inclinaison sont rapportées à la longueur du guindant. Le
 module du gréement permet de calculer ces dernières données en partant
 de la hauteur du point d'amure et de la hauteur de la têtière.
 
@@ -474,8 +474,8 @@ constitutif d'un bateau.
 
 ## Contrôle des vues
 
-Le contrôle des vues est identiques à celui de l'écran graphique des
-voiles. Vous pouvez fare tourner le gréement avec les curseurs situés au
+Le contrôle des vues est identique à celui de l'écran graphique des
+voiles. Vous pouvez faire tourner le gréement avec les curseurs situés au
 bord de la fenêtre graphique, faire un zoom avec la roulette de la
 souris, recentrer la vue avec un clic gauche sur un point, afficher le
 gréement en surfaces colorées ou vue fil de fer.
@@ -483,10 +483,10 @@ gréement en surfaces colorées ou vue fil de fer.
 ## Dimensions d'un gréement
 
 L'entrée **Dimensions** du menu **Vue** affiche l'écran avec les dimensions du
-gréement. Cet écran est divisé en cadres correspondants aux entités
+gréement. Cet écran est divisé en cadres correspondant aux entités
 listées ci-dessous.
 
-Veillez noter que les angles sont exprimés en degrés et les dimensions
+Veuillez noter que les angles sont exprimés en degrés et les dimensions
 linéaires en millimètres.
 
 ### Gréement ID
@@ -497,37 +497,37 @@ caractères est limité à 40.
 ### Triangle avant
 
 La hauteur *= I* et la base *= J* du triangle avant sont entrées dans
-les cjhamps correspondants. Notez que ces dimensions sont prises selon
+les champs correspondants. Notez que ces dimensions sont prises selon
 la verticale et l'horizontale. Soyez attentifs à la mesure de *J* quand
 le mât est incliné.
 
 ### Mât
 
-Le mât a une section constante du haut en bas. Les hauteurs sont
-référencées au plan horizontal passant par la ferrure d"étrave.
+Le mât a une section constante de haut en bas. Les hauteurs sont
+référencées au plan horizontal passant par la ferrure d'étrave.
 
 *Hauteur du mât = MH* hauteur du sommet du mât, elle ne doit pas être
 inférieure à la hauteur I du triangle avant.
 
 *Rond du mât = MRnd* déviation maximum par rapport à la ligne droite
-joingant le sommet du ma à son pied.
+joignant le sommet du mât à son pied.
 
 *Position du rond du mât = MRndPos* spin box permettant d'entrer la
-hauteur relative du point de rond maximum, exprimé en pourcentage de la
+hauteur relative du point de rond maximum, exprimée en pourcentage de la
 hauteur du mât.
 
 *Quête du mât = MRkM* distance horizontale entre le sommet du mât et son
-pied. Sailcut CAD calcul en degré l'inclinaison correspondante du mât =
+pied. Sailcut CAD calcule en degrés l'inclinaison correspondante du mât =
 MRkD.
 
-*Corde du mât = MC* dimension avant-arrière du profile de mât.
+*Corde du mât = MC* dimension avant-arrière du profil de mât.
 
-*Largeur du mât = MW* dimension transversse du profile du mât.
+*Largeur du mât = MW* dimension transverse du profil du mât.
 
-### Grandvoile
+### Grand-voile
 
 Voir plus loin le paragraphe à propos de la courbe du guindant de la
-grandvoile.
+grand-voile.
 
 ### Haubans
 
@@ -544,37 +544,37 @@ tête.
 ### Barres de flèche
 
 *Nombre de barres de flèche = SPNB* peut être de 0 (pas de barre de
-flèche) à 3. Si il n'y a pas de barre de flèche alors la base du hauban
+flèche) à 3. S'il n'y a pas de barre de flèche alors la base du hauban
 de tête est égale à celle du bas hauban.
 
 *Hauteur barre de flèche SPH* mesurées depuis le plan horizontal de
-référence, elles doivent être entrées dans l'ordre ascendant, 1 etant
+référence, elles doivent être entrées dans l'ordre ascendant, 1 étant
 la barre la plus basse.
 
-*Longeur barre de flèche SPW* mesurée depuis la ligne centrale du mât.
+*Longueur barre de flèche SPW* mesurée depuis la ligne centrale du mât.
 
 ### Vérifier et valider les données
 
-Utilisez le bouton **Vérifier** pour afficher les données auxilliaires et
-vérifier que les données entrées sont cohérentes avec une géometrie
-raisonable du gréement. En cas d'anomalie dans les données, la couleur
-ds caractères douteux vous indique le type d'anomalie. Rouge indique
-une valeur trop forte et mauve une valeur trop faible. La valeur elle
-même sera changée pour être à la limite acceptable.
+Utilisez le bouton **Vérifier** pour afficher les données auxiliaires et
+vérifier que les données entrées sont cohérentes avec une géométrie
+raisonnable du gréement. En cas d'anomalie dans les données, la couleur
+des caractères douteux vous indique le type d'anomalie. Rouge indique
+une valeur trop forte et mauve une valeur trop faible. La valeur
+elle-même sera changée pour être à la limite acceptable.
 
-Une fois que vous avez entré le données, cliquer sur le bouton **OK** pour
+Une fois que vous avez entré les données, cliquez sur le bouton **OK** pour
 fermer l'écran dimensions et afficher le dessin. L'écran dimensions ne
 se fermera qu'une fois toutes les anomalies de dimensions corrigées.
 
-## Courbe de guindant de la grandvoile
+## Courbe de guindant de la grand-voile
 
-Dans certains cas, vous aurez dessiné des voiles indépendemment du
+Dans certains cas, vous aurez dessiné des voiles indépendamment du
 gréement et défini la courbe du guindant à partir d'observations de
-celle ci sur un bateau. Il se peut aussi que vous vouliez définir une
-grand voile qui se monte sur un gréement dont les dimensions sont
+celle-ci sur un bateau. Il se peut aussi que vous vouliez définir une
+grand-voile qui se monte sur un gréement dont les dimensions sont
 entrées dans le module gréement de Sailcut. Le cadre **Grand-voile** permet
-de calculer la position exacte du point d'amure de la grandvoile, de la
-têtière, la quête du guidant et sa courbe correspondant au mât. Ces
+de calculer la position exacte du point d'amure de la grand-voile, de la
+têtière, la quête du guindant et sa courbe correspondant au mât. Ces
 données sont à entrer dans le module voile ou peuvent être utilisées
 pour vérifier si une voile correspond à un mât.
 
@@ -583,15 +583,15 @@ têtière = HAD*. Sailcut CAD calcule les autres valeurs.
 
 # Créer une coque
 
-*Veuillez noter que ce module n'est pas complètement opérationel, seul
+*Veuillez noter que ce module n'est pas complètement opérationnel, seul
 un bouchain apparaitra pour toutes les coques.*
 
-Ce module permet de dessiner un coque à bouchains vifs. On y accède avec
+Ce module permet de dessiner une coque à bouchains vifs. On y accède avec
 l'entrée **Coque** du menu principal **Fichier** **Nouveau**.
 
 ## Contrôle des vues
 
-Le contrôle des vues est identiques à celui de l'écran graphique des
+Le contrôle des vues est identique à celui de l'écran graphique des
 voiles. Vous pouvez faire tourner la coque avec les curseurs situés au
 bord de la fenêtre graphique, faire un zoom avec la roulette de la
 souris, recentrer la vue avec un clic gauche sur un point, afficher la
@@ -603,19 +603,19 @@ L'entrée **Enregistrer** du menu **Fichier** est utilisée pour sauvegarder les
 données d'une coque.
 
 Toute coque qui est sauvegardée peut ensuite être chargée en utilisant
-l'entrée **Ouvrir** du menu **Fichier** et peut être utilisé comme élément
+l'entrée **Ouvrir** du menu **Fichier** et peut être utilisée comme élément
 constitutif d'un bateau.
 
 ## Dimensions d'une coque
 
 Vous pouvez accéder aux dimensions de la coque avec l'onglet
-**Pont et Fond** (entrée **Dimensions** du menu **Vue**).
+**Pont et fond** (entrée **Dimensions** du menu **Vue**).
 
-L'écran est divisé en cadres correspondant au diverses dimensions de la
+L'écran est divisé en cadres correspondant aux diverses dimensions de la
 coque.
 
 La coque est construite en partant du fond et en montant vers le pont.
-La ligne la plus importante est le bouchain qui défini le bord extérieur
+La ligne la plus importante est le bouchain qui définit le bord extérieur
 du fond.
 
 Les hauteurs sont prises par rapport à un plan horizontal arbitraire
@@ -634,7 +634,7 @@ Un texte identifiant ou décrivant la coque est entré dans ce cadre.
 
 ### Fond
 
-*Longeur*
+*Longueur*
 
 *Inclinaison de l'étrave*
 
@@ -672,20 +672,20 @@ Un texte identifiant ou décrivant la coque est entré dans ce cadre.
 
 ### Vérifier et valider les données
 
-Utilisez le bouton **Vérifier** pour afficher les données auxilliaires et
-vérifier que les données entrées sont cohérentes avec une géometrie
-raisonable de la coque. En cas d'anomalie dans les données, la couleur
-ds caractères douteux vous indique le type d'anomalie. Rouge indique
-une valeur trop forte et mauve une valeur trop faible. La valeur elle
-même sera changée pour être à la limite acceptable.
+Utilisez le bouton **Vérifier** pour afficher les données auxiliaires et
+vérifier que les données entrées sont cohérentes avec une géométrie
+raisonnable de la coque. En cas d'anomalie dans les données, la couleur
+des caractères douteux vous indique le type d'anomalie. Rouge indique
+une valeur trop forte et mauve une valeur trop faible. La valeur
+elle-même sera changée pour être à la limite acceptable.
 
-Une fois que vous avez entré le données, cliquer sur le bouton **OK** pour
+Une fois que vous avez entré les données, cliquez sur le bouton **OK** pour
 fermer l'écran dimensions et afficher le dessin. L'écran dimensions ne
 se fermera qu'une fois toutes les anomalies de dimensions corrigées.
 
 ## Ajustement des bordés
 
-Les bordés peuvent être ajustés individuellement en cliquant l'onglet
+Les bordés peuvent être ajustés individuellement en cliquant sur l'onglet
 **Bordés** de l'écran **Dimensions** du menu **Vue**.
 
 L'écran *bordés* est divisé en zones dans lesquelles les diverses
@@ -703,14 +703,14 @@ dimensions sont entrées.
 
 ### Vérifier et valider les données
 
-Utilisez le bouton **Vérifier** pour afficher les données auxilliaires et
-vérifier que les données entrées sont cohérentes avec une géometrie
-raisonable de la coque. En cas d'anomalie dans les données, la couleur
-ds caractères douteux vous indique le type d'anomalie. Rouge indique
-une valeur trop forte et mauve une valeur trop faible. La valeur elle
-même sera changée pour être à la limite acceptable.
+Utilisez le bouton **Vérifier** pour afficher les données auxiliaires et
+vérifier que les données entrées sont cohérentes avec une géométrie
+raisonnable de la coque. En cas d'anomalie dans les données, la couleur
+des caractères douteux vous indique le type d'anomalie. Rouge indique
+une valeur trop forte et mauve une valeur trop faible. La valeur
+elle-même sera changée pour être à la limite acceptable.
 
-Une fois que vous avez entré le données, cliquer sur le bouton **OK** pour
+Une fois que vous avez entré les données, cliquez sur le bouton **OK** pour
 fermer l'écran dimensions et afficher le dessin. L'écran dimensions ne
 se fermera qu'une fois toutes les anomalies de dimensions corrigées.
 
@@ -722,7 +722,7 @@ principal **Fichier** **Nouveau**.
 
 ## Contrôle des vues
 
-Le contrôle des vues est identiques à celui de l'écran graphique des
+Le contrôle des vues est identique à celui de l'écran graphique des
 voiles. Vous pouvez faire tourner le bateau avec les curseurs situés au
 bord de la fenêtre graphique, faire un zoom avec la roulette de la
 souris, recentrer la vue avec un clic gauche sur un point, afficher le
@@ -734,18 +734,18 @@ L'affichage graphique est initialement noir et on ajoute les fichiers
 des éléments avec l'entrée **Ajouter** du menu principal **Fichier**. Un nouvel
 onglet apparaitra pour chaque élément ajouté avec les détails du fichier
 chargé et le texte d'identification donné au moment de la création du
-fichier (Voile ID, Grément ID, Coque ID).
+fichier (Voile ID, Gréement ID, Coque ID).
 
 Un élément de bateau peut être enlevé en choisissant l'onglet
-correspondant et en suite en cliquant sur le bouton **Retirer**.
+correspondant et ensuite en cliquant sur le bouton **Retirer**.
 
 ## Sauvegarder et charger un bateau
 
-L'entrée **Enregistrer** du menu principal **Fichier** est utilisé pour
+L'entrée **Enregistrer** du menu principal **Fichier** est utilisée pour
 sauvegarder les données d'un bateau constitué de n'importe quelle
 combinaison de coque, mât et voiles.
 
-Un bateau sauvegarder peut ensuite être chargé avec l'entrée **Ouvrir** du
+Un bateau sauvegardé peut ensuite être chargé avec l'entrée **Ouvrir** du
 menu principal **Fichier**.
 
 ## Déplacer un élément du bateau
@@ -753,19 +753,19 @@ menu principal **Fichier**.
 Chaque élément constitutif sera affiché initialement à la position
 donnée au moment de la création du fichier correspondant. Veuillez vous
 souvenir que le point origine des coordonnées X=0, Y=0, Z=0 est placé à
-l'éxtrémité avant du pont de la coque (étrave).
+l'extrémité avant du pont de la coque (étrave).
 
-Les éléments peuvent être individuellement déplacés en X, Y or Z en
-ajustant les spinbox des onglets correspondant, puis en cliquant sur le
+Les éléments peuvent être individuellement déplacés en X, Y ou Z en
+ajustant les spinbox des onglets correspondants, puis en cliquant sur le
 bouton **Mettre à jour**.
 
-A tout instant, un clique sur le bouton **Recharger** replacera l'élément
+À tout instant, un clic sur le bouton **Recharger** replacera l'élément
 correspondant à sa position initiale.
 
 # Modélisation de la surface des voiles dans Sailcut
 
 Cette section est basée sur le papier présenté par Robert Lainé, l'auteur
-de Sailcut, au 2ème Workshop Science Voile IRENAV à Brest, France, le 21
+de Sailcut, au 2e Workshop Science Voile IRENAV à Brest, France, le 21
 mai 2004.
 
 ## Historique
@@ -806,7 +806,7 @@ dépassant la capacité des calculateurs personnels d'antan.
 
 Dès le début de ses activités sportives en voile, Robert Lainé
 s'intéressait à l'aérodynamique de la voile. La lecture des livres
-*Theory of wings sections* de Ira H. Abbott et Albert E. von Doenhoff, et
+*Theory of wing sections* de Ira H. Abbott et Albert E. von Doenhoff, et
 *Sailing Theory and Practice* de C.A. Marchaj a mené à la conviction que
 ce qui comptait le plus dans la qualité d'un profil était la répartition
 de la courbure le long du profil. La définition d'un profil par son creux
@@ -877,8 +877,8 @@ faible. Sailcut utilise le coefficient A = 1 + AV / 4 pour obtenir un
 bord d'attaque plus plein et une chute plus plate, ce qui donne des
 voiles polyvalentes.
 
-Le tableau ci dessous donne un exemple de profil obtenu avec la
-formulation ci dessus.
+Le tableau ci-dessous donne un exemple de profil obtenu avec la
+formulation ci-dessus.
 
     AV = 5.00
     AR = 0.02
@@ -923,27 +923,27 @@ coefficient de forme du guindant est directement le coefficient AV alors
 que pour la chute la valeur affichée est 50 fois le coefficient AR des
 équations ci-dessus, ceci afin que les utilisateurs travaillent avec des
 chiffres plus simples que des valeurs à la deuxième ou troisième
-décimales.
+décimale.
 
 ## Autres aspects de la modélisation
 
-Le moule ci dessus ne suffit pas pour faire une vraie voile. En effet
+Le moule ci-dessus ne suffit pas pour faire une vraie voile. En effet
 les bords d'une voile sont rarement droits et de plus la voile présente
 un certain vrillage des profils entre le haut et le bas. Pour définir la
 forme des bords, Sailcut utilise une formulation avec un point
-représentant le rond maximum du bord, c'est à dire l'écart maximum du
+représentant le rond maximum du bord, c'est-à-dire l'écart maximum du
 bord réel par rapport à la ligne droite joignant les coins adjacents, et
 deux arcs de parabole qui joignent le point de rond maximum aux coins de
 la voile. Les profils s'appuient sur ces bords de la voile. Le vrillage
 de la voile est obtenu par une rotation des profils autour de leur
-extrémité coté guindant. L'angle de rotation est proportionnel à la
+extrémité côté guindant. L'angle de rotation est proportionnel à la
 hauteur du profil.
 
 Il est à noter que cette méthode de modélisation de la surface des
 voiles permet de construire une voile ayant une forme sans bosses ou
 méplats, ni possibilité d'inversion de cambrure des profils, ceci avec
 peu de paramètres et des calculs simples. La méthode est applicable
-aussi bien aux voiles triangulaires qu'aux voiles à quatre cotés et
+aussi bien aux voiles triangulaires qu'aux voiles à quatre côtés et
 Sailcut est utilisé régulièrement pour des vieux gréements.
 
 # Où trouver plus d'informations sur Sailcut CAD?

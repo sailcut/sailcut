@@ -544,7 +544,7 @@
         <translation>= MC</translation>
     </message>
     <message>
-        <source>Mast cord</source>
+        <source>Mast chord</source>
         <translation>Хорда мачты</translation>
     </message>
     <message>
@@ -648,7 +648,7 @@
         <translation>Проверить</translation>
     </message>
     <message>
-        <source>All dimensions are in millimeter and angles in degrees</source>
+        <source>All dimensions are in millimeters and angles in degrees</source>
         <translation>Все размеры в миллиметрах, углы в градусах</translation>
     </message>
     <message>
@@ -1321,7 +1321,7 @@
         <translation>градусов</translation>
     </message>
     <message>
-        <source>cord</source>
+        <source>chord</source>
         <translation>хорда</translation>
     </message>
 </context>

@@ -327,12 +327,12 @@
 <polyline points=" 9060,2342 9090,2222 9120,2342"
 	stroke="#8f0000" stroke-width="8px" stroke-miterlimit="8"/>
 <g transform="translate(3510,4905) rotate(-90)" >
-<text xml:space="preserve" x="0" y="0" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Hauteur du mat = MH</text>
+<text xml:space="preserve" x="0" y="0" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Hauteur du mât = MH</text>
 </g>
 <g transform="translate(4365,5040) rotate(-90)" >
 <text xml:space="preserve" x="0" y="0" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Hauteur du triangle avant = I</text>
 </g>
-<text xml:space="preserve" x="5175" y="8235" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">base du mat = MB</text>
+<text xml:space="preserve" x="5175" y="8235" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">base du mât = MB</text>
 <text xml:space="preserve" x="5130" y="8640" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">base du triangle avant = J</text>
 <text xml:space="preserve" x="7110" y="8055" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">MC</text>
 <text xml:space="preserve" x="3105" y="8010" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">MW</text>
@@ -342,10 +342,10 @@
 <text xml:space="preserve" x="1755" y="3600" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">SPW2</text>
 <text xml:space="preserve" x="1755" y="2205" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">SPW3</text>
 <g transform="translate(810,5940) rotate(-90)" >
-<text xml:space="preserve" x="0" y="0" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">hauteur barre de fleche 3 = SPH3</text>
+<text xml:space="preserve" x="0" y="0" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">hauteur barre de flèche 3 = SPH3</text>
 </g>
 <g transform="translate(1125,7155) rotate(-90)" >
-<text xml:space="preserve" x="0" y="0" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">hauteur barre de fleche 2 = SPH2</text>
+<text xml:space="preserve" x="0" y="0" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">hauteur barre de flèche 2 = SPH2</text>
 </g>
 <g transform="translate(495,4500) rotate(-90)" >
 <text xml:space="preserve" x="0" y="0" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">hauteur du capelage = CSH</text>
@@ -353,10 +353,10 @@
 <g transform="translate(1440,6840) rotate(-90)" >
 <text xml:space="preserve" x="0" y="0" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">SPH1</text>
 </g>
-<text xml:space="preserve" x="8640" y="8055" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Quete du mat = MR</text>
-<text xml:space="preserve" x="6660" y="5670" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Mat</text>
+<text xml:space="preserve" x="8640" y="8055" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Quête du mât = MR</text>
+<text xml:space="preserve" x="6660" y="5670" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Mât</text>
 <text xml:space="preserve" x="9585" y="4635" fill="#8f0000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Grand-voile</text>
 <text xml:space="preserve" x="9495" y="7110" fill="#8f0000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Hauteur amure = BAD</text>
-<text xml:space="preserve" x="9180" y="3645" fill="#8f0000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Hauteur tete = HAD</text>
+<text xml:space="preserve" x="9180" y="3645" fill="#8f0000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Hauteur tête = HAD</text>
 </g>
 </svg>

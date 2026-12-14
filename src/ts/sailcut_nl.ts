@@ -542,8 +542,8 @@
         <translation>= MC</translation>
     </message>
     <message>
-        <source>Mast cord</source>
-        <translation>Mastbuiging</translation>
+        <source>Mast chord</source>
+        <translation>Mastkoorde</translation>
     </message>
     <message>
         <source>= MRkD</source>
@@ -646,7 +646,7 @@
         <translation>Controleren</translation>
     </message>
     <message>
-        <source>All dimensions are in millimeter and angles in degrees</source>
+        <source>All dimensions are in millimeters and angles in degrees</source>
         <translation>All afmetingen in millimeters en hoeken in graden</translation>
     </message>
     <message>
@@ -1317,7 +1317,7 @@
         <translation>grad</translation>
     </message>
     <message>
-        <source>cord</source>
+        <source>chord</source>
         <translation>Koorde</translation>
     </message>
 </context>
