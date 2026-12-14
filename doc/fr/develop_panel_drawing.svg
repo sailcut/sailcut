@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg	xmlns="http://www.w3.org/2000/svg"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	width="609pt" height="444pt"
+	viewBox="255 1338 9657 7047">
+<g fill="none">
+<text xml:space="preserve" x="4365" y="4995" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Ligne de tracé (DRAW) en bleu</text>
+<polyline points=" 6705,3510 7155,5040 7245,6615"
+	stroke="#0000ff" stroke-width="15px"/>
+<polyline points=" 1215,6750 1620,5085 2565,3375"
+	stroke="#0000ff" stroke-width="15px"/>
+<polyline points=" 900,6930 1350,5085 2430,3105"
+	stroke="#ff0000" stroke-width="15px"/>
+<polyline points=" 6885,3285 7425,5040 7515,6975"
+	stroke="#ff0000" stroke-width="15px"/>
+<defs>
+<clipPath id="cp0">
+	<path clip-rule="evenodd" d="M 255,1338 H 9912 V 8385 H 255 z
+		M 9643,7230 9883,7290 9643,7350 9907,7297 9907,7283z
+		M 840,1607 900,1367 960,1607 907,1343 893,1343z"/>
+</clipPath>
+</defs>
+<polyline points=" 900,1350 900,7290 9900,7290" clip-path="url(#cp0)"
+	stroke="#ff0000" stroke-width="8px"/>
+<polyline points=" 9643,7230 9883,7290 9643,7350"
+	stroke="#ff0000" stroke-width="8px" stroke-miterlimit="8"/>
+<polyline points=" 840,1607 900,1367 960,1607"
+	stroke="#ff0000" stroke-width="8px" stroke-miterlimit="8"/>
+<polyline points=" 1710,2385 2565,3375"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 4230,2655 3960,3285"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 6390,2745 6120,3600"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 7965,2385 6705,3510"
+	stroke="#000000" stroke-width="8px"/>
+<defs>
+<clipPath id="cp1">
+	<path clip-rule="evenodd" d="M 255,1338 H 9912 V 8385 H 255 z
+		M 8397,6530 8578,6570 8400,6620 8602,6577 8602,6563z
+		M 1129,4697 1170,4517 1219,4696 1177,4493 1163,4493z"/>
+</clipPath>
+</defs>
+<polyline points=" 1170,4500 1215,6750 8595,6570" clip-path="url(#cp1)"
+	stroke="#0000b0" stroke-width="8px"/>
+<polyline points=" 8397,6530 8578,6570 8400,6620"
+	stroke="#0000b0" stroke-width="8px" stroke-miterlimit="8"/>
+<polyline points=" 1129,4697 1170,4517 1219,4696"
+	stroke="#0000b0" stroke-width="8px" stroke-miterlimit="8"/>
+<polyline points=" 2880,7785 3240,7020"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 900,8100 1215,6750"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 6525,6525 6165,7875"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 7245,6615 7605,8055"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 1575,6345 1215,6750"
+	stroke="#000000" stroke-width="8px"/>
+<defs>
+<clipPath id="cp2">
+	<path clip-rule="evenodd" d="M 255,1338 H 9912 V 8385 H 255 z
+		M 8760,3548 8938,3599 8757,3638 8962,3607 8962,3593z
+		M 2560,1725 2610,1547 2650,1728 2617,1523 2603,1523z"/>
+</clipPath>
+</defs>
+<polyline points=" 2610,1530 2565,3375 8955,3600" clip-path="url(#cp2)"
+	stroke="#0000ff" stroke-width="8px"/>
+<polyline points=" 8760,3548 8938,3599 8757,3638"
+	stroke="#0000ff" stroke-width="8px" stroke-miterlimit="8"/>
+<polyline points=" 2560,1725 2610,1547 2650,1728"
+	stroke="#0000ff" stroke-width="8px" stroke-miterlimit="8"/>
+<rect x="900" y="2970" width="6615" height="4320"
+	stroke="#ff0000" stroke-width="8px"/>
+<polyline points=" 2790,2745 2565,3375 2610,3375"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 900,7290 810,7380"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 1215,6750 1216,6750 1217,6751 1220,6751 1224,6752 1231,6754 1239,6756 1251,6758
+ 1264,6762 1281,6765 1301,6770 1324,6775 1349,6781 1378,6787 1410,6794 1445,6802
+ 1482,6810 1522,6818 1565,6827 1609,6836 1656,6846 1705,6855 1756,6865 1808,6875
+ 1862,6885 1917,6895 1974,6905 2032,6914 2091,6924 2151,6933 2213,6942 2276,6951
+ 2341,6960 2406,6968 2474,6975 2543,6983 2614,6990 2687,6996 2762,7002 2839,7008
+ 2918,7012 3000,7016 3084,7020 3171,7023 3260,7025 3352,7026 3446,7026 3541,7025
+ 3638,7023 3735,7020 3836,7016 3935,7010 4032,7004 4125,6997 4213,6989 4297,6981
+ 4375,6972 4448,6963 4515,6954 4577,6944 4634,6935 4685,6925 4731,6916 4773,6906
+ 4810,6897 4843,6887 4873,6878 4900,6869 4924,6859 4945,6850 4965,6841 4983,6832
+ 5001,6823 5018,6814 5034,6805 5051,6795 5068,6786 5087,6777 5107,6767 5128,6758
+ 5152,6748 5179,6738 5209,6728 5241,6718 5277,6708 5317,6697 5361,6686 5409,6675
+ 5461,6664 5517,6653 5578,6642 5642,6631 5709,6620 5780,6609 5852,6598 5926,6588
+ 6001,6579 6075,6570 6176,6559 6271,6550 6361,6542 6443,6536 6519,6532 6589,6529
+ 6653,6527 6711,6527 6764,6527 6813,6529 6858,6531 6899,6534 6937,6538 6972,6542
+ 7005,6547 7034,6552 7062,6557 7088,6563 7111,6569 7133,6575 7152,6580 7170,6586
+ 7185,6591 7199,6596 7210,6600 7220,6604 7228,6607 7234,6610 7238,6612 7242,6613
+ 7244,6614 7245,6615"
+	stroke="#0000ff" stroke-width="15px" stroke-linejoin="bevel"/>
+<polyline points=" 2565,3375 2566,3375 2567,3375 2570,3374 2575,3373 2582,3372 2592,3370 2604,3368
+ 2618,3366 2636,3363 2656,3360 2679,3356 2705,3352 2733,3348 2764,3343 2797,3339
+ 2832,3334 2869,3329 2908,3324 2949,3319 2991,3314 3035,3309 3080,3304 3127,3300
+ 3175,3295 3225,3291 3277,3288 3330,3284 3386,3281 3444,3279 3505,3277 3568,3275
+ 3635,3274 3704,3273 3777,3273 3853,3274 3932,3275 4014,3278 4099,3281 4185,3285
+ 4268,3290 4349,3295 4429,3301 4505,3307 4577,3314 4646,3320 4709,3327 4768,3334
+ 4822,3341 4871,3348 4915,3354 4955,3361 4992,3368 5024,3374 5054,3380 5080,3386
+ 5104,3393 5127,3399 5147,3404 5167,3410 5186,3416 5205,3422 5224,3428 5244,3434
+ 5266,3440 5288,3446 5313,3453 5339,3459 5369,3465 5401,3472 5437,3479 5476,3486
+ 5519,3493 5565,3500 5615,3508 5668,3515 5724,3522 5783,3529 5844,3536 5907,3543
+ 5969,3549 6030,3555 6117,3562 6196,3568 6267,3572 6330,3575 6386,3576 6434,3576
+ 6476,3575 6512,3574 6543,3571 6571,3568 6594,3564 6614,3560 6631,3556 6646,3551
+ 6658,3546 6669,3541 6678,3536 6685,3531 6690,3526 6695,3522 6698,3519 6701,3516
+ 6703,3514 6704,3512 6705,3511 6705,3510"
+	stroke="#0000ff" stroke-width="15px" stroke-linejoin="bevel"/>
+<polyline points=" 900,6930 901,6930 902,6931 905,6931 910,6932 916,6934 925,6936 937,6939 951,6943
+ 968,6947 989,6952 1013,6958 1039,6964 1070,6971 1103,6979 1139,6987 1178,6997
+ 1221,7006 1265,7016 1313,7027 1362,7038 1414,7049 1468,7061 1524,7072 1581,7084
+ 1640,7096 1700,7108 1761,7120 1824,7131 1888,7143 1953,7154 2020,7165 2087,7176
+ 2156,7187 2226,7197 2297,7207 2370,7217 2445,7226 2521,7235 2599,7243 2679,7251
+ 2761,7258 2845,7265 2931,7271 3020,7276 3110,7281 3203,7285 3298,7288 3395,7290
+ 3492,7291 3591,7291 3690,7290 3796,7287 3900,7284 4001,7279 4098,7273 4189,7266
+ 4276,7259 4356,7250 4430,7242 4498,7233 4560,7224 4617,7214 4667,7204 4712,7195
+ 4752,7185 4788,7175 4819,7165 4846,7155 4870,7144 4891,7134 4910,7124 4926,7114
+ 4941,7104 4955,7094 4969,7084 4982,7074 4995,7063 5010,7053 5025,7043 5042,7032
+ 5061,7022 5082,7011 5106,7001 5134,6990 5165,6979 5200,6968 5239,6958 5282,6947
+ 5330,6936 5383,6925 5440,6914 5502,6903 5569,6893 5639,6883 5713,6873 5790,6864
+ 5870,6855 5950,6847 6030,6840 6129,6833 6225,6827 6316,6822 6403,6819 6484,6818
+ 6560,6818 6632,6818 6699,6820 6762,6823 6821,6827 6876,6831 6928,6836 6977,6842
+ 7024,6849 7068,6855 7110,6863 7150,6870 7188,6878 7224,6886 7258,6895 7290,6903
+ 7320,6911 7349,6919 7375,6927 7399,6935 7420,6941 7440,6948 7456,6954 7471,6959
+ 7483,6963 7493,6967 7501,6970 7507,6972 7511,6973 7513,6974 7514,6975 7515,6975
+"
+	stroke="#ff0000" stroke-width="15px" stroke-linejoin="bevel"/>
+<polyline points=" 2430,3105 2431,3105 2433,3105 2436,3104 2442,3103 2449,3102 2460,3100 2474,3098
+ 2490,3096 2510,3093 2533,3090 2559,3086 2588,3082 2619,3078 2654,3073 2691,3069
+ 2730,3064 2772,3059 2815,3054 2860,3049 2907,3044 2955,3039 3005,3034 3057,3030
+ 3110,3025 3164,3021 3221,3018 3279,3014 3339,3011 3402,3009 3467,3007 3535,3005
+ 3606,3004 3680,3003 3757,3003 3837,3004 3921,3005 4007,3008 4095,3011 4185,3015
+ 4271,3020 4355,3025 4437,3031 4515,3037 4589,3044 4658,3050 4723,3057 4782,3064
+ 4835,3070 4884,3077 4928,3084 4967,3090 5002,3096 5034,3102 5061,3108 5086,3114
+ 5109,3120 5129,3126 5148,3131 5165,3137 5183,3143 5199,3148 5217,3154 5235,3159
+ 5254,3165 5275,3171 5298,3177 5323,3184 5351,3190 5383,3197 5418,3203 5456,3210
+ 5499,3218 5546,3225 5596,3233 5651,3240 5709,3248 5770,3256 5834,3264 5899,3271
+ 5965,3278 6030,3285 6124,3294 6210,3301 6289,3307 6361,3312 6424,3316 6481,3318
+ 6532,3319 6577,3320 6617,3320 6653,3319 6686,3317 6715,3315 6741,3313 6764,3310
+ 6785,3307 6804,3304 6820,3301 6835,3298 6847,3296 6858,3293 6866,3291 6873,3289
+ 6878,3287 6881,3286 6883,3286 6885,3285"
+	stroke="#ff0000" stroke-width="15px" stroke-linejoin="bevel"/>
+<text xml:space="preserve" x="2115" y="8055" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dY = -10</text>
+<text xml:space="preserve" x="2115" y="7830" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dX = 321</text>
+<text xml:space="preserve" x="1665" y="6210" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dX = 0</text>
+<text xml:space="preserve" x="1665" y="6435" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dY = 0</text>
+<text xml:space="preserve" x="7785" y="2025" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">X = 1789</text>
+<text xml:space="preserve" x="7785" y="2295" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Y = 678</text>
+<text xml:space="preserve" x="1395" y="2070" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">X = 234
+</text>
+<text xml:space="preserve" x="1395" y="2340" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Y = 789</text>
+<text xml:space="preserve" x="5265" y="8145" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dY = 2</text>
+<text xml:space="preserve" x="5265" y="7875" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dX = 1345</text>
+<text xml:space="preserve" x="1215" y="4500" fill="#0000b0" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dY</text>
+<text xml:space="preserve" x="7740" y="7965" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">X = 1890</text>
+<text xml:space="preserve" x="7740" y="8235" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Y = 35</text>
+<text xml:space="preserve" x="4050" y="2340" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dX = 345</text>
+<text xml:space="preserve" x="4050" y="2565" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dY = 5</text>
+<text xml:space="preserve" x="6075" y="2700" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dY = -2</text>
+<text xml:space="preserve" x="6075" y="2475" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dX = 1234</text>
+<text xml:space="preserve" x="2835" y="2520" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dX = 0</text>
+<text xml:space="preserve" x="2835" y="2700" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dY = 0</text>
+<text xml:space="preserve" x="8145" y="3420" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dX bord supérieur</text>
+<text xml:space="preserve" x="8145" y="6435" fill="#0000b0" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dX bord inférieur</text>
+<text xml:space="preserve" x="2745" y="1710" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">dY bord supérieur</text>
+<text xml:space="preserve" x="315" y="7335" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">X = 0</text>
+<text xml:space="preserve" x="315" y="7560" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Y = 0</text>
+<text xml:space="preserve" x="9540" y="7155" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="300" text-anchor="start">Y</text>
+<text xml:space="preserve" x="585" y="1845" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="300" text-anchor="start">X</text>
+<text xml:space="preserve" x="270" y="8145" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">X = 15</text>
+<text xml:space="preserve" x="270" y="8370" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Y = 25</text>
+<text xml:space="preserve" x="3105" y="4320" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="300" text-anchor="start">Panneau</text>
+<text xml:space="preserve" x="4365" y="5400" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Ligne de coupe (CUT) en rouge</text>
+</g>
+</svg>

@@ -179,8 +179,8 @@ mac {
 
     INSTALLS += desktop icons metainfo target translations
 
-    # Generating documentation requires some extra tools
-    system(which fig2dev && which xsltproc) {
+    # Generating the documentation requires an extra tool.
+    system(which xsltproc) {
         docs.commands = $$SAILCUT_SOURCE_TREE/doc/makedocs $$BUILD_DOC_PATH
         docs.files = $$BUILD_DOC_PATH
         docs.path = $$PREFIX/share/doc/sailcut

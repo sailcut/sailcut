@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg	xmlns="http://www.w3.org/2000/svg"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	width="689pt" height="558pt"
+	viewBox="390 293 10928 8857">
+<g fill="none">
+<text xml:space="preserve" x="1305" y="5355" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">1</text>
+<defs>
+<clipPath id="cp0">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 8309,2693 8430,2669 8334,2747 8469,2658 8463,2646z"/>
+</clipPath>
+</defs>
+<path d="M 2655,3015 A 7634 7634 0 0 0 8460 2655" clip-path="url(#cp0)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 8309,2693 8430,2669 8334,2747"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp1">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 5587,2475 5685,2552 5563,2530 5718,2574 5724,2562z"/>
+</clipPath>
+</defs>
+<path d="M 1755,2700 A 4362 4362 0 0 1 5715 2565" clip-path="url(#cp1)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 5587,2475 5685,2552 5563,2530"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp2">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 2553,7982 2629,8080 2516,8030 2656,8109 2664,8099z"/>
+</clipPath>
+</defs>
+<path d="M 1260,5490 A 3465 3465 0 0 0 2655 8100" clip-path="url(#cp2)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 2553,7982 2629,8080 2516,8030"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<polyline points=" 485,5869 1101,1770 2112,530 3880,5869 464,5871"
+	stroke="#0000ff" stroke-width="15px"/>
+<polyline points=" 1016,5869 3597,4985"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 1051,2086 2289,5869"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 1581,1202 3077,5866"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 591,5197 3348,4239"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 5752,1148 5292,1700 5246,2068 6488,5886 7270,5886 5752,1148"
+	stroke="#0000ff" stroke-width="15px"/>
+<polyline points=" 5715,1035 5175,1665 5130,2025 6435,5985 7290,5985 5715,1035"
+	stroke="#ff0000" stroke-width="15px"/>
+<polyline points=" 8370,315 7650,1215 9180,5940 10215,5940 8370,315"
+	stroke="#ff0000" stroke-width="15px"/>
+<polyline points=" 8300,534 7760,1209 9245,5844 10055,5844 8300,534"
+	stroke="#0000ff" stroke-width="15px"/>
+<polyline points=" 4770,7110 1845,8100 1755,8820 2205,8820 5040,7875 4770,7110"
+	stroke="#ff0000" stroke-width="15px"/>
+<polyline points=" 4635,7200 1890,8145 1800,8775 2340,8775 4905,7920 4635,7200"
+	stroke="#0000ff" stroke-width="15px"/>
+<defs>
+<clipPath id="cp3">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 2553,7982 2629,8080 2516,8030 2656,8109 2664,8099z
+		M 9648,3661 9526,3678 9626,3605 9481,3684 9489,3704z"/>
+</clipPath>
+</defs>
+<polyline points=" 9495,3690 9720,3600" clip-path="url(#cp3)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 9648,3661 9526,3678 9626,3605"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp4">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 9225,3766 9348,3749 9247,3822 9377,3749 9369,3729z
+		M 9648,3661 9526,3678 9626,3605 9481,3684 9489,3704z"/>
+</clipPath>
+</defs>
+<polyline points=" 9138,3833 9363,3743" clip-path="url(#cp4)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 9225,3766 9348,3749 9247,3822"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp5">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 9225,3766 9348,3749 9247,3822 9377,3749 9369,3729z
+		M 8700,3608 8578,3625 8678,3552 8533,3631 8541,3651z"/>
+</clipPath>
+</defs>
+<polyline points=" 8547,3637 8772,3547" clip-path="url(#cp5)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 8700,3608 8578,3625 8678,3552"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp6">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 8319,3705 8442,3688 8341,3761 8471,3688 8463,3668z
+		M 8700,3608 8578,3625 8678,3552 8533,3631 8541,3651z"/>
+</clipPath>
+</defs>
+<polyline points=" 8232,3772 8457,3682" clip-path="url(#cp6)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 8319,3705 8442,3688 8341,3761"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp7">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 8319,3705 8442,3688 8341,3761 8471,3688 8463,3668z
+		M 6051,4029 5929,4046 6029,3973 5884,4052 5892,4072z"/>
+</clipPath>
+</defs>
+<polyline points=" 5898,4058 6123,3968" clip-path="url(#cp7)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 6051,4029 5929,4046 6029,3973"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp8">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 5655,4132 5777,4115 5677,4188 5822,4109 5814,4089z
+		M 6051,4029 5929,4046 6029,3973 5884,4052 5892,4072z"/>
+</clipPath>
+</defs>
+<polyline points=" 5583,4193 5808,4103" clip-path="url(#cp8)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 5655,4132 5777,4115 5677,4188"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp9">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 4614,7581 4736,7564 4636,7637 4781,7558 4773,7538z
+		M 6051,4029 5929,4046 6029,3973 5884,4052 5892,4072z"/>
+</clipPath>
+</defs>
+<polyline points=" 4542,7642 4767,7552" clip-path="url(#cp9)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 4614,7581 4736,7564 4636,7637"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp10">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 4614,7581 4736,7564 4636,7637 4781,7558 4773,7538z
+		M 5046,7455 4924,7472 5024,7399 4879,7478 4887,7498z"/>
+</clipPath>
+</defs>
+<polyline points=" 4893,7484 5118,7394" clip-path="url(#cp10)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 5046,7455 4924,7472 5024,7399"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp11">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 4614,7581 4736,7564 4636,7637 4781,7558 4773,7538z
+		M 2100,8638 2070,8758 2040,8638 2063,8782 2077,8782z"/>
+</clipPath>
+</defs>
+<polyline points=" 2070,8775 2070,8550" clip-path="url(#cp11)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 2100,8638 2070,8758 2040,8638"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp12">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 2040,8957 2070,8837 2100,8957 2077,8813 2063,8813z
+		M 2100,8638 2070,8758 2040,8638 2063,8782 2077,8782z"/>
+</clipPath>
+</defs>
+<polyline points=" 2070,9045 2070,8820" clip-path="url(#cp12)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 2040,8957 2070,8837 2100,8957"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp13">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 2040,8957 2070,8837 2100,8957 2077,8813 2063,8813z
+		M 6870,5742 6840,5862 6810,5742 6830,5906 6851,5906z"/>
+</clipPath>
+</defs>
+<polyline points=" 6840,5895 6840,5670" clip-path="url(#cp13)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 6870,5742 6840,5862 6810,5742"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp14">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 2040,8957 2070,8837 2100,8957 2077,8813 2063,8813z
+		M 9705,5697 9675,5817 9645,5697 9665,5861 9686,5861z"/>
+</clipPath>
+</defs>
+<polyline points=" 9675,5850 9675,5625" clip-path="url(#cp14)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 9705,5697 9675,5817 9645,5697"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp15">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 2040,8957 2070,8837 2100,8957 2077,8813 2063,8813z
+		M 8142,984 8078,878 8184,942 8055,840 8040,855z"/>
+</clipPath>
+</defs>
+<polyline points=" 8055,855 8235,1035" clip-path="url(#cp15)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 8142,984 8078,878 8184,942"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp16">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 7878,636 7942,742 7836,678 7965,780 7980,765z
+		M 8142,984 8078,878 8184,942 8055,840 8040,855z"/>
+</clipPath>
+</defs>
+<polyline points=" 7785,585 7965,765" clip-path="url(#cp16)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 7878,636 7942,742 7836,678"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp17">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 5403,1176 5467,1282 5361,1218 5490,1320 5505,1305z
+		M 8142,984 8078,878 8184,942 8055,840 8040,855z"/>
+</clipPath>
+</defs>
+<polyline points=" 5310,1125 5490,1305" clip-path="url(#cp17)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 5403,1176 5467,1282 5361,1218"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp18">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 5403,1176 5467,1282 5361,1218 5490,1320 5505,1305z
+		M 5667,1524 5603,1418 5709,1482 5580,1380 5565,1395z"/>
+</clipPath>
+</defs>
+<polyline points=" 5580,1395 5760,1575" clip-path="url(#cp18)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 5667,1524 5603,1418 5709,1482"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp19">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 5403,1176 5467,1282 5361,1218 5490,1320 5505,1305z
+		M 5412,1938 5299,1888 5422,1879 5257,1871 5254,1892z"/>
+</clipPath>
+</defs>
+<polyline points=" 5266,1883 5536,1928" clip-path="url(#cp19)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 5412,1938 5299,1888 5422,1879"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp20">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 5030,1828 5143,1878 5020,1887 5185,1895 5188,1874z
+		M 5412,1938 5299,1888 5422,1879 5257,1871 5254,1892z"/>
+</clipPath>
+</defs>
+<polyline points=" 4906,1838 5176,1883" clip-path="url(#cp20)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 5030,1828 5143,1878 5020,1887"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp21">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 3220,7450 3230,7574 3163,7469 3233,7618 3253,7612z
+		M 5412,1938 5299,1888 5422,1879 5257,1871 5254,1892z"/>
+</clipPath>
+</defs>
+<polyline points=" 3150,7335 3240,7605" clip-path="url(#cp21)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 3220,7450 3230,7574 3163,7469"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp22">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 3220,7450 3230,7574 3163,7469 3233,7618 3253,7612z
+		M 3305,7850 3295,7726 3362,7831 3292,7682 3272,7688z"/>
+</clipPath>
+</defs>
+<polyline points=" 3285,7695 3375,7965" clip-path="url(#cp22)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 3305,7850 3295,7726 3362,7831"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp23">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 3220,7450 3230,7574 3163,7469 3233,7618 3253,7612z
+		M 2035,8396 1920,8351 2043,8336 1878,8335 1875,8356z"/>
+</clipPath>
+</defs>
+<polyline points=" 1887,8347 2247,8392" clip-path="url(#cp23)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 2035,8396 1920,8351 2043,8336"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp24">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 1650,8293 1765,8338 1642,8353 1807,8354 1810,8333z
+		M 2035,8396 1920,8351 2043,8336 1878,8335 1875,8356z"/>
+</clipPath>
+</defs>
+<polyline points=" 1438,8297 1798,8342" clip-path="url(#cp24)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 1650,8293 1765,8338 1642,8353"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp25">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 6810,6138 6840,6018 6870,6138 6851,5975 6830,5975z
+		M 2035,8396 1920,8351 2043,8336 1878,8335 1875,8356z"/>
+</clipPath>
+</defs>
+<polyline points=" 6840,6210 6840,5985" clip-path="url(#cp25)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 6810,6138 6840,6018 6870,6138"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp26">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 9645,6093 9675,5973 9705,6093 9686,5930 9665,5930z
+		M 2035,8396 1920,8351 2043,8336 1878,8335 1875,8356z"/>
+</clipPath>
+</defs>
+<polyline points=" 9675,6165 9675,5940" clip-path="url(#cp26)"
+	stroke="#000000" stroke-width="15px"/>
+<polyline points=" 9645,6093 9675,5973 9705,6093"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp27">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 9092,2493 8970,2513 9068,2438 8946,2517 8952,2529z
+		M 2035,8396 1920,8351 2043,8336 1878,8335 1875,8356z"/>
+</clipPath>
+</defs>
+<polyline points=" 9675,2205 8955,2520" clip-path="url(#cp27)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 9092,2493 8970,2513 9068,2438"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp28">
+	<path clip-rule="evenodd" d="M 390,293 H 11318 V 9150 H 390 z
+		M 9044,1811 8922,1831 9020,1756 8898,1835 8904,1847z
+		M 2035,8396 1920,8351 2043,8336 1878,8335 1875,8356z"/>
+</clipPath>
+</defs>
+<polyline points=" 9627,1523 8907,1838" clip-path="url(#cp28)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 9044,1811 8922,1831 9020,1756"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<text xml:space="preserve" x="1800" y="6165" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Foot</text>
+<text xml:space="preserve" x="1170" y="1035" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Gaff</text>
+<text xml:space="preserve" x="2745" y="2070" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Leech</text>
+<text xml:space="preserve" x="5220" y="7380" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">leech hem</text>
+<text xml:space="preserve" x="4545" y="1035" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">other hem</text>
+<text xml:space="preserve" x="720" y="8145" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">other hem</text>
+<text xml:space="preserve" x="2745" y="8235" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="283" text-anchor="start">1</text>
+<text xml:space="preserve" x="1665" y="2970" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">2</text>
+<text xml:space="preserve" x="2430" y="2925" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">3</text>
+<text xml:space="preserve" x="8505" y="2565" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="283" text-anchor="start">3</text>
+<text xml:space="preserve" x="9765" y="3510" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">leech hem</text>
+<text xml:space="preserve" x="9765" y="2205" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">draw line (blue)</text>
+<text xml:space="preserve" x="9720" y="1485" fill="#ff0000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">cut line (red)</text>
+<text xml:space="preserve" x="8415" y="8595" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">Draw line in blue </text>
+<text xml:space="preserve" x="8415" y="8910" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="267" text-anchor="start">Cut line in red</text>
+<text xml:space="preserve" x="5805" y="2700" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="283" text-anchor="start">2</text>
+<text xml:space="preserve" x="3825" y="8685" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="283" text-anchor="start">Cross cut layout</text>
+<text xml:space="preserve" x="405" y="3240" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Luff</text>
+<text xml:space="preserve" x="4590" y="4050" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">seam width</text>
+<text xml:space="preserve" x="7245" y="3645" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">seam width</text>
+<text xml:space="preserve" x="4095" y="1755" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">other hem</text>
+<text xml:space="preserve" x="6750" y="585" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">other hem</text>
+<text xml:space="preserve" x="7695" y="6840" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="283" text-anchor="start">Vertical cut layout</text>
+<text xml:space="preserve" x="2565" y="7290" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">seam width</text>
+<text xml:space="preserve" x="2205" y="9135" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">foot hem</text>
+<text xml:space="preserve" x="6930" y="6300" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">foot hem</text>
+<text xml:space="preserve" x="9765" y="6255" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">foot hem</text>
+</g>
+</svg>

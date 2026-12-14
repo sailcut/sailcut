@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg	xmlns="http://www.w3.org/2000/svg"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	width="492pt" height="522pt"
+	viewBox="618 870 7795 8280">
+<g fill="none">
+<defs>
+<clipPath id="cp0">
+	<path clip-rule="evenodd" d="M 618,870 H 8413 V 9150 H 618 z
+		M 8098,8025 8218,8055 8098,8085 8242,8062 8242,8048z
+		M 754,8935 643,8989 715,8889 620,8999 629,9010z"/>
+</clipPath>
+</defs>
+<polyline points=" 630,9000 1755,8055 8235,8055" clip-path="url(#cp0)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 8098,8025 8218,8055 8098,8085"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<polyline points=" 754,8935 643,8989 715,8889"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp1">
+	<path clip-rule="evenodd" d="M 618,870 H 8413 V 9150 H 618 z
+		M 1725,1217 1755,1097 1785,1217 1762,1073 1748,1073z
+		M 754,8935 643,8989 715,8889 620,8999 629,9010z"/>
+</clipPath>
+</defs>
+<polyline points=" 1755,8055 1755,1080" clip-path="url(#cp1)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 1725,1217 1755,1097 1785,1217"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<polygon points=" 2250,7560 4095,1845 5355,1350 6660,7200 2205,7560"
+	stroke="#000000" stroke-width="8px"/>
+<polygon points=" 6390,4275 5805,5040 2070,5040 2925,4275"
+	stroke="#000000" stroke-width="8px"/>
+<defs>
+<clipPath id="cp2">
+	<path clip-rule="evenodd" d="M 618,870 H 8413 V 9150 H 618 z
+		M 2990,4729 2891,4802 2944,4691 2870,4816 2881,4825z
+		M 754,8935 643,8989 715,8889 620,8999 629,9010z"/>
+</clipPath>
+</defs>
+<polyline points=" 3330,4275 2880,4815" clip-path="url(#cp2)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 2990,4729 2891,4802 2944,4691"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp3">
+	<path clip-rule="evenodd" d="M 618,870 H 8413 V 9150 H 618 z
+		M 6523,4245 6643,4275 6523,4305 6667,4282 6667,4268z
+		M 754,8935 643,8989 715,8889 620,8999 629,9010z"/>
+</clipPath>
+</defs>
+<polyline points=" 6390,4275 6660,4275" clip-path="url(#cp3)"
+	stroke="#000000" stroke-width="8px"/>
+<polyline points=" 6523,4245 6643,4275 6523,4305"
+	stroke="#000000" stroke-width="8px" stroke-miterlimit="8"/>
+<defs>
+<clipPath id="cp4">
+	<path clip-rule="evenodd" d="M 618,870 H 8413 V 9150 H 618 z
+		M 4066,4590 3967,4663 4020,4552 3946,4677 3957,4686z
+		M 754,8935 643,8989 715,8889 620,8999 629,9010z"/>
+</clipPath>
+</defs>
+<polyline points=" 4284,4282 3956,4676" clip-path="url(#cp4)"
+	stroke="#ff0000" stroke-width="8px"/>
+<polyline points=" 4066,4590 3967,4663 4020,4552"
+	stroke="#ff0000" stroke-width="8px" stroke-miterlimit="8"/>
+<polyline points=" 3330,4275 3330,4276 3330,4277 3330,4279 3330,4282 3331,4287 3331,4293 3332,4301
+ 3333,4311 3334,4322 3336,4335 3339,4349 3342,4364 3346,4381 3351,4398 3357,4416
+ 3364,4434 3372,4452 3382,4471 3393,4489 3407,4507 3422,4525 3439,4542 3459,4559
+ 3482,4575 3507,4591 3536,4605 3569,4619 3606,4632 3647,4643 3694,4653 3745,4662
+ 3802,4670 3864,4675 3932,4679 4005,4680 4068,4679 4132,4677 4198,4673 4264,4668
+ 4331,4662 4397,4654 4464,4646 4529,4637 4595,4627 4659,4616 4723,4605 4787,4593
+ 4850,4581 4913,4568 4975,4554 5037,4541 5098,4527 5159,4512 5220,4497 5280,4482
+ 5339,4467 5397,4452 5454,4437 5510,4422 5565,4407 5617,4393 5667,4379 5715,4366
+ 5760,4353 5802,4341 5841,4330 5876,4320 5907,4311 5935,4303 5958,4296 5978,4290
+ 5994,4286 6007,4282 6016,4279 6023,4277 6027,4276 6029,4275 6030,4275"
+	stroke="#ff0000" stroke-width="8px" stroke-linejoin="bevel"/>
+<polyline points=" 3915,2520 3916,2521 3918,2522 3922,2525 3929,2528 3938,2534 3950,2541 3965,2549
+ 3982,2558 4002,2568 4024,2580 4048,2591 4074,2603 4102,2615 4131,2626 4163,2638
+ 4196,2648 4232,2659 4270,2668 4311,2677 4355,2684 4403,2691 4455,2696 4512,2699
+ 4572,2701 4635,2700 4691,2698 4746,2694 4800,2688 4853,2682 4904,2675 4952,2666
+ 4999,2657 5044,2648 5088,2638 5130,2627 5170,2616 5210,2605 5249,2593 5286,2581
+ 5323,2569 5358,2557 5391,2546 5422,2535 5451,2524 5478,2514 5502,2505 5522,2498
+ 5539,2491 5553,2486 5564,2481 5571,2478 5576,2477 5579,2475 5580,2475"
+	stroke="#000000" stroke-width="8px" stroke-linejoin="bevel"/>
+<polyline points=" 2745,6030 2745,6031 2744,6032 2744,6033 2743,6036 2742,6039 2740,6043 2739,6048
+ 2737,6053 2736,6060 2734,6067 2732,6076 2731,6085 2729,6095 2729,6105 2728,6116
+ 2728,6128 2729,6140 2731,6152 2734,6164 2738,6176 2743,6189 2750,6201 2758,6213
+ 2768,6225 2780,6236 2794,6248 2811,6259 2830,6269 2851,6279 2876,6289 2904,6298
+ 2936,6307 2972,6315 3011,6322 3056,6328 3105,6334 3159,6339 3219,6342 3284,6345
+ 3354,6346 3429,6346 3510,6345 3582,6343 3655,6340 3731,6335 3808,6330 3886,6325
+ 3964,6318 4042,6311 4120,6304 4198,6296 4276,6287 4353,6278 4430,6268 4507,6259
+ 4583,6249 4659,6238 4735,6227 4810,6216 4885,6205 4960,6193 5035,6182 5109,6170
+ 5183,6158 5256,6146 5329,6133 5401,6121 5472,6109 5542,6097 5611,6084 5678,6072
+ 5743,6061 5807,6049 5868,6038 5927,6027 5983,6017 6035,6007 6085,5998 6131,5989
+ 6173,5981 6211,5974 6245,5968 6275,5962 6302,5957 6324,5953 6342,5949 6357,5946
+ 6369,5944 6378,5942 6383,5941 6387,5941 6389,5940 6390,5940"
+	stroke="#000000" stroke-width="8px" stroke-linejoin="bevel"/>
+<text xml:space="preserve" x="1035" y="1035" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Y axis</text>
+<text xml:space="preserve" x="900" y="9135" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Z axis</text>
+<text xml:space="preserve" x="7875" y="8370" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">X axis</text>
+<text xml:space="preserve" x="6570" y="4185" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">x</text>
+<text xml:space="preserve" x="4095" y="7590" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">foot</text>
+<text xml:space="preserve" x="3195" y="3465" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">luff</text>
+<text xml:space="preserve" x="5985" y="3510" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">leech</text>
+<text xml:space="preserve" x="3780" y="4860" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">profile depth</text>
+<text xml:space="preserve" x="4005" y="4185" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">profile local cord</text>
+<text xml:space="preserve" x="2745" y="4860" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">z</text>
+</g>
+</svg>
