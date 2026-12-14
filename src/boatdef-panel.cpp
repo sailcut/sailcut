@@ -17,16 +17,15 @@
  */
 
 #include "boatdef-panel.h"
-#include "sailwriter-xml.h"
-#include "sailcpp/hullworker.h"
-#include "sailcpp/rigworker.h"
-#include "sailcpp/sailworker.h"
+#include "document.h"
+#include "fileio.h"
 
 #include <QApplication>
 #include <QLabel>
 #include <QLayout>
 #include <QGroupBox>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QSpinBox>
 #include <QTabWidget>
 #include <QPushButton>
@@ -172,30 +171,14 @@ void CBoatElementWidget::setElement(const CBoatElement& newelement)
  */
 void CBoatElementWidget::slotReload()
 {
-    QString filename = QString::fromStdString(element.filename);
-
     try
     {
-        switch (element.type)
-        {
-        case SAILDEF:
-            (CPanelGroup&)element = CSailWorker(CSailDefXmlWriter().read(filename)).makeSail();
-            break;
-        case HULLDEF:
-            (CPanelGroup&)element = CHullWorker(CHullDefXmlWriter().read(filename)).makeHull();
-            break;
-        case RIGDEF:
-            (CPanelGroup&)element = CRigWorker(CRigDefXmlWriter().read(filename)).makeRig();
-            break;
-        case PANELGROUP:
-            (CPanelGroup&)element = CPanelGroupXmlWriter().read(filename);
-            break;
-        }
+        loadPanels(element);
         signalUpdate(element);
     }
     catch (read_error const&)
     {
-        CSailDefXmlWriter::readErrorMessage();
+        QMessageBox::information(0, tr("error"), tr("There was an error reading from the selected file."));
     }
 }
 

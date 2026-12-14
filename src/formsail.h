@@ -20,7 +20,7 @@
 #define FORMSAIL_H
 
 #include "formmain.h"
-#include "sailwriter-xml.h"
+#include "saildoc.h"
 
 struct ExportFormat;
 
@@ -36,8 +36,8 @@ public:
     CFormSail(QWidget *parent = 0);
 
 protected:
-    QString getSaveFileName(const QString &filename)
-    { return writer.getSaveFileName(filename); };
+    DocumentType documentType() const
+    { return sailDocument; };
     bool read(const QString &filename);
     bool write(const QString &filename);
 
@@ -74,7 +74,6 @@ private:
     void setupMainWidget();
 
     CSailDef def;
-    CSailDefXmlWriter writer;
 
     /** The sail */
     CPanelGroup sail;

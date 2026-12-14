@@ -59,7 +59,7 @@ void CFormPanelGroup::languageChange()
 bool CFormPanelGroup::read(const QString &filename)
 {
     try {
-        setDef(writer.read(filename));
+        setDef(readPanelGroup(filename));
         return true;
     } catch (read_error const&) {
         return false;
@@ -70,7 +70,7 @@ bool CFormPanelGroup::read(const QString &filename)
 bool CFormPanelGroup::write(const QString &filename)
 {
     try {
-        writer.write(def, filename);
+        writeFile(filename, toXml(def));
         return true;
     } catch (write_error const&) {
         return false;

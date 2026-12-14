@@ -18,10 +18,6 @@
 
 #include "formboat.h"
 #include "boatdef-panel.h"
-#include "sailcpp/hullworker.h"
-#include "sailcpp/sailworker.h"
-#include "sailcpp/rigworker.h"
-#include "sailwriter-xml.h"
 
 #include <QApplication>
 #include <QFileDialog>
@@ -62,35 +58,20 @@ CFormBoat::CFormBoat(QWidget *parent)
 void CFormBoat::add(const QString &newfile)
 {
     CBoatElement element;
-
-    if (CSailDefXmlWriter().isDocument(newfile))
-    {
-        CSailDef saildef = CSailDefXmlWriter().read(newfile);
-        (CPanelGroup&)element = CSailWorker(saildef).makeSail();
-        element.type = SAILDEF;
-    }
-    else if (CHullDefXmlWriter().isDocument(newfile))
-    {
-        CHullDef hulldef = CHullDefXmlWriter().read(newfile);
-        (CPanelGroup&)element = CHullWorker(hulldef).makeHull();
-        element.type = HULLDEF;
-    }
-    else if (CRigDefXmlWriter().isDocument(newfile))
-    {
-        CRigDef rigdef = CRigDefXmlWriter().read(newfile);
-        (CPanelGroup&)element = CRigWorker(rigdef).makeRig();
-        element.type = RIGDEF;
-    }
-    else if (CPanelGroupXmlWriter().isDocument(newfile))
-    {
-        (CPanelGroup&)element = CPanelGroupXmlWriter().read(newfile);
-        element.type = PANELGROUP;
-    }
-    else
-    {
-        throw std::invalid_argument("CFormBoat::add : unknown document type");
-    }
     element.filename = newfile.toStdString();
+
+    if (isDocument(newfile, sailDocument))
+        element.type = SAILDEF;
+    else if (isDocument(newfile, hullDocument))
+        element.type = HULLDEF;
+    else if (isDocument(newfile, rigDocument))
+        element.type = RIGDEF;
+    else if (isDocument(newfile, panelsDocument))
+        element.type = PANELGROUP;
+    else
+        throw std::invalid_argument("CFormBoat::add : unknown document type");
+
+    loadPanels(element);
     def.push_back(element);
     setDef(def);
 }
@@ -111,7 +92,7 @@ void CFormBoat::languageChange()
 bool CFormBoat::read(const QString &filename)
 {
     try {
-        setDef(writer.read(filename));
+        setDef(readBoatDef(filename));
         return true;
     } catch (read_error const&) {
         return false;
@@ -122,7 +103,7 @@ bool CFormBoat::read(const QString &filename)
 bool CFormBoat::write(const QString &filename)
 {
     try {
-        writer.write(def, filename);
+        writeFile(filename, toXml(def));
         return true;
     } catch (write_error const&) {
         return false;
@@ -175,13 +156,7 @@ void CFormBoat::setupMenuBar()
  */
 void CFormBoat::slotAdd()
 {
-    QString filter = "Sailcut CAD files (";
-    filter += QString("*") + CSailDefXmlWriter().fileExtension();
-    filter += QString(" *") + CHullDefXmlWriter().fileExtension();
-    filter += QString(" *") + CRigDefXmlWriter().fileExtension();
-    filter += QString(" *") + CPanelGroupXmlWriter().fileExtension();
-    filter += ")";
-
+    const QString filter = openFilter({sailDocument, hullDocument, rigDocument, panelsDocument});
     QString newfile = QFileDialog::getOpenFileName(0, tr("Open"), "", filter);
     if ( !newfile.isNull() )
         add(newfile);

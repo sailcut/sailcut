@@ -128,7 +128,6 @@ public:
     void put(QDomNode &parent, const CRigDef &d, const QString &name="" );
 
     using QDomDocument::toByteArray;
-    void toFile(const QString &filename);
 
     /** the toplevel element */
     QDomElement top;
@@ -176,6 +175,18 @@ protected:
     }
 };
 
-QByteArray toXml(const CPanelGroup &sail);
+CBoatDef readBoatDef(const QString &filename);
+CHullDef readHullDef(const QString &filename);
+CPanelGroup readPanelGroup(const QString &filename);
+CPrefs readPrefs(const QString &filename);
+CRigDef readRigDef(const QString &filename);
+CSailDef readSailDef(const QString &filename);
+
+QByteArray toXml(const CBoatDef &def);
+QByteArray toXml(const CHullDef &def);
+QByteArray toXml(const CPanelGroup &panels);
+QByteArray toXml(const CPrefs &prefs);
+QByteArray toXml(const CRigDef &def);
+QByteArray toXml(const CSailDef &def);
 
 #endif

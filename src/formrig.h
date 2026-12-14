@@ -20,7 +20,7 @@
 #define FORMRIG_H
 
 #include "formmain.h"
-#include "sailwriter-xml.h"
+#include "saildoc.h"
 
 /** Dialog holding a rig.
  */
@@ -32,8 +32,8 @@ public:
     CFormRig(QWidget *parent = 0);
 
 protected:
-    QString getSaveFileName(const QString &filename)
-    { return writer.getSaveFileName(filename); };
+    DocumentType documentType() const
+    { return rigDocument; };
     bool read(const QString &filename);
     bool write(const QString &filename);
 
@@ -46,7 +46,6 @@ private:
     void setupMenuBar();
 
     CRigDef def;
-    CRigDefXmlWriter writer;
 
     /** view hull definition */
     QAction *actionViewDef;

@@ -61,7 +61,7 @@ void CFormHull::languageChange()
 bool CFormHull::read(const QString &filename)
 {
     try {
-        setDef(writer.read(filename));
+        setDef(readHullDef(filename));
         return true;
     } catch (read_error const&) {
         return false;
@@ -72,7 +72,7 @@ bool CFormHull::read(const QString &filename)
 bool CFormHull::write(const QString &filename)
 {
     try {
-        writer.write(def, filename);
+        writeFile(filename, toXml(def));
         return true;
     } catch (write_error const&) {
         return false;

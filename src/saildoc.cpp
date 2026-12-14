@@ -1098,23 +1098,115 @@ void CSailDoc::put(QDomNode &parent, const CRigDef &d, const QString &name )
 }
 
 
-/** Writes the CSailDoc document to file.
+/** Reads an object from an XML file.
  *
- * @throws an exception if writing failed.
+ * @param filename the file to read from
+ * @param name the name of the object's element
+ * @throws read_error if reading failed.
  */
-void CSailDoc::toFile(const QString &filename)
+template <class T>
+static T readObject(const QString &filename, const QString &name)
 {
-    writeFile(filename, toByteArray());
+    CSailDoc doc(filename);
+    T object;
+    doc.get(doc.top, object, name);
+    return object;
 }
 
 
-/** Converts a sail to an XML document.
+/** Converts an object to an XML document.
  *
- * @param sail the sail to convert
+ * @param object the object to convert
+ * @param name the name of the object's element
  */
-QByteArray toXml(const CPanelGroup &sail)
+template <class T>
+static QByteArray objectToXml(const T &object, const QString &name)
 {
     CSailDoc doc;
-    doc.put(doc.top, sail, "panelgroup");
+    doc.put(doc.top, object, name);
     return doc.toByteArray();
+}
+
+
+/** Reads a boat definition from an XML file. */
+CBoatDef readBoatDef(const QString &filename)
+{
+    return readObject<CBoatDef>(filename, "boatdef");
+}
+
+
+/** Reads a hull definition from an XML file. */
+CHullDef readHullDef(const QString &filename)
+{
+    return readObject<CHullDef>(filename, "hulldef");
+}
+
+
+/** Reads panels from an XML file. */
+CPanelGroup readPanelGroup(const QString &filename)
+{
+    return readObject<CPanelGroup>(filename, "panelgroup");
+}
+
+
+/** Reads the user's preferences from an XML file. */
+CPrefs readPrefs(const QString &filename)
+{
+    return readObject<CPrefs>(filename, "prefs");
+}
+
+
+/** Reads a rig definition from an XML file. */
+CRigDef readRigDef(const QString &filename)
+{
+    return readObject<CRigDef>(filename, "rigdef");
+}
+
+
+/** Reads a sail definition from an XML file. */
+CSailDef readSailDef(const QString &filename)
+{
+    return readObject<CSailDef>(filename, "saildef");
+}
+
+
+/** Converts a boat definition to an XML document. */
+QByteArray toXml(const CBoatDef &def)
+{
+    return objectToXml(def, "boatdef");
+}
+
+
+/** Converts a hull definition to an XML document. */
+QByteArray toXml(const CHullDef &def)
+{
+    return objectToXml(def, "hulldef");
+}
+
+
+/** Converts panels to an XML document. */
+QByteArray toXml(const CPanelGroup &panels)
+{
+    return objectToXml(panels, "panelgroup");
+}
+
+
+/** Converts the user's preferences to an XML document. */
+QByteArray toXml(const CPrefs &prefs)
+{
+    return objectToXml(prefs, "prefs");
+}
+
+
+/** Converts a rig definition to an XML document. */
+QByteArray toXml(const CRigDef &def)
+{
+    return objectToXml(def, "rigdef");
+}
+
+
+/** Converts a sail definition to an XML document. */
+QByteArray toXml(const CSailDef &def)
+{
+    return objectToXml(def, "saildef");
 }
