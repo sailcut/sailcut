@@ -69,6 +69,7 @@ private:
         SINGLE_FILE,
         ONE_FILE_PER_PANEL,
     };
+    bool changeDef(const CSailDef &newdef);
     void exportDialog(const CPanelGroup &group, const ExportFormat &format, ExportMode mode);
     void setDef(const CSailDef& newdef);
     void setupMenuBar();

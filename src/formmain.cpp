@@ -128,7 +128,8 @@ bool CFormMain::load(const QString &filename)
 {
     try {
         read(filename);
-    } catch (read_error const&) {
+    } catch (std::exception const&) {
+        // Besides reading the file, calculating the panels can fail.
         showLoadError(filename);
         app->removeRecentDocument(filename);
         return false;

@@ -713,6 +713,18 @@
 <context>
     <name>CFormSailDef</name>
     <message>
+        <source>error</source>
+        <translation>erreur</translation>
+    </message>
+    <message>
+        <source>The panels of this sail cannot be calculated. Check its dimensions and cloth width, or try another cut.</source>
+        <translation>Les panneaux de cette voile ne peuvent pas être calculés. Vérifiez ses dimensions et la largeur du tissu, ou essayez une autre coupe.</translation>
+    </message>
+    <message>
+        <source>Some dimensions were out of limits and have been adjusted. Please check them.</source>
+        <translation>Certaines dimensions étaient hors limites et ont été ajustées. Veuillez les vérifier.</translation>
+    </message>
+    <message>
         <source>Sail corners coordinates</source>
         <translation>Coordonnées des coins de la voile</translation>
     </message>

@@ -47,7 +47,7 @@ public:
 
 protected:
     virtual DocumentType documentType() const = 0;
-    /** Reads a document, throws a read_error if this fails. */
+    /** Reads a document, throws an exception if this fails. */
     virtual void read(const QString &filename) = 0;
     /** Writes a document, throws a write_error if this fails. */
     virtual void write(const QString &filename) = 0;
