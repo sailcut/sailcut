@@ -116,6 +116,42 @@ static std::vector<CTriangle> allTriangles(const CPanelGroup &panels)
     return all;
 }
 
+/** Returns the distance between a point and the closest point of a side.
+ */
+static real distanceToSide(const CPoint3d &point, const CSide &side)
+{
+    real distance = (point - side.front()).length();
+    for (size_t i = 1; i < side.size(); i++) {
+        const CVector3d segment = side[i] - side[i-1];
+        if (segment.length() < EPS_DISTANCE)
+            continue;
+        const real position = CVector3d::dotProduct(point - side[i-1], segment) / CVector3d::dotProduct(segment, segment);
+        const CPoint3d closest = side[i-1] + segment * std::clamp(position, real(0), real(1));
+        distance = std::min(distance, (point - closest).length());
+    }
+    return distance;
+}
+
+/** Returns the largest distance between a side of a panel and the other panels.
+ */
+static real largestGap(const CPanelGroup &panels)
+{
+    real gap = 0;
+    for (size_t i = 0; i < panels.size(); i++) {
+        for (const CSide *side : {&panels[i].left, &panels[i].right, &panels[i].top, &panels[i].bottom}) {
+            for (const CPoint3d &point : *side) {
+                real closest = std::numeric_limits<real>::infinity();
+                for (size_t j = 0; j < panels.size(); j++)
+                    if (j != i)
+                        for (const CSide *other : {&panels[j].left, &panels[j].right, &panels[j].top, &panels[j].bottom})
+                            closest = std::min(closest, distanceToSide(point, *other));
+                gap = std::max(gap, closest);
+            }
+        }
+    }
+    return gap;
+}
+
 /** Returns the sum of the angles, in radians, of the triangles which meet at a point.
  *
  * @param point a point of the sail
@@ -306,6 +342,8 @@ private slots:
     void testExportPanels_data();
     void testExportPanels();
     void testHand();
+    void testHullClosed_data();
+    void testHullClosed();
     void testHullMaxWidthPosition_data();
     void testHullMaxWidthPosition();
     void testIsDocument();
@@ -1026,6 +1064,37 @@ void tst_SailCpp::testHand()
     const QByteArray hand = toHand(sail);
     QVERIFY(hand.startsWith("My sail\r\n===== CPanel : 0 ====\r\n"));
     QCOMPARE(hand.count("===== CPanel : "), 2);
+}
+
+void tst_SailCpp::testHullClosed_data()
+{
+    QTest::addColumn<CHullDef>("def");
+
+    const CHullDef def;
+    QTest::newRow("default") << def;
+
+    // The sides meet at the bow.
+    CHullDef vertical = def;
+    vertical.TopPlankA = 90;
+    QTest::newRow("vertical sides") << vertical;
+
+    CHullDef straight = def;
+    straight.BSweepA = 0;
+    QTest::newRow("no sweep") << straight;
+
+    const QDir dir(QFINDTESTDATA("../../test-cases"));
+    for (const QString &name : dir.entryList({"*.hulldef"}))
+        QTest::newRow(qPrintable(name)) << readHullDef(dir.filePath(name));
+}
+
+/** Checks that there are no gaps between the panels of a hull.
+ */
+void tst_SailCpp::testHullClosed()
+{
+    QFETCH(CHullDef, def);
+
+    const real gap = largestGap(CHullWorker(def).makeHull());
+    QVERIFY2(gap < 0.01, qPrintable(QString("the largest gap is %1 mm").arg(gap)));
 }
 
 void tst_SailCpp::testHullMaxWidthPosition_data()
