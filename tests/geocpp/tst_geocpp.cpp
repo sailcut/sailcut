@@ -47,6 +47,7 @@ class tst_GeoCpp : public QObject
 
 private slots:
     void testVector();
+    void testVectorFuzzyCompare();
     void testVectorProducts();
     void testMatrix4x4();
     void testRect();
@@ -55,15 +56,6 @@ private slots:
     void testSubSpace();
     void testSubSpaceIntersectionPoint();
 };
-
-/** Compares two points, ignoring differences below a given distance.
- *
- * Sail dimensions are in mm, so the default is a nanometre.
- */
-static bool isClose(const CPoint3d &p1, const CPoint3d &p2, real distance = 1e-6)
-{
-    return (p1 - p2).length() < distance;
-}
 
 
 void tst_GeoCpp::testVector()
@@ -97,6 +89,20 @@ void tst_GeoCpp::testVector()
 }
 
 
+void tst_GeoCpp::testVectorFuzzyCompare()
+{
+    // Rounding errors are ignored.
+    const CPoint3d p(1000, 4300, 0);
+    QVERIFY(qFuzzyCompare(p, p));
+    QVERIFY(qFuzzyCompare(p, p + CVector3d(1e-9, -1e-9, 1e-9)));
+
+    // A micron is a real difference, whatever the axis.
+    QVERIFY(!qFuzzyCompare(p, p + CVector3d(1e-3, 0, 0)));
+    QVERIFY(!qFuzzyCompare(p, p - CVector3d(0, 1e-3, 0)));
+    QVERIFY(!qFuzzyCompare(p, p + CVector3d(0, 0, 1e-3)));
+}
+
+
 void tst_GeoCpp::testVectorProducts()
 {
     const CVector3d x(1, 0, 0), y(0, 1, 0), z(0, 0, 1);
@@ -112,7 +118,7 @@ void tst_GeoCpp::testVectorProducts()
     QCOMPARE(CVector3d::dotProduct(CVector3d(1, 2, 3), CVector3d(5, 8, 9)), 48.0);
 
     QCOMPARE(CVector3d(3000, 4000, 12000).length(), 13000.0);
-    QVERIFY(isClose(CVector3d(3000, 4000, 12000).normalized(), CVector3d(3.0/13, 4.0/13, 12.0/13)));
+    QVERIFY(qFuzzyCompare(CVector3d(3000, 4000, 12000).normalized(), CVector3d(3.0/13, 4.0/13, 12.0/13)));
     QCOMPARE(CVector3d(0, 0, 0).normalized(), CVector3d(0, 0, 0));
 }
 
@@ -134,23 +140,23 @@ void tst_GeoCpp::testMatrix4x4()
     rx.rotate(M_PI/2, CVector3d(1, 0, 0));
     ry.rotate(M_PI/2, CVector3d(0, 1, 0));
     rz.rotate(M_PI/2, CVector3d(0, 0, 1));
-    QVERIFY(isClose(rx * p, CPoint3d(1000, -3000, 2000)));
-    QVERIFY(isClose(ry * p, CPoint3d(3000, 2000, -1000)));
-    QVERIFY(isClose(rz * p, CPoint3d(-2000, 1000, 3000)));
+    QVERIFY(qFuzzyCompare(rx * p, CPoint3d(1000, -3000, 2000)));
+    QVERIFY(qFuzzyCompare(ry * p, CPoint3d(3000, 2000, -1000)));
+    QVERIFY(qFuzzyCompare(rz * p, CPoint3d(-2000, 1000, 3000)));
 
     // The last operation is applied first.
     CMatrix4x4 around;
     around.translate(p);
     around.rotate(M_PI/2, CVector3d(0, 0, 1));
     around.translate(-p);
-    QVERIFY(isClose(around * p, p));
-    QVERIFY(isClose(around * CPoint3d(1500, 2000, 3000), CPoint3d(1000, 2500, 3000)));
+    QVERIFY(qFuzzyCompare(around * p, p));
+    QVERIFY(qFuzzyCompare(around * CPoint3d(1500, 2000, 3000), CPoint3d(1000, 2500, 3000)));
 
     // Rotation by an arbitrary angle, less accurate as matrices are
     // multiplied using single precision.
     CMatrix4x4 r30;
     r30.rotate(M_PI/6, CVector3d(0, 0, 1));
-    QVERIFY(isClose(r30 * CPoint3d(10000, 0, 0), CPoint3d(10000 * cos(M_PI/6), 5000, 0), 1e-2));
+    QVERIFY((r30 * CPoint3d(10000, 0, 0) - CPoint3d(10000 * cos(M_PI/6), 5000, 0)).length() < 1e-2);
 }
 
 
@@ -270,9 +276,9 @@ void tst_GeoCpp::testSubSpaceIntersectionPoint()
     const CSubSpace foot = CSubSpace::line(clew, tack - clew);
     const CSubSpace leech = CSubSpace::line(head, clew - head);
 
-    QVERIFY(isClose(luff.intersectionPoint(foot, "foot"), tack));
-    QVERIFY(isClose(luff.intersectionPoint(leech, "leech"), head));
-    QVERIFY(isClose(foot.intersectionPoint(leech, "leech"), clew));
+    QVERIFY(qFuzzyCompare(luff.intersectionPoint(foot, "foot"), tack));
+    QVERIFY(qFuzzyCompare(luff.intersectionPoint(leech, "leech"), head));
+    QVERIFY(qFuzzyCompare(foot.intersectionPoint(leech, "leech"), clew));
 
     // Parallel lines.
     const CSubSpace parallel = CSubSpace::line(clew, head - tack);
@@ -288,10 +294,7 @@ void tst_GeoCpp::testSubSpaceIntersectionPoint()
     QCOMPARE(luff.intersect(above).getdim(), -1);
 
     // The order should not matter.
-    const char *reason = "CMatrix::gaussjordan ignores negative residuals";
-    QEXPECT_FAIL("", reason, Continue);
     QCOMPARE(parallel.intersect(luff).getdim(), -1);
-    QEXPECT_FAIL("", reason, Continue);
     QCOMPARE(above.intersect(luff).getdim(), -1);
 
     // A line needs a direction.

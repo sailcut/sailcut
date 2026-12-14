@@ -306,8 +306,9 @@ CMatrix CMatrix::gaussjordan(bool *is_inv, CMatrix *inv, soltype_t * soltype, st
     if ((bb != NULL)&&(soltype != NULL))
     {
         *soltype = ONE;
+        // The right-hand side contains distances.
         for (i = k; i < b.m_nrow; i++)
-            if (b(i,0) > EPS)
+            if (fabs(b(i,0)) > EPS_DISTANCE)
             {
                 *soltype = NONE;
                 break;

@@ -20,13 +20,13 @@
 
 
 /**
- * Returns true if v1 and v2 are equal, allowing for a small fuzziness factor
- * for floating-point comparisons; false otherwise.
+ * Returns true if the coordinates of v1 and v2 differ by at most EPS_DISTANCE;
+ * false otherwise.
  */
 bool qFuzzyCompare(const CVector3d &v1, const CVector3d &v2)
 {
     for (size_t i = 0; i < 3; i++)
-        if (fabs(v1[i] - v2[i]) > EPS)
+        if (fabs(v1[i] - v2[i]) > EPS_DISTANCE)
             return false;
     return true;
 }

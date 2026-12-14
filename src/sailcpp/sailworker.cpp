@@ -2467,7 +2467,7 @@ CPanelGroup CSailWorker::LayoutMitre( CPanelGroup &flatsail, CPanelGroup &dispsa
             else
             { // normal panel
                 p2[npanel] = seamL.intersectionPoint(mitreLine, "seam and mitre");
-                if (CVector3d::dotProduct(p2[npanel] - mitreLuffPt, mitreV) > EPS)
+                if (CVector3d::dotProduct(p2[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE)
                 {
                     t2[npanel] = LuffIntersection;
                     p2[npanel] = seamL.intersectionPoint(luffLine, "seam and luff");
@@ -2898,8 +2898,8 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
             p2[npanel] = seamL.intersectionPoint(mitreLine, "seam and mitre");
             t1[npanel] = MitreIntersection;
 
-            // check if top seam is past luff mitre point
-            if (CVector3d::dotProduct(p2[npanel] - mitreLuffPt, mitreV) > EPS) {
+            // Check if top seam is past luff mitre point.
+            if (CVector3d::dotProduct(p2[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE) {
                 // last foot panel is meeting Mitre luff point
                 p1[npanel] = mitreLuffPt;
                 p2[npanel] = p2[npanel-1]; // new top edge on mitre
@@ -3017,8 +3017,8 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
                 p1[npanel] = clew;
             t1[npanel] = MitreIntersection;
 
-            // check if top seam is passed luff mitre point
-            if (CVector3d::dotProduct(p1[npanel] - mitreLuffPt, mitreV) > EPS) {
+            // Check if top seam is past luff mitre point.
+            if (CVector3d::dotProduct(p1[npanel] - mitreLuffPt, mitreV) > EPS_DISTANCE) {
 		// last leech panel
                 p1[npanel] = p1[npanel-1]; // new top edge on mitre
 		// old code  p1[npanel] = mitreLuffPt;
@@ -3031,7 +3031,7 @@ CPanelGroup CSailWorker::LayoutMitre2( CPanelGroup &flatsail, CPanelGroup &disps
                 // printf ("normal panel \n");
                 p2[npanel] = seamL.intersectionPoint(gaffLine, "seam and gaff");
 
-                if (CVector3d::dotProduct(p2[npanel] - head, gaffV) > EPS)
+                if (CVector3d::dotProduct(p2[npanel] - head, gaffV) > EPS_DISTANCE)
                     t2[npanel] = GaffIntersection;
                 else {
                     p2[npanel] = seamL.intersectionPoint(luffLine, "seam and luff");
@@ -3476,7 +3476,7 @@ CPoint3d CSailWorker::FwdIntersect( const CPoint3d &pt1 ) const
  */
 CPoint3d CSailWorker::EdgeIntersect( const enumEdgeType &Edge, const CPoint3d &pt1, const CVector3d &v1 ) const
 {
-    if ( v1.length() <= EPS )
+    if ( v1.length() <= EPS_DISTANCE )
         throw layout_error("CSailWorker::EdgeIntersect : input vector is nul");
 
     // Input line
@@ -3559,8 +3559,8 @@ CPoint3d CSailWorker::EdgeIntersect( const enumEdgeType &Edge, const CPoint3d &p
 
         v = CVector3d( p2 - p1);
 
-        if ( v.length() > EPS ) {
-            // translate point0 on straight edge
+        if ( v.length() > EPS_DISTANCE ) {
+            // Translate p0 on straight edge.
             p3 = p0 + v;
 
             // check if p3 is inside edge
@@ -3576,12 +3576,13 @@ CPoint3d CSailWorker::EdgeIntersect( const enumEdgeType &Edge, const CPoint3d &p
 
             v = CVector3d ( p2 - p1 );
 
-            if ( v.length() <= EPS )
-                // keep p1 which is strictly on input line
+            if ( v.length() <= EPS_DISTANCE )
+                // Keep p1 which is strictly on input line.
                 p2 = p1;
-            else {   // displaced point 2 and p1 are used for Line2
+            else {
+                // Displaced point 2 and p1 are used for Line2.
                 Line2 = CSubSpace::line( p1 , v );
-                // compute final intersection point p2
+                // Compute final intersection point p2.
                 p2 = InputLine.intersectionPoint(Line2, "with ?");
             }
         }
@@ -3598,7 +3599,7 @@ CPoint3d CSailWorker::EdgeIntersect( const enumEdgeType &Edge, const CPoint3d &p
  */
 CPoint3d CSailWorker::MitreIntersect( const CPoint3d &pt1, const CVector3d &v1 ) const
 {
-    if ( v1.length() <= EPS )
+    if ( v1.length() <= EPS_DISTANCE )
         throw layout_error("CSailWorker::MitreIntersect : input vector is nul");
     // real x=0, y=0, z=0; // for debugging only
 
@@ -3607,7 +3608,7 @@ CPoint3d CSailWorker::MitreIntersect( const CPoint3d &pt1, const CVector3d &v1 )
 
     CPoint3d p2 = pt1;
 
-    if ( CVector3d(p2 - clew).length() <= EPS )
+    if ( CVector3d(p2 - clew).length() <= EPS_DISTANCE )
         p2 = clew;
     else {
         /* point at intersection of input vector and mitre

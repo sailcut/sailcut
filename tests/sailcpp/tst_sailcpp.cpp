@@ -97,6 +97,35 @@ void tst_SailCpp::testMakeSail_data()
         def.sailType = WING;
         QTest::newRow(qPrintable(item.first + " wing")) << def;
     }
+
+    // Sail from issue #8, the layout depended on rounding errors.
+    CSailDef def;
+    def.sailType = JIB;
+    def.sailCut = RADIAL;
+    def.LOA = 11430;
+    def.foreI = 16130;
+    def.foreJ = 4589;
+    def.tackX = 4606;
+    def.tackY = 725;
+    def.rake = 322;
+    def.luffL = 15969;
+    def.luffR = 1000;
+    def.footL = 8000;
+    def.footR = 500;
+    def.leechL = 15847;
+    def.leechR = 1000;
+    def.leechRP = 70;
+    def.gaffL = 5;
+    def.gaffR = 0;
+    def.gaffDeg = 90;
+    def.nbSections = 4;
+    def.nbGores = 12;
+    def.nbLuffGores = 6;
+    def.sheetDeg = 5;
+    def.mould.profile[2].setDepth(0.02);
+    def.mould.profile[1].setDepth(0.21);
+    def.mould.profile[0].setDepth(0.11);
+    QTest::newRow("issue 8") << def;
 }
 
 void tst_SailCpp::testMakeSail()
@@ -111,7 +140,6 @@ void tst_SailCpp::testMakeSail()
         error = e.what();
     }
 
-    QEXPECT_FAIL("Vela Parche radial", "Layout fails, see issue #8", Abort);
     QEXPECT_FAIL("testBugMitre2-800 vertical", "Layout fails", Abort);
     QVERIFY2(error.isEmpty(), qPrintable(error));
 
@@ -140,7 +168,7 @@ void tst_SailCpp::testRotateNormalized()
         { -M_PI/6, CVector3d(5000, 0, 0), CVector3d(std::sqrt(3)/2, -0.5, 0) },
     };
     for (const auto &test : tests)
-        QVERIFY((rotateNormalized(test.angle, test.input) - test.expected).length() < 1e-6);
+        QVERIFY(qFuzzyCompare(rotateNormalized(test.angle, test.input), test.expected));
 }
 
 void tst_SailCpp::testSide()

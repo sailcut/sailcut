@@ -384,7 +384,7 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
     for (i = 1; i < left.size(); i++)
     {
         V= left[i] - pt;
-        if (V.length() > EPS)
+        if (V.length() > EPS_DISTANCE)
         {
             pt = left[i];
             writeVertex(out, pt, layer);
@@ -395,7 +395,7 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
     for (i = 0; i < top.size(); i++)
     {
         V = top[i] - pt;
-        if (V.length() > EPS)
+        if (V.length() > EPS_DISTANCE)
         {
             pt = top[i];
             writeVertex(out, pt, layer);
@@ -406,7 +406,7 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
     for (j = right.size()-1; j > - 1; j--)
     {
         V = right[j] - pt;
-        if (V.length() > EPS)
+        if (V.length() > EPS_DISTANCE)
         {
             pt = right[j];
             writeVertex(out, pt, layer);
@@ -417,7 +417,7 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
     for (j = btm.size()-1; j > -1; j--)
     {
         V = btm[j] - pt;
-        if (V.length() > EPS)
+        if (V.length() > EPS_DISTANCE)
         {
             pt = btm[j];
             writeVertex(out, pt, layer);
@@ -439,7 +439,7 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
     for (i = 1; i < left.size(); i++)
     {
         V= cleft[i] - pt;
-        if (V.length() > EPS)
+        if (V.length() > EPS_DISTANCE)
         {
             pt = cleft[i];
             writeVertex(out, pt, layer);
@@ -450,7 +450,7 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
     for (i = 0; i < top.size(); i++)
     {
         V = ctop[i] - pt;
-        if (V.length() > EPS)
+        if (V.length() > EPS_DISTANCE)
         {
             pt = ctop[i];
             writeVertex(out, pt, layer);
@@ -461,7 +461,7 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
     for (j = right.size()-1; j > - 1; j--)
     {
         V = cright[j] - pt;
-        if (V.length() > EPS)
+        if (V.length() > EPS_DISTANCE)
         {
             pt = cright[j];
             writeVertex(out, pt, layer);
@@ -472,7 +472,7 @@ void CSailDxfWriter2d::writePanel(std::ofstream &out, const CPanel &panel, unsig
     for (j = btm.size()-1; j > -1; j--)
     {
         V = cbtm[j] - pt;
-        if (V.length() > EPS)
+        if (V.length() > EPS_DISTANCE)
         {
             pt = cbtm[j];
             writeVertex(out, pt, layer);
