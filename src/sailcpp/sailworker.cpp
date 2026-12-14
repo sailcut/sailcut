@@ -987,7 +987,7 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
     CPanelGroup developed(MAX_PANELS);
 
     /* Create number of panels */
-    unsigned int npanel=1, np=1;
+    unsigned int npanel=1;
     // Number of right/left points.
     unsigned int sidePoints= sail[0].right.size();
     // Number of bottom/top points.
@@ -1196,46 +1196,32 @@ CPanelGroup CSailWorker::LayoutWing( CPanelGroup &flatsail, CPanelGroup &dispsai
             break;
     } /* loop FOR next seam ///////////// */
 
-    if ( npanel == (MAX_PANELS/2 -1) )
+    if ( npanel == MAX_PANELS-1 )
         throw layout_error("CSailWorker::LayoutWing -4 : got to MAX_PANELS without reaching head, do increase cloth width ");
 
-    /** Create the symetrical panels */
-    np = npanel;
-    for (j = 0; j < np +1; j++)
-    {
-        npanel++;
-        sail[npanel] = sail[j];
-        developed[npanel] = developed[j];
+    /* Drop the unused panels. */
+    sail.resize(npanel);
+    developed.resize(npanel);
 
-        for (k = 0 ; k < seamPoints ; k++)
-        {
-            sail[npanel].top[k].setY(-sail[npanel].top[k].y());
-            sail[npanel].bottom[k].setY(-sail[npanel].bottom[k].y());
-        }
-        for (k = 0 ; k < sidePoints ; k++)
-        {
-            sail[npanel].left[k].setY(-sail[npanel].left[k].y());
-            sail[npanel].right[k].setY(-sail[npanel].right[k].y());
-        }
-    }
+    const real spacing = 2 * seamW + 25;
+    dispsail = prepareDisplaySail(developed, spacing, RotatePanels);
 
-    /* Copy the sails for display */
-    CPanelGroup wing( 2 * npanel +1 );
-
-    for (j = 0; j < npanel; j++)
-        wing[j] = sail[j];
-
-    /* Copy the developed sail */
-    flatsail = CPanelGroup( 2 * npanel +1);
-
+    /* Add the other half of the wing, and display its development above the first one. */
+    const CVector3d offset(0, dispsail.boundingRect().height() + spacing, 0);
     for (j = 0; j < npanel; j++)
     {
-        flatsail[j] = developed[j];
+        CPanel mirrored = sail[j];
+        for (CSide *side : {&mirrored.left, &mirrored.right, &mirrored.top, &mirrored.bottom})
+            for (CPoint3d &point : *side)
+                point.setY(-point.y());
+
+        sail.push_back(mirrored);
+        developed.push_back(developed[j]);
+        dispsail.push_back(dispsail[j] + offset);
     }
+    flatsail = developed;
 
-    dispsail = prepareDisplaySail(flatsail, 2 * seamW + 25, RotatePanels);
-
-    return wing;
+    return sail;
 } /* end layoutWing = cross cut or horizontal //////////////////// */
 
 
