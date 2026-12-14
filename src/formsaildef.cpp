@@ -402,13 +402,13 @@ void CFormSailDef::readDimensions()
     saildef->footHemW = txtFootHemWidth->text().toDouble();
     saildef->hemsW = txtHemsWidth->text().toDouble();
 
-    saildef->mould.profile[2].setDepth(real(txtTopDepth->text().toInt()) / 100);
-    saildef->mould.profile[1].setDepth(real(txtMidDepth->text().toInt()) / 100);
-    saildef->mould.profile[0].setDepth(real(txtFootDepth->text().toInt()) / 100);
+    saildef->mould.profile[2].setDepth(txtTopDepth->text().toDouble() / 100);
+    saildef->mould.profile[1].setDepth(txtMidDepth->text().toDouble() / 100);
+    saildef->mould.profile[0].setDepth(txtFootDepth->text().toDouble() / 100);
 
-    saildef->dihedralDeg = txtDihedral->text().toInt();
-    saildef->twistDeg = txtTwistAngle->text().toInt();
-    saildef->sheetDeg = txtSheetAngle->text().toInt();
+    saildef->dihedralDeg = txtDihedral->text().toDouble();
+    saildef->twistDeg = txtTwistAngle->text().toDouble();
+    saildef->sheetDeg = txtSheetAngle->text().toDouble();
 
     saildef->nbSections = txtSections->text().toUInt();
     saildef->nbGores = txtGores->text().toUInt();

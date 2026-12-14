@@ -35,6 +35,7 @@ class tst_Forms : public QObject
 
 private slots:
     void testSailDefAdjusted();
+    void testSailDefFractions();
     void testSailDefUnchanged();
 };
 
@@ -60,6 +61,29 @@ void tst_Forms::testSailDefAdjusted()
     // The adjusted dimensions are accepted.
     QCOMPARE(form.check(), SailAdjustments());
     QCOMPARE(textColor(form, "txtTriangHoist"), normal);
+}
+
+/** Checks that the angles and depths do not need to be whole numbers.
+ */
+void tst_Forms::testSailDefFractions()
+{
+    CSailDef def;
+    CFormSailDef form(nullptr, &def);
+    form.findChild<QLineEdit*>("txtDihedral")->setText("168.5");
+    form.findChild<QLineEdit*>("txtTwistAngle")->setText("18.5");
+    form.findChild<QLineEdit*>("txtSheetAngle")->setText("2.5");
+    form.findChild<QLineEdit*>("txtTopDepth")->setText("6.5");
+    form.findChild<QLineEdit*>("txtMidDepth")->setText("8.5");
+    form.findChild<QLineEdit*>("txtFootDepth")->setText("3.5");
+
+    QCOMPARE(form.check(), SailAdjustments());
+    QCOMPARE(def.dihedralDeg, 168.5);
+    QCOMPARE(def.twistDeg, 18.5);
+    QCOMPARE(def.sheetDeg, 2.5);
+    QCOMPARE(def.mould.profile[2].getDepth(), 0.065);
+    QCOMPARE(def.mould.profile[1].getDepth(), 0.085);
+    QCOMPARE(def.mould.profile[0].getDepth(), 0.035);
+    QCOMPARE(form.findChild<QLineEdit*>("txtMidDepth")->text(), QString("8.5"));
 }
 
 /** Checks that a sail is kept as is if the user does not change anything.
