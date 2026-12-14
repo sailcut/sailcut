@@ -16,6 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+#include <cmath>
 #include <cstdlib>
 #include <ctime>
 
@@ -24,6 +25,7 @@
 
 #include "geocpp/geocpp.h"
 #include "sailcpp/panel.h"
+#include "sailcpp/sailcalc.h"
 
 class tst_SailCpp : public QObject
 {
@@ -31,6 +33,8 @@ class tst_SailCpp : public QObject
 
 private slots:
     void testSide();
+    void testTriangle();
+    void testTriangle3d();
 };
 
 void tst_SailCpp::testSide()
@@ -55,6 +59,40 @@ void tst_SailCpp::testSide()
     side.push_back(CPoint3d(-1, -2, -3));
     QCOMPARE(side.left(), -1);
     QCOMPARE(side.bottom(), -2);
+}
+
+void tst_SailCpp::testTriangle()
+{
+    // Equilateral, then right-angled.
+    QCOMPARE(Atriangle(2000, 2000, 2000), M_PI / 3);
+    QCOMPARE(Atriangle(5000, 4000, 3000), M_PI / 2);
+    QCOMPARE(Atriangle(3000, 4000, 5000), std::atan2(3, 4));
+
+    // Flat.
+    QCOMPARE(Atriangle(3000, 1000, 2000), M_PI);
+    QCOMPARE(Atriangle(1000, 3000, 2000), 0.0);
+    QCOMPARE(Atriangle(1000, 2000, 3000), 0.0);
+
+    // Flat, with rounding errors.
+    QCOMPARE(Atriangle(1931.4299842200228, 1.1368683772161603e-13, 1931.4299842200232), 0.0);
+}
+
+void tst_SailCpp::testTriangle3d()
+{
+    // Right-angled, outside of the XY plane.
+    const CPoint3d p1(1000, 2000, 3000), p2(1000, 5000, 3000), p3(1000, 2000, 7000);
+    QCOMPARE(Atriangle3d(p1, p2, p3), M_PI / 2);
+    QCOMPARE(Atriangle3d(p2, p3, p1), std::atan2(4, 3));
+    QCOMPARE(Atriangle3d(p3, p1, p2), std::atan2(3, 4));
+
+    // Equilateral.
+    QCOMPARE(Atriangle3d(CPoint3d(1000, 0, 0), CPoint3d(0, 1000, 0), CPoint3d(0, 0, 1000)), M_PI / 3);
+
+    // Flat.
+    const CPoint3d start(0, 0, 0), middle(0, 0, 1000), end(0, 0, 3000);
+    QCOMPARE(Atriangle3d(middle, start, end), M_PI);
+    QCOMPARE(Atriangle3d(start, middle, end), 0.0);
+    QCOMPARE(Atriangle3d(end, start, middle), 0.0);
 }
 
 QTEST_MAIN(tst_SailCpp)
