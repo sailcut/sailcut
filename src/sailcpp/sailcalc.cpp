@@ -65,9 +65,9 @@ real RoundP( const real &x, const int &p )
 }
 
 
-/** Compute the angle of a 2D triangle from its 3 sides length
- *  a, b and c are the length of the sides of the triangle
- *  Return the angle in radian opposite to side a of the triangle
+/** Compute the angle of a 2D triangle from the length of its 3 sides.
+ *  a, b and c are the lengths of the sides of the triangle.
+ *  Return the angle in radians opposite to side a of the triangle.
  */
 real Atriangle( const real &a, real const &b, const real &c )
 {
@@ -76,8 +76,11 @@ real Atriangle( const real &a, real const &b, const real &c )
 
     if ( per <= EPS )
         AA = M_PI /3;
-    else if ( fabs(per-a) <= EPS )
+    else if ( per-a <= EPS )
         AA = M_PI;
+    else if ( per-b <= 0 || per-c <= 0 )
+        // Flat triangle, rounding errors can make the difference negative.
+        AA = 0;
     else
         AA = 2 * atan (sqrt ((per-b) * (per-c) / (per * (per-a)) ) ) ;
     //
@@ -86,33 +89,16 @@ real Atriangle( const real &a, real const &b, const real &c )
 
 
 /** Compute the angle of a 3D triangle.
- *  The triangle is defined by 3d points pta, ptb, ptc
- *  Return the angle AA in radian at point pta of the triangle
+ *  The triangle is defined by 3D points pta, ptb, ptc.
+ *  Return the angle in radians at point pta of the triangle.
  */
 real Atriangle3d ( const CPoint3d &pta, const CPoint3d &ptb, const CPoint3d &ptc )
 {
-    real AA=0, a=0, b=0, c=0, per=0;
+    const real a = (ptc - ptb).length();
+    const real b = (pta - ptc).length();
+    const real c = (ptb - pta).length();
 
-    a = sqrt( (ptc.x()-ptb.x()) * (ptc.x()-ptb.x())
-              +(ptc.y()-ptb.y()) * (ptc.y()-ptb.y())
-              +(ptc.z()-ptb.z()) * (ptc.z()-ptb.z()) );
-    b = sqrt( (pta.x()-ptc.x()) * (pta.x()-ptc.x())
-              +(pta.y()-ptc.y()) * (pta.y()-ptc.y())
-              +(pta.z()-ptc.z()) * (pta.z()-ptc.z()) );
-    c = sqrt( (ptb.x()-pta.x()) * (ptb.x()-pta.x())
-              +(ptb.y()-pta.y()) * (ptb.y()-pta.y())
-              +(ptb.z()-pta.z()) * (ptb.z()-pta.z()) );
-
-    per =(a + b + c)/2;
-
-    if ( per <= EPS )
-        AA = M_PI /3;
-    else if ( fabs(per-a) <= EPS )
-        AA = M_PI;
-    else
-        AA = 2 * atan (sqrt ((per-b) * (per-c) / (per * (per-a)) ) ) ;
-    //
-    return AA;
+    return Atriangle(a, b, c);
 }
 
 
