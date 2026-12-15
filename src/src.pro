@@ -185,6 +185,8 @@ mac {
         docs.commands = $$SAILCUT_SOURCE_TREE/doc/makedocs $$BUILD_DOC_PATH
         docs.files = $$BUILD_DOC_PATH
         docs.path = $$PREFIX/share/doc/sailcut
+        # Install the documentation even though it does not exist when qmake runs.
+        docs.CONFIG += no_check_exist
 
         # Make `distclean` remove the documentation, as qmake does not track its files.
         docs_clean.commands = $$QMAKE_DEL_TREE $$shell_quote($$BUILD_DOC_PATH)
