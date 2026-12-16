@@ -24,17 +24,15 @@
 
 #include "geocpp/geocpp.h"
 
-
 /** Outputs a CMatrix to a stream.
  */
-std::ostream& operator<< (std::ostream &o, const CMatrix &m)
+std::ostream &operator<<(std::ostream &o, const CMatrix &m)
 {
     o << "[";
-    for (size_t i = 0 ; i < m.rows() ; ++i)
-    {
+    for (size_t i = 0; i < m.rows(); ++i) {
         for (size_t j = 0; j < m.columns(); ++j)
             o << m(i, j);
-        if ( i != m.rows() - 1 )
+        if (i != m.rows() - 1)
             o << std::endl;
     }
     o << "]";
@@ -56,7 +54,6 @@ private slots:
     void testSubSpace();
     void testSubSpaceIntersectionPoint();
 };
-
 
 void tst_GeoCpp::testVector()
 {
@@ -88,7 +85,6 @@ void tst_GeoCpp::testVector()
     QCOMPARE(u3.z(), 456.0);
 }
 
-
 void tst_GeoCpp::testVectorFuzzyCompare()
 {
     // Rounding errors are ignored.
@@ -101,7 +97,6 @@ void tst_GeoCpp::testVectorFuzzyCompare()
     QVERIFY(!qFuzzyCompare(p, p - CVector3d(0, 1e-3, 0)));
     QVERIFY(!qFuzzyCompare(p, p + CVector3d(0, 0, 1e-3)));
 }
-
 
 void tst_GeoCpp::testVectorProducts()
 {
@@ -118,10 +113,10 @@ void tst_GeoCpp::testVectorProducts()
     QCOMPARE(CVector3d::dotProduct(CVector3d(1, 2, 3), CVector3d(5, 8, 9)), 48.0);
 
     QCOMPARE(CVector3d(3000, 4000, 12000).length(), 13000.0);
-    QVERIFY(qFuzzyCompare(CVector3d(3000, 4000, 12000).normalized(), CVector3d(3.0/13, 4.0/13, 12.0/13)));
+    QVERIFY(qFuzzyCompare(CVector3d(3000, 4000, 12000).normalized(),
+                          CVector3d(3.0 / 13, 4.0 / 13, 12.0 / 13)));
     QCOMPARE(CVector3d(0, 0, 0).normalized(), CVector3d(0, 0, 0));
 }
-
 
 void tst_GeoCpp::testMatrix4x4()
 {
@@ -137,9 +132,9 @@ void tst_GeoCpp::testMatrix4x4()
 
     // Rotation by a quarter turn around each axis.
     CMatrix4x4 rx, ry, rz;
-    rx.rotate(M_PI/2, CVector3d(1, 0, 0));
-    ry.rotate(M_PI/2, CVector3d(0, 1, 0));
-    rz.rotate(M_PI/2, CVector3d(0, 0, 1));
+    rx.rotate(M_PI / 2, CVector3d(1, 0, 0));
+    ry.rotate(M_PI / 2, CVector3d(0, 1, 0));
+    rz.rotate(M_PI / 2, CVector3d(0, 0, 1));
     QVERIFY(qFuzzyCompare(rx * p, CPoint3d(1000, -3000, 2000)));
     QVERIFY(qFuzzyCompare(ry * p, CPoint3d(3000, 2000, -1000)));
     QVERIFY(qFuzzyCompare(rz * p, CPoint3d(-2000, 1000, 3000)));
@@ -147,7 +142,7 @@ void tst_GeoCpp::testMatrix4x4()
     // The last operation is applied first.
     CMatrix4x4 around;
     around.translate(p);
-    around.rotate(M_PI/2, CVector3d(0, 0, 1));
+    around.rotate(M_PI / 2, CVector3d(0, 0, 1));
     around.translate(-p);
     QVERIFY(qFuzzyCompare(around * p, p));
     QVERIFY(qFuzzyCompare(around * CPoint3d(1500, 2000, 3000), CPoint3d(1000, 2500, 3000)));
@@ -155,10 +150,10 @@ void tst_GeoCpp::testMatrix4x4()
     // Rotation by an arbitrary angle, less accurate as matrices are
     // multiplied using single precision.
     CMatrix4x4 r30;
-    r30.rotate(M_PI/6, CVector3d(0, 0, 1));
-    QVERIFY((r30 * CPoint3d(10000, 0, 0) - CPoint3d(10000 * cos(M_PI/6), 5000, 0)).length() < 1e-2);
+    r30.rotate(M_PI / 6, CVector3d(0, 0, 1));
+    QVERIFY((r30 * CPoint3d(10000, 0, 0) - CPoint3d(10000 * cos(M_PI / 6), 5000, 0)).length()
+            < 1e-2);
 }
-
 
 void tst_GeoCpp::testRectExpandToRatio()
 {
@@ -181,7 +176,6 @@ void tst_GeoCpp::testRectExpandToRatio()
     QCOMPARE(CRect3d().expandToRatio(2).height(), 0.0);
 }
 
-
 void tst_GeoCpp::testRectJoin()
 {
     const CRect3d r1(CPoint3d(0, 0, 0), CPoint3d(10, 10, 10));
@@ -198,7 +192,6 @@ void tst_GeoCpp::testRectJoin()
     QCOMPARE(moved.min, CPoint3d(1, 2, 3));
     QCOMPARE(moved.max, CPoint3d(11, 12, 13));
 }
-
 
 void tst_GeoCpp::testRect()
 {
@@ -217,14 +210,15 @@ void tst_GeoCpp::testRect()
     QCOMPARE(r2.width(), 9.0);
 }
 
-
 void tst_GeoCpp::testSubSpace(void)
 {
-    const CSubSpace L3A = CSubSpace::line(CPoint3d(0,0,1), CVector3d(1,1,0));
-    const CSubSpace L3B = CSubSpace::line(CPoint3d(0,0,0), CVector3d(1,1,1));
-    const CSubSpace P3A = CSubSpace::plane(CPoint3d(2,3,7), CVector3d(1,0,5), CVector3d(0,1,0));
-    const CSubSpace P3B = CSubSpace::plane(CPoint3d(4,-5,1), CVector3d(-3,0,1), CVector3d(0,1,0));
-    const CPoint3d p3(2,2,2),q3(2,1,2),r3(4,5,7),s3(2,2,1);
+    const CSubSpace L3A = CSubSpace::line(CPoint3d(0, 0, 1), CVector3d(1, 1, 0));
+    const CSubSpace L3B = CSubSpace::line(CPoint3d(0, 0, 0), CVector3d(1, 1, 1));
+    const CSubSpace P3A =
+            CSubSpace::plane(CPoint3d(2, 3, 7), CVector3d(1, 0, 5), CVector3d(0, 1, 0));
+    const CSubSpace P3B =
+            CSubSpace::plane(CPoint3d(4, -5, 1), CVector3d(-3, 0, 1), CVector3d(0, 1, 0));
+    const CPoint3d p3(2, 2, 2), q3(2, 1, 2), r3(4, 5, 7), s3(2, 2, 1);
 
     CSubSpace h;
 
@@ -266,7 +260,6 @@ void tst_GeoCpp::testSubSpace(void)
     QCOMPARE(P3A.contains(h.getp()), true);
     QCOMPARE(L3A.contains(h.getp()), true);
 }
-
 
 void tst_GeoCpp::testSubSpaceIntersectionPoint()
 {

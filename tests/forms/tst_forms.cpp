@@ -85,7 +85,7 @@ static CSailDef jibDefinition()
  */
 static QColor textColor(const QDialog &dialog, const QString &field)
 {
-    return dialog.findChild<QLineEdit*>(field)->palette().color(QPalette::Text);
+    return dialog.findChild<QLineEdit *>(field)->palette().color(QPalette::Text);
 }
 
 /** Returns a list which contains all the dimensions between two of them.
@@ -148,13 +148,14 @@ void tst_Forms::testHullDefAdjusted()
     CHullDef def;
     CFormHullDef form(nullptr, &def);
     const QColor normal = textColor(form, "txt_BBW");
-    form.findChild<QLineEdit*>("txt_BaftW")->setText("3000");
-    form.findChild<QLineEdit*>("txt_DfwdHeight")->clear();
+    form.findChild<QLineEdit *>("txt_BaftW")->setText("3000");
+    form.findChild<QLineEdit *>("txt_DfwdHeight")->clear();
 
-    const HullAdjustments expected = { { BOTTOM_AFT_WIDTH, TOO_HIGH }, { DECK_FORWARD_HEIGHT, TOO_LOW } };
+    const HullAdjustments expected = { { BOTTOM_AFT_WIDTH, TOO_HIGH },
+                                       { DECK_FORWARD_HEIGHT, TOO_LOW } };
     QCOMPARE(form.check(), expected);
-    QCOMPARE(form.findChild<QLineEdit*>("txt_BaftW")->text(), QString("2500"));
-    QCOMPARE(form.findChild<QLineEdit*>("txt_DfwdHeight")->text(), QString("450"));
+    QCOMPARE(form.findChild<QLineEdit *>("txt_BaftW")->text(), QString("2500"));
+    QCOMPARE(form.findChild<QLineEdit *>("txt_DfwdHeight")->text(), QString("450"));
     QCOMPARE(textColor(form, "txt_BaftW"), QColor(Qt::red));
     QCOMPARE(textColor(form, "txt_DfwdHeight"), QColor(Qt::magenta));
     QCOMPARE(textColor(form, "txt_BBW"), normal);
@@ -171,7 +172,7 @@ void tst_Forms::testHullDefDeckAngle()
     CHullDef def;
     def.DSlopeA = 8;
     CFormHullDef form(nullptr, &def);
-    QSpinBox *field = form.findChild<QSpinBox*>("spinBox_DSlopeA");
+    QSpinBox *field = form.findChild<QSpinBox *>("spinBox_DSlopeA");
     QCOMPARE(field->value(), 8);
 
     field->setValue(15);
@@ -250,7 +251,7 @@ void tst_Forms::testPrintRoundPositions()
 void tst_Forms::testPrintWidth()
 {
     // Without fonts, characters are replaced by wide boxes which all have the same width.
-    const QFontMetrics metrics{QFont()};
+    const QFontMetrics metrics{ QFont() };
     if (metrics.horizontalAdvance("i") == metrics.horizontalAdvance("W"))
         QSKIP("This platform has no fonts to measure texts.");
 
@@ -261,8 +262,10 @@ void tst_Forms::testPrintWidth()
         const QDomElement element = nodes.at(i).toElement();
         QFont font(element.attribute("font-family"));
         font.setPixelSize(element.attribute("font-size").toInt());
-        const double right = element.attribute("x").toDouble() + QFontMetrics(font).horizontalAdvance(element.text());
-        QVERIFY2(right <= PAGE_SIZE.width(), qPrintable(QString("\"%1\" ends at %2").arg(element.text()).arg(right)));
+        const double right = element.attribute("x").toDouble()
+                + QFontMetrics(font).horizontalAdvance(element.text());
+        QVERIFY2(right <= PAGE_SIZE.width(),
+                 qPrintable(QString("\"%1\" ends at %2").arg(element.text()).arg(right)));
     }
 }
 
@@ -273,13 +276,15 @@ void tst_Forms::testRigDefAdjusted()
     CRigDef def;
     CFormRigDef form(nullptr, &def);
     const QColor normal = textColor(form, "txt_MH");
-    form.findChild<QLineEdit*>("txt_foreJ")->clear();
-    form.findChild<QLineEdit*>("txt_MC")->setText("900");
+    form.findChild<QLineEdit *>("txt_foreJ")->clear();
+    form.findChild<QLineEdit *>("txt_MC")->setText("900");
 
-    const RigAdjustments expected = { { RIG_FORETRIANGLE_BASE, TOO_LOW }, { MAST_CHORD, TOO_HIGH }, { MAST_WIDTH, TOO_LOW } };
+    const RigAdjustments expected = { { RIG_FORETRIANGLE_BASE, TOO_LOW },
+                                      { MAST_CHORD, TOO_HIGH },
+                                      { MAST_WIDTH, TOO_LOW } };
     QCOMPARE(form.check(), expected);
-    QCOMPARE(form.findChild<QLineEdit*>("txt_foreJ")->text(), QString("650"));
-    QCOMPARE(form.findChild<QLineEdit*>("txt_MC")->text(), QString("800"));
+    QCOMPARE(form.findChild<QLineEdit *>("txt_foreJ")->text(), QString("650"));
+    QCOMPARE(form.findChild<QLineEdit *>("txt_MC")->text(), QString("800"));
     QCOMPARE(textColor(form, "txt_foreJ"), QColor(Qt::magenta));
     QCOMPARE(textColor(form, "txt_MC"), QColor(Qt::red));
     QCOMPARE(textColor(form, "txt_MH"), normal);
@@ -296,17 +301,17 @@ void tst_Forms::testRigDefSpreaders()
     CRigDef def;
     def.SPNB = 2;
     CFormRigDef form(nullptr, &def);
-    QVERIFY(form.findChild<QLineEdit*>("txt_SPH2")->isEnabled());
-    QVERIFY(form.findChild<QLineEdit*>("txt_SPW2")->isEnabled());
-    QVERIFY(!form.findChild<QLineEdit*>("txt_SPH3")->isEnabled());
-    QVERIFY(!form.findChild<QLineEdit*>("txt_SPW3")->isEnabled());
+    QVERIFY(form.findChild<QLineEdit *>("txt_SPH2")->isEnabled());
+    QVERIFY(form.findChild<QLineEdit *>("txt_SPW2")->isEnabled());
+    QVERIFY(!form.findChild<QLineEdit *>("txt_SPH3")->isEnabled());
+    QVERIFY(!form.findChild<QLineEdit *>("txt_SPW3")->isEnabled());
 
-    QSpinBox *number = form.findChild<QSpinBox*>("spinBox_SPNB");
+    QSpinBox *number = form.findChild<QSpinBox *>("spinBox_SPNB");
     number->setValue(0);
-    QVERIFY(!form.findChild<QLineEdit*>("txt_SPH1")->isEnabled());
+    QVERIFY(!form.findChild<QLineEdit *>("txt_SPH1")->isEnabled());
     number->setValue(3);
-    QVERIFY(form.findChild<QLineEdit*>("txt_SPH1")->isEnabled());
-    QVERIFY(form.findChild<QLineEdit*>("txt_SPH3")->isEnabled());
+    QVERIFY(form.findChild<QLineEdit *>("txt_SPH1")->isEnabled());
+    QVERIFY(form.findChild<QLineEdit *>("txt_SPH3")->isEnabled());
 }
 
 /** Checks that a dimension can be typed one digit at a time.
@@ -315,7 +320,7 @@ void tst_Forms::testRigDefTyping()
 {
     CRigDef def;
     CFormRigDef form(nullptr, &def);
-    QLineEdit *field = form.findChild<QLineEdit*>("txt_foreI");
+    QLineEdit *field = form.findChild<QLineEdit *>("txt_foreI");
     field->selectAll();
     QTest::keyClicks(field, "5000");
     QCOMPARE(field->text(), QString("5000"));
@@ -333,7 +338,7 @@ void tst_Forms::testRigDefUnchanged()
     expected.SPH[1] = 3500;
     CRigDef def = expected;
     CFormRigDef form(nullptr, &def);
-    QCOMPARE(form.findChild<QLineEdit*>("txt_BAD")->text(), QString("600"));
+    QCOMPARE(form.findChild<QLineEdit *>("txt_BAD")->text(), QString("600"));
 
     QCOMPARE(form.check(), RigAdjustments());
     QCOMPARE(def.MRndPos, expected.MRndPos);
@@ -351,14 +356,14 @@ void tst_Forms::testSailDefAdjusted()
     CSailDef def;
     CFormSailDef form(nullptr, &def);
     const QColor normal = textColor(form, "txtLuffLen");
-    form.findChild<QLineEdit*>("txtTriangHoist")->setText("30000");
-    form.findChild<QLineEdit*>("txtTwistAngle")->setText("-5");
+    form.findChild<QLineEdit *>("txtTriangHoist")->setText("30000");
+    form.findChild<QLineEdit *>("txtTwistAngle")->setText("-5");
 
     const SailAdjustments expected = { { FORETRIANGLE_HOIST, TOO_HIGH }, { TWIST_ANGLE, TOO_LOW } };
     QCOMPARE(form.check(), expected);
     QCOMPARE(def.foreI, 28000.0);
     QCOMPARE(def.twistDeg, 0.0);
-    QCOMPARE(form.findChild<QLineEdit*>("txtTriangHoist")->text(), QString("28000"));
+    QCOMPARE(form.findChild<QLineEdit *>("txtTriangHoist")->text(), QString("28000"));
     QCOMPARE(textColor(form, "txtTriangHoist"), QColor(Qt::red));
     QCOMPARE(textColor(form, "txtTwistAngle"), QColor(Qt::magenta));
     QCOMPARE(textColor(form, "txtLuffLen"), normal);
@@ -374,12 +379,12 @@ void tst_Forms::testSailDefFractions()
 {
     CSailDef def;
     CFormSailDef form(nullptr, &def);
-    form.findChild<QLineEdit*>("txtDihedral")->setText("168.5");
-    form.findChild<QLineEdit*>("txtTwistAngle")->setText("18.5");
-    form.findChild<QLineEdit*>("txtSheetAngle")->setText("2.5");
-    form.findChild<QLineEdit*>("txtTopDepth")->setText("6.5");
-    form.findChild<QLineEdit*>("txtMidDepth")->setText("8.5");
-    form.findChild<QLineEdit*>("txtFootDepth")->setText("3.5");
+    form.findChild<QLineEdit *>("txtDihedral")->setText("168.5");
+    form.findChild<QLineEdit *>("txtTwistAngle")->setText("18.5");
+    form.findChild<QLineEdit *>("txtSheetAngle")->setText("2.5");
+    form.findChild<QLineEdit *>("txtTopDepth")->setText("6.5");
+    form.findChild<QLineEdit *>("txtMidDepth")->setText("8.5");
+    form.findChild<QLineEdit *>("txtFootDepth")->setText("3.5");
 
     QCOMPARE(form.check(), SailAdjustments());
     QCOMPARE(def.dihedralDeg, 168.5);
@@ -388,7 +393,7 @@ void tst_Forms::testSailDefFractions()
     QCOMPARE(def.mould.profile[2].getDepth(), 0.065);
     QCOMPARE(def.mould.profile[1].getDepth(), 0.085);
     QCOMPARE(def.mould.profile[0].getDepth(), 0.035);
-    QCOMPARE(form.findChild<QLineEdit*>("txtMidDepth")->text(), QString("8.5"));
+    QCOMPARE(form.findChild<QLineEdit *>("txtMidDepth")->text(), QString("8.5"));
 }
 
 /** Checks that the position of a jib is calculated, without changing the one of other sails.
@@ -397,10 +402,10 @@ void tst_Forms::testSailDefJib()
 {
     CSailDef def = jibDefinition();
     CFormSailDef form(nullptr, &def);
-    const QLineEdit *tackDistance = form.findChild<QLineEdit*>("txtTackDist");
-    const QLineEdit *rake = form.findChild<QLineEdit*>("txtRake");
-    const QLineEdit *gaffAngle = form.findChild<QLineEdit*>("txtGaffAngle");
-    const QLineEdit *gaffRound = form.findChild<QLineEdit*>("txtGaffRound");
+    const QLineEdit *tackDistance = form.findChild<QLineEdit *>("txtTackDist");
+    const QLineEdit *rake = form.findChild<QLineEdit *>("txtRake");
+    const QLineEdit *gaffAngle = form.findChild<QLineEdit *>("txtGaffAngle");
+    const QLineEdit *gaffRound = form.findChild<QLineEdit *>("txtGaffRound");
     for (const QLineEdit *field : { tackDistance, rake, gaffAngle, gaffRound })
         QVERIFY(!field->isEnabled());
     QCOMPARE(tackDistance->text(), QString("300"));
@@ -408,7 +413,7 @@ void tst_Forms::testSailDefJib()
     QCOMPARE(gaffAngle->text(), QString("43.1301"));
     QCOMPARE(gaffRound->text(), QString("0"));
 
-    form.findChild<QRadioButton*>("radioMainSail")->click();
+    form.findChild<QRadioButton *>("radioMainSail")->click();
     for (const QLineEdit *field : { tackDistance, rake, gaffAngle, gaffRound })
         QVERIFY(field->isEnabled());
     QCOMPARE(tackDistance->text(), QString("1972"));
@@ -417,12 +422,12 @@ void tst_Forms::testSailDefJib()
     QCOMPARE(gaffRound->text(), QString("150"));
 
     // Keep the other dimensions which were entered before selecting a jib.
-    form.findChild<QLineEdit*>("txtRake")->setText("200");
-    form.findChild<QLineEdit*>("txtTackHeight")->setText("200");
-    form.findChild<QRadioButton*>("radioJib")->click();
+    form.findChild<QLineEdit *>("txtRake")->setText("200");
+    form.findChild<QLineEdit *>("txtTackHeight")->setText("200");
+    form.findChild<QRadioButton *>("radioJib")->click();
     QCOMPARE(tackDistance->text(), QString("150"));
     QCOMPARE(rake->text(), QString("2400"));
-    form.findChild<QRadioButton*>("radioMainSail")->click();
+    form.findChild<QRadioButton *>("radioMainSail")->click();
     QCOMPARE(rake->text(), QString("200"));
     QCOMPARE(tackDistance->text(), QString("1972"));
 }
@@ -449,14 +454,16 @@ void tst_Forms::testWarnOutOfLimits()
 {
     QString message;
     const auto closeMessage = [&message] {
-        if (QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+        if (QMessageBox *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
             message = box->text();
             box->accept();
         }
     };
 
     QTimer::singleShot(0, closeMessage);
-    warnOutOfLimits(nullptr, CFormRigDef::dimensionNames({ { MAST_CHORD, TOO_HIGH }, { MAST_RAKE, TOO_LOW } }));
+    warnOutOfLimits(
+            nullptr,
+            CFormRigDef::dimensionNames({ { MAST_CHORD, TOO_HIGH }, { MAST_RAKE, TOO_LOW } }));
     QVERIFY(message.endsWith(": Mast chord, Mast rake."));
 
     message.clear();

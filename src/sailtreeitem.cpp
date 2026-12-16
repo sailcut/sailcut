@@ -112,7 +112,7 @@ CSailTreeItem *CSailTreeItem::parent()
 int CSailTreeItem::row() const
 {
     if (parentItem)
-        return parentItem->childItems.indexOf(const_cast<CSailTreeItem*>(this));
+        return parentItem->childItems.indexOf(const_cast<CSailTreeItem *>(this));
 
     return 0;
 }

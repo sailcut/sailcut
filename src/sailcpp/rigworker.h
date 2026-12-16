@@ -22,7 +22,6 @@
 #include "panelgroup.h"
 #include "rigdef.h"
 
-
 /** The CRigWorker class does all the rig-related calculations.
  *  It is used to create the rig from its definition.
  *
@@ -37,8 +36,7 @@ public:
     CPanelGroup makeRig() const;
 
     // point of mast center at given height
-    CPoint3d mastCenter( const real &h ) const;
-
+    CPoint3d mastCenter(const real &h) const;
 };
 
 #endif

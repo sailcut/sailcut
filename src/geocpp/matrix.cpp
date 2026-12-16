@@ -32,53 +32,48 @@
  *
  * @param n the dimension of the identity matrix.
  */
-CMatrix CMatrix::id(const size_t& n)
+CMatrix CMatrix::id(const size_t &n)
 {
-    CMatrix m = CMatrix(n,n);
+    CMatrix m = CMatrix(n, n);
     for (size_t i = 0; i < n; i++)
-        m(i,i) = 1;
+        m(i, i) = 1;
     return m;
 }
-
 
 /** Returns a random matrix of specified dimension.
  *
  * @param nrow number of rows for the matrix
  * @param ncol number of columns for the matrix
  */
-CMatrix CMatrix::rnd(const size_t& nrow, const size_t& ncol)
+CMatrix CMatrix::rnd(const size_t &nrow, const size_t &ncol)
 {
-    CMatrix m(nrow,ncol);
-    for (size_t i=0; i < nrow; i++)
-    {
-        for (size_t j=0; j < ncol; j++)
-        {
-            m(i,j) = (100 * real(rand()) / RAND_MAX)-50;
+    CMatrix m(nrow, ncol);
+    for (size_t i = 0; i < nrow; i++) {
+        for (size_t j = 0; j < ncol; j++) {
+            m(i, j) = (100 * real(rand()) / RAND_MAX) - 50;
         }
     }
     return m;
 }
-
 
 /** Return a rotation matrix about specified axis.
  *
  * @param axis the index (0,1,..) of the axis
  * @param angle rotation angle in radians
  */
-CMatrix CMatrix::rot3d(const size_t& axis, const real& angle)
+CMatrix CMatrix::rot3d(const size_t &axis, const real &angle)
 {
-    CMatrix m(3,3);
+    CMatrix m(3, 3);
 
     // build rotation matrix around x axis
-    m( axis, axis ) = 1;
-    m( (axis+1)%3, (axis+1)%3 ) = cos(angle);
-    m( (axis+2)%3, (axis+2)%3 ) = cos(angle);
-    m( (axis+1)%3, (axis+2)%3 ) = -sin(angle);
-    m( (axis+2)%3, (axis+1)%3 ) = sin(angle);
+    m(axis, axis) = 1;
+    m((axis + 1) % 3, (axis + 1) % 3) = cos(angle);
+    m((axis + 2) % 3, (axis + 2) % 3) = cos(angle);
+    m((axis + 1) % 3, (axis + 2) % 3) = -sin(angle);
+    m((axis + 2) % 3, (axis + 1) % 3) = sin(angle);
 
     return m;
 }
-
 
 /*******************************************************
 
@@ -97,10 +92,9 @@ std::vector<real> CMatrix::col(size_t index) const
 
     std::vector<real> ret(m_nrow);
     for (size_t i = 0; i < m_nrow; i++)
-        ret[i] = m_data[i*m_ncol + index];
+        ret[i] = m_data[i * m_ncol + index];
     return ret;
 }
-
 
 /** Extracts part of a CMatrix.
  *
@@ -109,13 +103,11 @@ std::vector<real> CMatrix::col(size_t index) const
  * @param nrz number of rows to extract
  * @param ncz number of columns to extract
  */
-CMatrix CMatrix::crop(const size_t& nr,
-                      const size_t& nc,
-                      const size_t& nrz,
-                      const size_t& ncz) const
+CMatrix CMatrix::crop(const size_t &nr, const size_t &nc, const size_t &nrz,
+                      const size_t &ncz) const
 {
-    CMatrix ret(nr,nc);
-    size_t nrm,ncm;
+    CMatrix ret(nr, nc);
+    size_t nrm, ncm;
     if (nr < (m_nrow - nrz))
         nrm = nr;
     else
@@ -126,12 +118,11 @@ CMatrix CMatrix::crop(const size_t& nr,
     else
         ncm = m_ncol - ncz;
 
-    for (size_t i=0; i < nrm; i++)
-        for (size_t j=0; j < ncm; j++)
-            ret(i,j) = (*this)(i,j+ncz);
+    for (size_t i = 0; i < nrm; i++)
+        for (size_t j = 0; j < ncm; j++)
+            ret(i, j) = (*this)(i, j + ncz);
     return ret;
 }
-
 
 /** Returns the determinant of a CMatrix. The matrix must be square!
  */
@@ -140,22 +131,20 @@ real CMatrix::determinant() const
     if (m_nrow != m_ncol)
         throw std::invalid_argument("CMatrix::det : matrix is not square!");
 
-    real ret=0;
+    real ret = 0;
     // if we have a scalar matrix return its only coefficient
     if (m_nrow == 1)
-        return (*this)(0,0);
+        return (*this)(0, 0);
 
     // develop relative to first row
-    for (size_t j=0; j < m_ncol; j++)
-    {
-        if (j%2)
-            ret -= (*this)(0,j) * dev(0,j).determinant();
+    for (size_t j = 0; j < m_ncol; j++) {
+        if (j % 2)
+            ret -= (*this)(0, j) * dev(0, j).determinant();
         else
-            ret += (*this)(0,j) * dev(0,j).determinant();
+            ret += (*this)(0, j) * dev(0, j).determinant();
     }
     return ret;
 }
-
 
 /** Returns a square Matrix with the specified  rows and lines removed.
  * The matrix must be square!
@@ -163,7 +152,7 @@ real CMatrix::determinant() const
  * @param i the index of the row to remove
  * @param j the index of the column to remove
  */
-CMatrix CMatrix::dev(const size_t& i, const size_t& j) const
+CMatrix CMatrix::dev(const size_t &i, const size_t &j) const
 {
     if ((i >= m_nrow) || (j >= m_ncol))
         throw std::range_error("CMatrix::dev : index out of bounds");
@@ -171,22 +160,18 @@ CMatrix CMatrix::dev(const size_t& i, const size_t& j) const
     if (m_nrow != m_ncol)
         throw std::invalid_argument("CMatrix::dev : matrix is not square!");
 
-    size_t dx=0,dy=0;
+    size_t dx = 0, dy = 0;
 
     if (empty())
         return CMatrix();
 
     CMatrix m(m_nrow - 1, m_ncol - 1);
-    for (size_t x=0; x < m_nrow; x++)
-    {
-        if (x!=i)
-        {
+    for (size_t x = 0; x < m_nrow; x++) {
+        if (x != i) {
             dy = 0;
-            for (size_t y=0; y < m_ncol; y++)
-            {
-                if (y!=j)
-                {
-                    m(dx,dy) =(*this)(x,y);
+            for (size_t y = 0; y < m_ncol; y++) {
+                if (y != j) {
+                    m(dx, dy) = (*this)(x, y);
                     dy++;
                 }
             }
@@ -196,17 +181,18 @@ CMatrix CMatrix::dev(const size_t& i, const size_t& j) const
     return m;
 }
 
-
 /** Diagonalises matrix by Gauss-Jordan method with full pivoting
  * optionally returns the inverse matrix.
  */
-CMatrix CMatrix::gaussjordan(bool *is_inv, CMatrix *inv, soltype_t * soltype, std::vector<real> *bb, CMatrix *tkern) const
+CMatrix CMatrix::gaussjordan(bool *is_inv, CMatrix *inv, soltype_t *soltype, std::vector<real> *bb,
+                             CMatrix *tkern) const
 {
     // check dimensions
     CMatrix b(m_nrow, 1);
     if (bb != NULL) {
         if (bb->size() != m_nrow)
-            throw std::invalid_argument("CMatrix::solve : matrix <=> right-hand side dimensions incompatible");
+            throw std::invalid_argument(
+                    "CMatrix::solve : matrix <=> right-hand side dimensions incompatible");
 
         for (size_t i = 0; i < m_nrow; ++i)
             b(i, 0) = (*bb)[i];
@@ -215,7 +201,7 @@ CMatrix CMatrix::gaussjordan(bool *is_inv, CMatrix *inv, soltype_t * soltype, st
     real p_value;
     real p_avalue, avalue;
     size_t p_i, p_j;
-    size_t i,j,k;
+    size_t i, j, k;
     size_t n;
     // copy over the matrix
     CMatrix m = *this;
@@ -232,24 +218,19 @@ CMatrix CMatrix::gaussjordan(bool *is_inv, CMatrix *inv, soltype_t * soltype, st
     else
         n = m_nrow;
 
-
     ////////////////////////////////
     //     DIAGONALISATION        //
     ////////////////////////////////
 
-    for (k=0; k < n; k++)
-    {
+    for (k = 0; k < n; k++) {
         // find pivot
         p_value = p_avalue = 0;
         p_i = p_j = 0;
-        for (i = k; i < m_nrow; i++)
-        {
-            for (j = k; j < m_ncol; j++)
-            {
-                avalue = fabs(m(i,j));
-                if (avalue > p_avalue)
-                {
-                    p_value = m(i,j);
+        for (i = k; i < m_nrow; i++) {
+            for (j = k; j < m_ncol; j++) {
+                avalue = fabs(m(i, j));
+                if (avalue > p_avalue) {
+                    p_value = m(i, j);
                     p_avalue = avalue;
                     p_i = i;
                     p_j = j;
@@ -257,80 +238,67 @@ CMatrix CMatrix::gaussjordan(bool *is_inv, CMatrix *inv, soltype_t * soltype, st
             }
         }
         // if pivot is smaller than epsillon we cannot continue diagonalisation
-        if ( p_avalue <= EPS )
+        if (p_avalue <= EPS)
             break;
 
         // exchange rows k and p_i
         // swapping
-        m.swap_row(k,p_i);
-        lops.swap_row(k,p_i);
+        m.swap_row(k, p_i);
+        lops.swap_row(k, p_i);
         //rswap.swap_row(k,p_i);
-        b.swap_row(k,p_i);
+        b.swap_row(k, p_i);
         // swapping cols k and p_j
-        m.swap_col(k,p_j);
-        cswap.swap_col(k,p_j);
+        m.swap_col(k, p_j);
+        cswap.swap_col(k, p_j);
         // modify rows
         t = CMatrix::id(m_nrow);
-        for (i =0; i < m_nrow; i++)
-        {
-            if ( i !=k )
-                t(i,k) = -m(i,k) / p_value;
+        for (i = 0; i < m_nrow; i++) {
+            if (i != k)
+                t(i, k) = -m(i, k) / p_value;
             else
-                t(k,k) =  1 / p_value;
+                t(k, k) = 1 / p_value;
         }
         m = t * m;
         b = t * b;
         lops = t * lops;
     }
 
-
     /////////////////////////////////////
     //  HANDLE REQUEST FOR INVERSION   //
     /////////////////////////////////////
 
-    if ((is_inv != NULL) && (inv != NULL))
-    {
-        if ((m_nrow == m_ncol)&&(m_ncol == k))
-        {
+    if ((is_inv != NULL) && (inv != NULL)) {
+        if ((m_nrow == m_ncol) && (m_ncol == k)) {
             // matrix is square and invertible
-            *inv = cswap*lops;
+            *inv = cswap * lops;
             *is_inv = true;
         }
     }
-
 
     /////////////////////////////////////
     //  HANDLE REQUEST FOR SOLUTION    //
     /////////////////////////////////////
 
-    if ((bb != NULL)&&(soltype != NULL))
-    {
+    if ((bb != NULL) && (soltype != NULL)) {
         *soltype = ONE;
         // The right-hand side contains distances.
         for (i = k; i < b.m_nrow; i++)
-            if (fabs(b(i,0)) > EPS_DISTANCE)
-            {
+            if (fabs(b(i, 0)) > EPS_DISTANCE) {
                 *soltype = NONE;
                 break;
             }
 
-        if (*soltype==NONE)
-        {
+        if (*soltype == NONE) {
             // incompatible system
             *bb = std::vector<real>(0);
-        }
-        else
-        {
+        } else {
             // system compatible one or infinity of solutions
-            *bb = (cswap * b.crop(m_ncol,1)).col(0);
-            if (m_ncol == k)
-            {
+            *bb = (cswap * b.crop(m_ncol, 1)).col(0);
+            if (m_ncol == k) {
                 // complete diagonalisation, one solution
-                *soltype=ONE;
-            }
-            else
-            {
-                *soltype=INF;
+                *soltype = ONE;
+            } else {
+                *soltype = INF;
             }
         }
     }
@@ -339,18 +307,14 @@ CMatrix CMatrix::gaussjordan(bool *is_inv, CMatrix *inv, soltype_t * soltype, st
     //  HANDLE REQUEST FOR KERNEL     //
     /////////////////////////////////////
 
-    if (tkern != NULL)
-    {
-        if (k < m_ncol)
-        {
-            CMatrix pk = - m.crop(m_ncol-k+1,m_ncol-k,0,k);
-            pk = pk.crop(m_ncol,m_ncol-k);
-            for (i=0; i + k < m_ncol; i++)
-                pk(i+k,i) = 1;
-            *tkern = cswap* pk;
-        }
-        else
-        {
+    if (tkern != NULL) {
+        if (k < m_ncol) {
+            CMatrix pk = -m.crop(m_ncol - k + 1, m_ncol - k, 0, k);
+            pk = pk.crop(m_ncol, m_ncol - k);
+            for (i = 0; i + k < m_ncol; i++)
+                pk(i + k, i) = 1;
+            *tkern = cswap * pk;
+        } else {
             // matrix is inversible
             *tkern = CMatrix();
         }
@@ -359,29 +323,26 @@ CMatrix CMatrix::gaussjordan(bool *is_inv, CMatrix *inv, soltype_t * soltype, st
     // clean matrix
     for (i = 0; i < m_nrow; i++)
         for (j = 0; j < m_ncol; j++)
-            if (fabs(m(i,j)) <= EPS)
-                m(i,j) = 0;
+            if (fabs(m(i, j)) <= EPS)
+                m(i, j) = 0;
 
-    return m.crop(k,m_ncol);
+    return m.crop(k, m_ncol);
 }
-
 
 /** Returns the kernel of the linear application.
  *  associated with the matrix.
  */
-CMatrix CMatrix::kern(const size_t& vsize) const
+CMatrix CMatrix::kern(const size_t &vsize) const
 {
-    if (empty())
-    {
+    if (empty()) {
         std::cout << "REQUEST FOR KER(o)" << std::endl;
         return CMatrix::id(vsize);
     }
 
     CMatrix ret;
-    gaussjordan(NULL,NULL,NULL,NULL,&ret);
+    gaussjordan(NULL, NULL, NULL, NULL, &ret);
     return ret;
 }
-
 
 /** Retrieves a row of the matrix in vector form.
  */
@@ -392,67 +353,61 @@ std::vector<real> CMatrix::row(size_t index) const
 
     std::vector<real> ret(m_ncol);
     for (size_t i = 0; i < m_ncol; i++)
-        ret[i] = m_data[index*m_ncol + i];
+        ret[i] = m_data[index * m_ncol + i];
     return ret;
 }
-
 
 /** Swaps two rows of a matrix.
  */
 void CMatrix::swap_row(size_t i1, size_t i2)
 {
-    if ((i1>=m_nrow)||(i2>=m_nrow))
+    if ((i1 >= m_nrow) || (i2 >= m_nrow))
         throw std::range_error("CMatrix:swap_row : index out of bounds");
 
-    if (i1==i2)
+    if (i1 == i2)
         return;
 
     real temp;
     size_t pos1 = i1 * m_ncol;
     size_t pos2 = i2 * m_ncol;
-    for (size_t j = 0; j < m_ncol; j++)
-    {
-        temp = m_data[pos1+j];
-        m_data[pos1+j] = m_data[pos2+j];
-        m_data[pos2+j] = temp;
+    for (size_t j = 0; j < m_ncol; j++) {
+        temp = m_data[pos1 + j];
+        m_data[pos1 + j] = m_data[pos2 + j];
+        m_data[pos2 + j] = temp;
     }
 }
-
 
 /** Swap two columns of a matrix.
  */
 void CMatrix::swap_col(size_t j1, size_t j2)
 {
-    if ((j1>=m_ncol)||(j2>=m_ncol))
+    if ((j1 >= m_ncol) || (j2 >= m_ncol))
         throw std::range_error("CMatrix:swap_col : index out of bounds");
 
-    if (j1==j2)
+    if (j1 == j2)
         return;
 
     real temp;
     size_t pos = 0;
-    for (size_t i = 0; i < m_nrow; i++)
-    {
-        temp = m_data[pos+j1];
-        m_data[pos+j1] = m_data[pos+j2];
-        m_data[pos+j2] = temp;
+    for (size_t i = 0; i < m_nrow; i++) {
+        temp = m_data[pos + j1];
+        m_data[pos + j1] = m_data[pos + j2];
+        m_data[pos + j2] = temp;
         pos += m_ncol;
     }
 }
-
 
 /** Transposes ('tilts') matrix
  */
 CMatrix CMatrix::transposed() const
 {
-    CMatrix ret(m_ncol,m_nrow);
+    CMatrix ret(m_ncol, m_nrow);
 
-    for (size_t i=0; i < m_ncol; i++)
-        for (size_t j=0; j< m_nrow; j++)
-            ret.m_data[i*ret.m_ncol + j] = m_data[j*m_ncol + i];
+    for (size_t i = 0; i < m_ncol; i++)
+        for (size_t j = 0; j < m_nrow; j++)
+            ret.m_data[i * ret.m_ncol + j] = m_data[j * m_ncol + i];
     return ret;
 }
-
 
 /*******************************************************
 
@@ -460,18 +415,16 @@ CMatrix CMatrix::transposed() const
 
 ********************************************************/
 
-
 /** Performs an assignment.
  */
-CMatrix & CMatrix::operator=(const CMatrix &m)
+CMatrix &CMatrix::operator=(const CMatrix &m)
 {
     if (&m == this)
         return *this;
 
-    if ( (m_nrow != m.m_nrow) || (m_ncol != m.m_ncol) )
-    {
+    if ((m_nrow != m.m_nrow) || (m_ncol != m.m_ncol)) {
         if (m_data)
-            delete [] m_data;
+            delete[] m_data;
 
         m_nrow = m.m_nrow;
         m_ncol = m.m_ncol;
@@ -488,22 +441,20 @@ CMatrix & CMatrix::operator=(const CMatrix &m)
     return *this;
 }
 
-
 /** Tests two matrices for equality.
  */
 bool CMatrix::operator==(const CMatrix &m) const
 {
-    if ( (m_nrow != m.m_nrow) || (m_ncol != m.m_ncol) )
+    if ((m_nrow != m.m_nrow) || (m_ncol != m.m_ncol))
         return false;
 
-    for (size_t i=0; i < m_nrow; i++)
-        for (size_t j=0; j < m_ncol; j++)
-            if ( (*this)(i,j) != m(i,j) )
+    for (size_t i = 0; i < m_nrow; i++)
+        for (size_t j = 0; j < m_ncol; j++)
+            if ((*this)(i, j) != m(i, j))
                 return false;
 
     return true;
 }
-
 
 /** Tests two matrices for non-equality.
  */
@@ -512,15 +463,14 @@ bool CMatrix::operator!=(const CMatrix &m) const
     return !(*this == m);
 }
 
-
 /** Return the opposite of a matrix.
  */
 CMatrix CMatrix::operator-() const
 {
-    CMatrix ret(m_nrow,m_ncol);
+    CMatrix ret(m_nrow, m_ncol);
 
     for (size_t pos = 0; pos < m_nrow * m_ncol; pos++)
-        ret.m_data[pos]  = - m_data[pos];
+        ret.m_data[pos] = -m_data[pos];
     return ret;
 }
 
@@ -534,9 +484,8 @@ CMatrix CMatrix::operator*(const CMatrix &m2) const
     CMatrix p(m_nrow, m2.m_ncol);
     size_t pos = 0;
     for (size_t i = 0; i < p.m_nrow; i++)
-        for (size_t j = 0; j < p.m_ncol; j++)
-        {
-            for (size_t k=0; k < m_ncol; k++)
+        for (size_t j = 0; j < p.m_ncol; j++) {
+            for (size_t k = 0; k < m_ncol; k++)
                 p.m_data[pos] += m2.m_data[m2.m_ncol * k + j] * m_data[m_ncol * i + k];
 
             pos++;
@@ -544,7 +493,6 @@ CMatrix CMatrix::operator*(const CMatrix &m2) const
 
     return p;
 }
-
 
 /** Multiplies a matrix by a vector.
  */
@@ -556,14 +504,11 @@ std::vector<real> CMatrix::operator*(const std::vector<real> &v) const
     // result is initialised to zero
     std::vector<real> p(m_nrow);
     size_t pos = 0;
-    for (size_t i = 0; i < m_nrow; i++)
-    {
-        for (size_t k=0; k < m_ncol; k++)
-        {
+    for (size_t i = 0; i < m_nrow; i++) {
+        for (size_t k = 0; k < m_ncol; k++) {
             p[i] += m_data[pos] * v[k];
             pos++;
         }
     }
     return p;
 }
-

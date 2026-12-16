@@ -26,13 +26,11 @@
 #include "sailcpp/panelgroup.h"
 #include "sailcpp/sailworker.h"
 
-
-double CPrinter::scaleToFit(QPaintDevice* device) const
+double CPrinter::scaleToFit(QPaintDevice *device) const
 {
     Q_UNUSED(device);
     return -1;
 }
-
 
 /** Print the current sail data sheet.
  *
@@ -43,18 +41,18 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
 {
     Q_UNUSED(scale);
 
-    QString text2=" ", text3=" ";
+    QString text2 = " ", text3 = " ";
     painter->setFontSize(fontsize, 1);
     painter->setPenColor(Qt::black);
     painter->printReset();
 
     // text of page header
     QString sailID = QString::fromStdString(saildef.sailID);
-    painter->printHeader(tr("Sailcut CAD data sheet") + (( sailID.length() > 0 ) ? " - " + sailID : " "));
+    painter->printHeader(tr("Sailcut CAD data sheet")
+                         + ((sailID.length() > 0) ? " - " + sailID : " "));
 
     // sail cut and type
-    switch (saildef.sailType )
-    {
+    switch (saildef.sailType) {
     case MAINSAIL:
         text2 = tr("Mainsail");
         break;
@@ -62,14 +60,13 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
         text2 = tr("Jib");
         break;
     case WING:
-        text2 = tr("Wing")+" @ " + QString::number(saildef.dihedralDeg) + tr("deg");
+        text2 = tr("Wing") + " @ " + QString::number(saildef.dihedralDeg) + tr("deg");
         break;
     }
     painter->printDataLine(tr("Sail type"), text2, " ");
 
     text3 = " ";
-    switch ( saildef.sailCut )
-    {
+    switch (saildef.sailCut) {
     case CROSS:
         text2 = tr("Cross Cut");
         break;
@@ -78,9 +75,9 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
         break;
     case RADIAL:
         text2 = tr("Radial Cut");
-        text3  = QString::number(saildef.nbSections) + " " + tr("sections") + ",   ";
-        text3  += QString::number(saildef.nbGores) + " " + tr("head gores") + ",   ";
-        text3  += QString::number(saildef.nbLuffGores) + " " + tr("luff gores") + ".";
+        text3 = QString::number(saildef.nbSections) + " " + tr("sections") + ",   ";
+        text3 += QString::number(saildef.nbGores) + " " + tr("head gores") + ",   ";
+        text3 += QString::number(saildef.nbLuffGores) + " " + tr("luff gores") + ".";
         break;
     case TWIST:
         text2 = tr("Twist Foot Cut");
@@ -144,25 +141,20 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
     // sail mould
     painter->printDataSection(tr("Sail mould"));
     painter->printDataLine("", tr("Luff factor"), tr("Depth"), tr("Leech factor"));
-    painter->printDataLine(
-        tr("Top profile"),
-        QString::number( saildef.mould.profile[2].getLuff() ),
-        QString::number( saildef.mould.profile[2].getDepth()*100 )+ "%",
-        QString::number( saildef.mould.profile[2].getLeech()*50));
+    painter->printDataLine(tr("Top profile"), QString::number(saildef.mould.profile[2].getLuff()),
+                           QString::number(saildef.mould.profile[2].getDepth() * 100) + "%",
+                           QString::number(saildef.mould.profile[2].getLeech() * 50));
 
-    painter->printDataLine(
-        tr("Mid profile at h = ") + QString::number( saildef.mould.vertpos ) + "%",
-        QString::number( saildef.mould.profile[1].getLuff() ),
-        QString::number( saildef.mould.profile[1].getDepth()*100 )+"%",
-        QString::number( saildef.mould.profile[1].getLeech()*50));
+    painter->printDataLine(tr("Mid profile at h = ") + QString::number(saildef.mould.vertpos) + "%",
+                           QString::number(saildef.mould.profile[1].getLuff()),
+                           QString::number(saildef.mould.profile[1].getDepth() * 100) + "%",
+                           QString::number(saildef.mould.profile[1].getLeech() * 50));
 
-    painter->printDataLine(
-        tr("Bottom profile"),
-        QString::number( saildef.mould.profile[0].getLuff() ),
-        QString::number( saildef.mould.profile[0].getDepth()*100 )+"%",
-        QString::number( saildef.mould.profile[0].getLeech()*50));
+    painter->printDataLine(tr("Bottom profile"),
+                           QString::number(saildef.mould.profile[0].getLuff()),
+                           QString::number(saildef.mould.profile[0].getDepth() * 100) + "%",
+                           QString::number(saildef.mould.profile[0].getLeech() * 50));
 }
-
 
 /** Print a developed sail panel by panel.
  *
@@ -174,7 +166,10 @@ void CSailDataPrinter::print(CTextPainter *painter, int, real scale, real fontsi
 void CSailDevelPrinter::print(CTextPainter *painter, int page, real scale, real fontsize) const
 {
     // set scale
-    CRect3d logicalRect = CRect3d(CPoint3d(0, 0, 0), CPoint3d(painter->device()->widthMM(), painter->device()->heightMM(), 0)) * (1/scale);
+    CRect3d logicalRect =
+            CRect3d(CPoint3d(0, 0, 0),
+                    CPoint3d(painter->device()->widthMM(), painter->device()->heightMM(), 0))
+            * (1 / scale);
 
     // center view
     logicalRect = logicalRect + (sail.boundingRect().center() - logicalRect.center());
@@ -195,18 +190,17 @@ void CSailDevelPrinter::print(CTextPainter *painter, int page, real scale, real 
     const QPen oldPen = painter->pen();
     painter->setPenColor(Qt::green);
     CRect3d rp = sail[page].boundingRect();
-    painter->drawCross(rp.min, painter->fontMetrics().height() );
-    painter->drawCoord(rp.min, M_PI );
+    painter->drawCross(rp.min, painter->fontMetrics().height());
+    painter->drawCoord(rp.min, M_PI);
     painter->setPen(oldPen);
 
     /* NOTE scale factor on preview screen is not same value as in spinbox
     *  However the correct value equal to spinbox value will be printed */
-    QString txt = tr("Scale")+" = %1";
+    QString txt = tr("Scale") + " = %1";
     txt = txt.arg(scale, 0, 'f', 3);
-    CPoint3d pt = logicalRect.center()+ CVector3d(0,1,0)*0.47*logicalRect.height();
+    CPoint3d pt = logicalRect.center() + CVector3d(0, 1, 0) * 0.47 * logicalRect.height();
     painter->drawTextCentered(pt, txt);
 }
-
 
 /** Print the drawing of a complete sail.
  *
@@ -217,7 +211,10 @@ void CSailDevelPrinter::print(CTextPainter *painter, int page, real scale, real 
 void CSailDrawingPrinter::print(CTextPainter *painter, int, real scale, real fontsize) const
 {
     // set scale
-    CRect3d logicalRect = CRect3d(CPoint3d(0, 0, 0), CPoint3d(painter->device()->widthMM(), painter->device()->heightMM(), 0)) * (1/scale);
+    CRect3d logicalRect =
+            CRect3d(CPoint3d(0, 0, 0),
+                    CPoint3d(painter->device()->widthMM(), painter->device()->heightMM(), 0))
+            * (1 / scale);
 
     // center view
     logicalRect = logicalRect + (sail.boundingRect().center() - logicalRect.center());
@@ -234,9 +231,9 @@ void CSailDrawingPrinter::print(CTextPainter *painter, int, real scale, real fon
 
     /* NOTE scale factor on preview screen is not same value as in spinbox
     *  However the correct value equal to spinbox value will be printed */
-    QString txt = tr("Scale")+" = %1";
+    QString txt = tr("Scale") + " = %1";
     txt = txt.arg(scale, 0, 'f', 3);
-    CPoint3d pt = logicalRect.center()+ CVector3d(0,1,0)*0.47*logicalRect.height();
+    CPoint3d pt = logicalRect.center() + CVector3d(0, 1, 0) * 0.47 * logicalRect.height();
     painter->drawTextCentered(pt, txt);
 }
 
@@ -244,7 +241,7 @@ void CSailDrawingPrinter::print(CTextPainter *painter, int, real scale, real fon
  *
  * @param device
  */
-double CSailDrawingPrinter::scaleToFit(QPaintDevice* device) const
+double CSailDrawingPrinter::scaleToFit(QPaintDevice *device) const
 {
     Q_ASSERT(device->widthMM() > 0 && device->heightMM() > 0);
     const real w = device->widthMM();

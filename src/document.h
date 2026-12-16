@@ -36,11 +36,16 @@ struct DocumentType
     QString extension;
 };
 
-const DocumentType boatDocument = { QT_TRANSLATE_NOOP("QObject", "Boat definitions"), QT_TRANSLATE_NOOP("CFormMain", "boat"), ".boatdef" };
-const DocumentType hullDocument = { QT_TRANSLATE_NOOP("QObject", "Hull definitions"), QT_TRANSLATE_NOOP("CFormMain", "hull"), ".hulldef" };
-const DocumentType panelsDocument = { QT_TRANSLATE_NOOP("QObject", "3D sails or hulls"), QT_TRANSLATE_NOOP("CFormMain", "panels"), ".panel3d" };
-const DocumentType rigDocument = { QT_TRANSLATE_NOOP("QObject", "Rig definitions"), QT_TRANSLATE_NOOP("CFormMain", "rig"), ".rigdef" };
-const DocumentType sailDocument = { QT_TRANSLATE_NOOP("QObject", "Sail definitions"), QT_TRANSLATE_NOOP("CFormMain", "sail"), ".saildef" };
+const DocumentType boatDocument = { QT_TRANSLATE_NOOP("QObject", "Boat definitions"),
+                                    QT_TRANSLATE_NOOP("CFormMain", "boat"), ".boatdef" };
+const DocumentType hullDocument = { QT_TRANSLATE_NOOP("QObject", "Hull definitions"),
+                                    QT_TRANSLATE_NOOP("CFormMain", "hull"), ".hulldef" };
+const DocumentType panelsDocument = { QT_TRANSLATE_NOOP("QObject", "3D sails or hulls"),
+                                      QT_TRANSLATE_NOOP("CFormMain", "panels"), ".panel3d" };
+const DocumentType rigDocument = { QT_TRANSLATE_NOOP("QObject", "Rig definitions"),
+                                   QT_TRANSLATE_NOOP("CFormMain", "rig"), ".rigdef" };
+const DocumentType sailDocument = { QT_TRANSLATE_NOOP("QObject", "Sail definitions"),
+                                    QT_TRANSLATE_NOOP("CFormMain", "sail"), ".saildef" };
 
 bool isDocument(const QString &filename, const DocumentType &type);
 void loadPanels(CBoatElement &element);

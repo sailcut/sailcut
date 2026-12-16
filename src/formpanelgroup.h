@@ -35,8 +35,7 @@ public:
     CFormPanelGroup(QWidget *parent = 0);
 
 protected:
-    DocumentType documentType() const
-    { return panelsDocument; };
+    DocumentType documentType() const { return panelsDocument; };
     void read(const QString &filename);
     void write(const QString &filename);
 
@@ -44,7 +43,7 @@ private slots:
     void languageChange();
 
 private:
-    void setDef(const CPanelGroup& newdef);
+    void setDef(const CPanelGroup &newdef);
     void setupMainWidget();
 
     CPanelGroup def;

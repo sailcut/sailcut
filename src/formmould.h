@@ -37,28 +37,26 @@ class CFormMould : public QDialog
     Q_OBJECT
 
 public:
-    CFormMould( QWidget* , CSailMould* );
+    CFormMould(QWidget *, CSailMould *);
 
 protected:
     /** the CSailMould */
     CSailMould *sailmould;
 
     /** OK button */
-    QPushButton* buttonOk;
+    QPushButton *buttonOk;
     /** Cancel button */
-    QPushButton* buttonCancel;
+    QPushButton *buttonCancel;
 
     /** the vertical repartition widget */
-    CWidgetProfileVert * widgetVert;
+    CWidgetProfileVert *widgetVert;
 
     /** the top CWidgetProfile */
-    CWidgetProfile * prfTop;
+    CWidgetProfile *prfTop;
     /** the middle CWidgetProfile */
-    CWidgetProfile * prfMiddle;
+    CWidgetProfile *prfMiddle;
     /** the bottom CWidgetProfile */
-    CWidgetProfile * prfBottom;
-
+    CWidgetProfile *prfBottom;
 };
-
 
 #endif // FORMMOULD_H

@@ -32,7 +32,6 @@ void exportSail(const CPanelGroup &sail, const QString &filename, const ExportFo
     writeFile(filename, format.encode(sail));
 }
 
-
 /** Exports a sail to one file per panel.
  *
  * @param sail the sail to export
@@ -49,19 +48,18 @@ void exportPanels(const CPanelGroup &sail, const QString &filename, const Export
         exportSail(CPanelGroup(sail[i]), filenames[i], format);
 }
 
-
 /** Returns the names of the files when exporting a sail to one file per panel.
  *
  * @param sail the sail to export
  * @param filename the file name from which the name of each file is derived
  * @param format the file format
  */
-QStringList panelFileNames(const CPanelGroup &sail, const QString &filename, const ExportFormat &format)
+QStringList panelFileNames(const CPanelGroup &sail, const QString &filename,
+                           const ExportFormat &format)
 {
     QString base = filename;
     QString ext = format.extension;
-    if (filename.endsWith(ext, Qt::CaseInsensitive))
-    {
+    if (filename.endsWith(ext, Qt::CaseInsensitive)) {
         // Keep the extension as the user typed it.
         ext = filename.right(ext.length());
         base.chop(ext.length());

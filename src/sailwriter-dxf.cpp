@@ -21,26 +21,26 @@
 #include <QString>
 #include <QStringList>
 
-#define DXF_ENTITY       0
-#define DXF_NAME         2
-#define DXF_LINE         6
-#define DXF_LAYER        8
-#define DXF_X            10
-#define DXF_Y            20
-#define DXF_Z            30
-#define DXF_COLOR        62
+#define DXF_ENTITY 0
+#define DXF_NAME 2
+#define DXF_LINE 6
+#define DXF_LAYER 8
+#define DXF_X 10
+#define DXF_Y 20
+#define DXF_Z 30
+#define DXF_COLOR 62
 #define DXF_HAS_VERTICES 66
-#define DXF_FLAG         70
-#define DXF_COMMENT      999
+#define DXF_FLAG 70
+#define DXF_COMMENT 999
 
-#define DXF_BLACK        "0"
-#define DXF_RED          "1"
-#define DXF_YELLOW       "2"
-#define DXF_GREEN        "3"
-#define DXF_CYAN         "4"
-#define DXF_BLUE         "5"
-#define DXF_MAGENTA      "6"
-#define DXF_WHITE        "7"
+#define DXF_BLACK "0"
+#define DXF_RED "1"
+#define DXF_YELLOW "2"
+#define DXF_GREEN "3"
+#define DXF_CYAN "4"
+#define DXF_BLUE "5"
+#define DXF_MAGENTA "6"
+#define DXF_WHITE "7"
 
 /***********************************
 
@@ -60,7 +60,6 @@ static void writeAtom(QByteArray &out, int code, const QString &content)
     out += QByteArray::number(code) + "\r\n" + content.toLatin1() + "\r\n";
 }
 
-
 /** Write a point.
  *
  * @param out the output
@@ -73,7 +72,6 @@ static void writePoint(QByteArray &out, const CPoint3d &p, int index)
     writeAtom(out, DXF_Y + index, QString::number(p.y()));
     writeAtom(out, DXF_Z + index, QString::number(p.z()));
 }
-
 
 /** Write a triangular face.
  *
@@ -93,7 +91,6 @@ static void writeFace(QByteArray &out, const CTriangle &triangle, unsigned int l
     writePoint(out, triangle[2], 3);
 }
 
-
 /** Write a 2D vertex.
  *
  * @param out the output
@@ -108,7 +105,6 @@ static void writeVertex(QByteArray &out, const CPoint3d &pt, unsigned int layer)
     writeAtom(out, DXF_Y, QString::number(pt.y()));
 }
 
-
 /** Write an outline as a closed 2D polyline.
  *
  * @param out the output
@@ -116,7 +112,8 @@ static void writeVertex(QByteArray &out, const CPoint3d &pt, unsigned int layer)
  * @param layer
  * @param color the color
  */
-static void writeOutline(QByteArray &out, const std::vector<CPoint3d> &points, unsigned int layer, const QString &color)
+static void writeOutline(QByteArray &out, const std::vector<CPoint3d> &points, unsigned int layer,
+                         const QString &color)
 {
     writeAtom(out, DXF_ENTITY, "POLYLINE");
     writeAtom(out, DXF_LAYER, QString::number(layer));
@@ -126,11 +123,9 @@ static void writeOutline(QByteArray &out, const std::vector<CPoint3d> &points, u
 
     CPoint3d last = points[0];
     writeVertex(out, last, layer);
-    for (const CPoint3d &point : points)
-    {
+    for (const CPoint3d &point : points) {
         // Skip repeated points.
-        if (CVector3d(point - last).length() > EPS_DISTANCE)
-        {
+        if (CVector3d(point - last).length() > EPS_DISTANCE) {
             writeVertex(out, point, layer);
             last = point;
         }
@@ -140,7 +135,6 @@ static void writeOutline(QByteArray &out, const std::vector<CPoint3d> &points, u
     writeVertex(out, points[0], layer);
     writeAtom(out, DXF_ENTITY, "SEQEND");
 }
-
 
 /** Write everything which comes before the panels.
  *
@@ -162,8 +156,7 @@ static void writeBegin(QByteArray &out, const QStringList &layerColors)
     writeAtom(out, DXF_ENTITY, "TABLE");
     writeAtom(out, DXF_NAME, "LAYER");
     writeAtom(out, DXF_FLAG, "6");
-    for (int i = 0; i < layerColors.size(); i++)
-    {
+    for (int i = 0; i < layerColors.size(); i++) {
         writeAtom(out, DXF_ENTITY, "LAYER");
         writeAtom(out, DXF_NAME, QString::number(i + 1));
         writeAtom(out, DXF_FLAG, "64");
@@ -178,7 +171,6 @@ static void writeBegin(QByteArray &out, const QStringList &layerColors)
     writeAtom(out, DXF_NAME, "ENTITIES");
 }
 
-
 /** Write everything which comes after the panels.
  *
  * @param out the output
@@ -188,7 +180,6 @@ static void writeEnd(QByteArray &out)
     writeAtom(out, DXF_ENTITY, "ENDSEC");
     writeAtom(out, DXF_ENTITY, "EOF");
 }
-
 
 /***********************************
 
@@ -208,7 +199,6 @@ static void writePanel2d(QByteArray &out, const CPanel &panel, unsigned int laye
     writeOutline(out, panel.cutOutline(), layer, DXF_RED);
 }
 
-
 /** Converts a developed sail to a 2D DXF document, with one panel per layer.
  *
  * @param sail the sail to convert
@@ -226,7 +216,6 @@ QByteArray toDxf2d(const CPanelGroup &sail)
     writeEnd(out);
     return out;
 }
-
 
 /***********************************
 

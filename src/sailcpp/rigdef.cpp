@@ -20,7 +20,6 @@
 
 #include "rigdef.h"
 
-
 /** Constructs a CRigDef object from the default rig parameters.
  *
  */
@@ -28,31 +27,31 @@ CRigDef::CRigDef()
 {
     // default values for member variables are set here
     rigID = "Test rig 1";
-    foreI  = 6500;    // height of fore triangle
-    foreJ  = 2000;    // base of fore triangle
-    MHeight = 8000;   // mast height
+    foreI = 6500; // height of fore triangle
+    foreJ = 2000; // base of fore triangle
+    MHeight = 8000; // mast height
     MChord = 140;
     MWidth = 70;
     MRakeM = 220;
     MRakeD = radiansToDegrees(atan2(MRakeM, MHeight));
-    MBase = foreJ - MRakeM * (foreI/MHeight);
+    MBase = foreJ - MRakeM * (foreI / MHeight);
     MRnd = 110;
     MRndPos = 50;
 
-    CSH = 7000;     // cap shroud height
+    CSH = 7000; // cap shroud height
     CSB = 500;
     LSB = 400;
-    SPNB = 3;       // number of spreaders
+    SPNB = 3; // number of spreaders
     SPH[0] = 0;
     SPW[0] = CSB;
     SPH[1] = 1800;
     SPW[1] = CSB;
     SPH[2] = 3600;
-    SPW[2] = CSB -50;
+    SPW[2] = CSB - 50;
     SPH[3] = 5400;
-    SPW[3] = CSB -200;
+    SPW[3] = CSB - 200;
 
-    BAD = 750;      // height of boom
+    BAD = 750; // height of boom
     //MStack = CVector3d(2100, 750 , 0);
     HAD = 7000;
     //MShead = CVector3d(2200, 7000, 0);
@@ -80,7 +79,8 @@ static void limitShrouds(RigAdjustments &adjustments, CRigDef &def)
     const real spreaders = def.SPNB;
 
     limit(adjustments, CAP_SHROUD_HEIGHT, def.CSH, 0.75 * def.foreI, def.MHeight);
-    limit(adjustments, LOWER_SHROUD_BASE, def.LSB, def.CSH / (10 * (1 + spreaders)), def.CSH / (2 + spreaders));
+    limit(adjustments, LOWER_SHROUD_BASE, def.LSB, def.CSH / (10 * (1 + spreaders)),
+          def.CSH / (2 + spreaders));
 
     // Without spreaders, there is a single shroud on each side.
     if (def.SPNB == 0)
@@ -90,10 +90,12 @@ static void limitShrouds(RigAdjustments &adjustments, CRigDef &def)
 
     def.SPH[0] = 0;
     if (def.SPNB >= 1)
-        limit(adjustments, SPREADER_HEIGHT_1, def.SPH[1], def.CSH / (2 + spreaders), def.CSH / (0.5 + spreaders));
+        limit(adjustments, SPREADER_HEIGHT_1, def.SPH[1], def.CSH / (2 + spreaders),
+              def.CSH / (0.5 + spreaders));
     if (def.SPNB >= 2) {
         const real above = def.CSH - def.SPH[1];
-        limit(adjustments, SPREADER_HEIGHT_2, def.SPH[2], def.SPH[1] + above / (1 + spreaders), def.SPH[1] + above / (spreaders - 0.5));
+        limit(adjustments, SPREADER_HEIGHT_2, def.SPH[2], def.SPH[1] + above / (1 + spreaders),
+              def.SPH[1] + above / (spreaders - 0.5));
     }
     if (def.SPNB >= 3) {
         const real above = def.CSH - def.SPH[2];

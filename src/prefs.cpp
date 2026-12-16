@@ -18,12 +18,7 @@
 
 #include "prefs.h"
 
-
 /**
  * Constructs a class holding the user's preferences.
  */
-CPrefs::CPrefs()
-    : mainWindowWidth(800)
-    , mainWindowHeight(600)
-{
-}
+CPrefs::CPrefs() : mainWindowWidth(800), mainWindowHeight(600) { }

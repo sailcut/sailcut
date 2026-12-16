@@ -37,12 +37,12 @@ bool confirmOverwrite(QWidget *parent, const QStringList &filenames)
     if (existing.isEmpty())
         return true;
 
-    const QString question = QObject::tr("Do you want to replace these files?") + "\n\n" + existing.join(", ");
+    const QString question =
+            QObject::tr("Do you want to replace these files?") + "\n\n" + existing.join(", ");
     const auto answer = QMessageBox::question(parent, QObject::tr("Save"), question,
                                               QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     return answer == QMessageBox::Yes;
 }
-
 
 /** Displays a dialog to choose the file to save to, and adds the extension
  *  if the user did not type it.
@@ -53,16 +53,18 @@ bool confirmOverwrite(QWidget *parent, const QStringList &filenames)
  * @param extension the file extension, including the dot
  * @return the name of the file, or a null string if the user cancelled
  */
-QString getSaveFileName(QWidget *parent, const QString &filename, const QString &description, const QString &extension)
+QString getSaveFileName(QWidget *parent, const QString &filename, const QString &description,
+                        const QString &extension)
 {
     const QString filter = description + " (*" + extension + ")";
-    const QString chosen = QFileDialog::getSaveFileName(parent, QObject::tr("Save"), filename, filter);
+    const QString chosen =
+            QFileDialog::getSaveFileName(parent, QObject::tr("Save"), filename, filter);
     if (chosen.isNull() || chosen.endsWith(extension, Qt::CaseInsensitive))
         return chosen;
 
     // The dialog does not know that we add the extension, so check for an existing file.
     const QString completed = chosen + extension;
-    if (!confirmOverwrite(parent, {completed}))
+    if (!confirmOverwrite(parent, { completed }))
         return QString();
     return completed;
 }

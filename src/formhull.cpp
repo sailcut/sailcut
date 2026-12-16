@@ -28,8 +28,7 @@
  *
  * @param parent the parent widget
  */
-CFormHull::CFormHull(QWidget *parent)
-    : CFormMain(parent)
+CFormHull::CFormHull(QWidget *parent) : CFormMain(parent)
 {
     // create menu bar
     setupMenuBar();
@@ -39,14 +38,12 @@ CFormHull::CFormHull(QWidget *parent)
     setCentralWidget(tabs);
 
     // set language
-    connect(qApp, SIGNAL(languageChanged()),
-            this, SLOT(languageChange()));
+    connect(qApp, SIGNAL(languageChanged()), this, SLOT(languageChange()));
     languageChange();
 
     // set initial definition
     setDef(def);
 }
-
 
 /**
  * Sets the strings of the subwidgets using the current
@@ -55,9 +52,8 @@ CFormHull::CFormHull(QWidget *parent)
 void CFormHull::languageChange()
 {
     updateTitle();
-    actionViewDef->setText( tr("&Dimensions") );
+    actionViewDef->setText(tr("&Dimensions"));
 }
-
 
 /**
  * Reads a hull from a file, and warns the user if its dimensions are out of limits.
@@ -73,24 +69,21 @@ void CFormHull::read(const QString &filename)
     warnOutOfLimits(this, CFormHullDef::dimensionNames(adjustDimensions(adjusted)));
 }
 
-
 void CFormHull::write(const QString &filename)
 {
     writeFile(filename, toXml(def));
 }
-
 
 /**
  * Replaces the current sail definition.
  *
  * @param newdef
  */
-void CFormHull::setDef(const CHullDef& newdef)
+void CFormHull::setDef(const CHullDef &newdef)
 {
     def = newdef;
     tabs->setObject(CHullWorker(def).makeHull());
 }
-
 
 /**
  * Creates the menu bar
@@ -99,10 +92,9 @@ void CFormHull::setupMenuBar()
 {
     // view actions
     actionViewDef = new QAction(this);
-    connect( actionViewDef, SIGNAL( triggered() ), this, SLOT( slotDef() ) );
+    connect(actionViewDef, SIGNAL(triggered()), this, SLOT(slotDef()));
     addViewAction(actionViewDef);
 }
-
 
 /**
  * Displays the sail CFormHullDef sail definition dialog.
@@ -111,10 +103,8 @@ void CFormHull::slotDef()
 {
     CHullDef defcopy = def;
 
-    if ( CFormHullDef(this, &defcopy).exec() )
-    {
+    if (CFormHullDef(this, &defcopy).exec()) {
         // we returned from the dialog with an 'OK',
         setDef(defcopy);
     }
 }
-

@@ -21,7 +21,6 @@
 
 #include "geocpp/vector.h"
 
-
 class CMatrix4x4
 {
 public:
@@ -33,31 +32,22 @@ public:
 private:
     real m[4][4];
 
-    CMatrix4x4& operator*=(const CMatrix4x4 &other);
+    CMatrix4x4 &operator*=(const CMatrix4x4 &other);
     friend CVector3d operator*(const CMatrix4x4 &matrix, const CVector3d &vector);
 };
 
-inline
-CVector3d operator*(const CMatrix4x4 &matrix, const CVector3d &vector)
+inline CVector3d operator*(const CMatrix4x4 &matrix, const CVector3d &vector)
 {
     real x, y, z, w;
 
-    x = vector.x() * matrix.m[0][0] +
-        vector.y() * matrix.m[1][0] +
-        vector.z() * matrix.m[2][0] +
-        matrix.m[3][0];
-    y = vector.x() * matrix.m[0][1] +
-        vector.y() * matrix.m[1][1] +
-        vector.z() * matrix.m[2][1] +
-        matrix.m[3][1];
-    z = vector.x() * matrix.m[0][2] +
-        vector.y() * matrix.m[1][2] +
-        vector.z() * matrix.m[2][2] +
-        matrix.m[3][2];
-    w = vector.x() * matrix.m[0][3] +
-        vector.y() * matrix.m[1][3] +
-        vector.z() * matrix.m[2][3] +
-        matrix.m[3][3];
+    x = vector.x() * matrix.m[0][0] + vector.y() * matrix.m[1][0] + vector.z() * matrix.m[2][0]
+            + matrix.m[3][0];
+    y = vector.x() * matrix.m[0][1] + vector.y() * matrix.m[1][1] + vector.z() * matrix.m[2][1]
+            + matrix.m[3][1];
+    z = vector.x() * matrix.m[0][2] + vector.y() * matrix.m[1][2] + vector.z() * matrix.m[2][2]
+            + matrix.m[3][2];
+    w = vector.x() * matrix.m[0][3] + vector.y() * matrix.m[1][3] + vector.z() * matrix.m[2][3]
+            + matrix.m[3][3];
 
     if (w == 1.0)
         return CVector3d(x, y, z);

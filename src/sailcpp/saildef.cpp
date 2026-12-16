@@ -22,7 +22,6 @@
 #include "sailcalc.h"
 #include "saildef.h"
 
-
 /**************************************************************************
 
                        construction / destruction
@@ -39,42 +38,42 @@ CSailDef::CSailDef()
     sailCut = CROSS;
     sailID = "Test sail 1";
 
-    LOA    = 7000;   // length of hull in millimetre
-    foreJ  = 2000;    // base of fore triangle
-    foreI  = 6500;    // height of fore triangle
+    LOA = 7000; // length of hull in millimetre
+    foreJ = 2000; // base of fore triangle
+    foreI = 6500; // height of fore triangle
 
-    tackX  = 1972;    // longitudinal distance of main sail tack from stem in millimetre
-    tackY  = 750;     // height of sail tack above stem in millimetre
-    luffL  = 6250;    // in millimetre
-    rake   = 161;     // in millimetre
-    gaffDeg= 45;     // in degree
-    gaffL  = 2500;   // in millimetre
-    leechL = 8220;   // in millimetre
-    footL  = 4100;   // in millimetre
+    tackX = 1972; // longitudinal distance of main sail tack from stem in millimetre
+    tackY = 750; // height of sail tack above stem in millimetre
+    luffL = 6250; // in millimetre
+    rake = 161; // in millimetre
+    gaffDeg = 45; // in degree
+    gaffL = 2500; // in millimetre
+    leechL = 8220; // in millimetre
+    footL = 4100; // in millimetre
 
-    luffR  = 67;     // in millimetre // NOTE: Positive value for mast bend Negative for headstay sag
-    luffRP = 50;      // in percent of luff length
-    gaffR  = 150;    // in millimetre
-    gaffRP = 50;     // in percent
-    leechR = -120;  // in millimetre // NOTE: Negative value for hollow leech
-    leechRP= 55;    // in percent
-    footR  = 150;   // in millimetre // NOTE: Positive value for foot roach
-    footRP = 50;    // in percent
+    luffR = 67; // in millimetre // NOTE: Positive value for mast bend Negative for headstay sag
+    luffRP = 50; // in percent of luff length
+    gaffR = 150; // in millimetre
+    gaffRP = 50; // in percent
+    leechR = -120; // in millimetre // NOTE: Negative value for hollow leech
+    leechRP = 55; // in percent
+    footR = 150; // in millimetre // NOTE: Positive value for foot roach
+    footRP = 50; // in percent
 
-    clothW = 900;        // in millimetre
-    seamW = 13;         // in millimetre
-    leechHemW = 40;  // in millimetre
+    clothW = 900; // in millimetre
+    seamW = 13; // in millimetre
+    leechHemW = 40; // in millimetre
     footHemW = 30;
-    hemsW = 10;        // in millimetre
+    hemsW = 10; // in millimetre
 
-    twistDeg = 18;      // in degree
+    twistDeg = 18; // in degree
     sheetDeg = 0;
 
-    dihedralDeg = 168;     // in degree
+    dihedralDeg = 168; // in degree
 
-    nbSections = 5;      // radial sections
-    nbGores = 5;         // radial gores
-    nbLuffGores = 2;   // luff gores
+    nbSections = 5; // radial sections
+    nbGores = 5; // radial gores
+    nbLuffGores = 2; // luff gores
 }
 
 /** Adjusts the dimensions of the boat and the position of the tack.
@@ -99,7 +98,8 @@ static void limitLeechAndFoot(SailAdjustments &adjustments, CSailDef &def, real 
 {
     const real mast = def.luffL + def.gaffL;
     limit(adjustments, LEECH_LENGTH, def.leechL, 0.5 * mast, mast + 0.5 * def.footL);
-    limit(adjustments, FOOT_LENGTH, def.footL, std::max(height - def.leechL, 0.1 * def.luffL), def.leechL);
+    limit(adjustments, FOOT_LENGTH, def.footL, std::max(height - def.leechL, 0.1 * def.luffL),
+          def.leechL);
 }
 
 /** Adjusts the sides of a main sail.
@@ -144,7 +144,8 @@ static void limitWing(SailAdjustments &adjustments, CSailDef &def)
     limit(adjustments, DIHEDRAL_ANGLE, def.dihedralDeg, 90, 180);
 
     // Keep the leech longer than the foot, and shorter than the luff plus half the foot.
-    const real maxFoot = std::min(def.luffL * def.luffL / (2 * std::max(def.rake, 1.0)), (def.luffL + 2 * def.rake) / 0.75);
+    const real maxFoot = std::min(def.luffL * def.luffL / (2 * std::max(def.rake, 1.0)),
+                                  (def.luffL + 2 * def.rake) / 0.75);
     limit(adjustments, FOOT_LENGTH, def.footL, 0.1 * def.luffL, maxFoot);
 
     // The gaff is horizontal.
@@ -200,7 +201,8 @@ SailAdjustments adjustDimensions(CSailDef &def)
         limitWing(adjustments, def);
         break;
     }
-    limit(adjustments, LEECH_ROUND, def.leechR, -std::min(def.leechL / 10, def.footL / 5), 0.3 * def.leechL);
+    limit(adjustments, LEECH_ROUND, def.leechR, -std::min(def.leechL / 10, def.footL / 5),
+          0.3 * def.leechL);
     limit(adjustments, FOOT_ROUND, def.footR, -def.footL / 5, def.footL / 5);
     def.footRP = 50;
     limitCloth(adjustments, def);

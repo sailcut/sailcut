@@ -41,7 +41,6 @@ public:
     CPoint3d origin;
 };
 
-
 /**
  * A boat definition, which consists of a collection of boat elements.
  *
@@ -55,4 +54,3 @@ public:
 };
 
 #endif
-

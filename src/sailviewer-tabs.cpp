@@ -26,18 +26,15 @@
  *
  * @param parent the parent widget
  */
-CSailViewerTabs::CSailViewerTabs(QWidget *parent)
-        : QTabWidget(parent)
+CSailViewerTabs::CSailViewerTabs(QWidget *parent) : QTabWidget(parent)
 {
     addViewer(new CSailViewerPanel(NULL, SHADED, true));
     addViewer(new CSailViewerPanel(NULL, WIREFRAME, true));
 
     // set language
-    connect(qApp, SIGNAL(languageChanged()),
-            this, SLOT(languageChange()));
+    connect(qApp, SIGNAL(languageChanged()), this, SLOT(languageChange()));
     languageChange();
 }
-
 
 /**
  * Adds a tab with a new sail viewer.
@@ -47,9 +44,8 @@ void CSailViewerTabs::addViewer(CSailViewerPanel *viewer)
     // add viewer
     panel.push_back(viewer);
     // add tab
-    addTab(viewer,"");
+    addTab(viewer, "");
 }
-
 
 /**
  * Sets the strings of the subwidgets using the current
@@ -61,7 +57,6 @@ void CSailViewerTabs::languageChange()
     setTabText(tabidx++, tr("shaded view"));
     setTabText(tabidx++, tr("wireframe view"));
 }
-
 
 /**
  * Change the displayed object.

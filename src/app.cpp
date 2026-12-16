@@ -39,17 +39,15 @@
  * @param argc
  * @param argv
  */
-CSailApp::CSailApp(int &argc, char** argv) :
-        QApplication(argc, argv)
+CSailApp::CSailApp(int &argc, char **argv) : QApplication(argc, argv)
 {
     // create and install translators
-    transApp = new QTranslator( this );
-    transQt = new QTranslator( this );
+    transApp = new QTranslator(this);
+    transQt = new QTranslator(this);
 
     // the file containing the user's preferences
     prefsfile = QDir::home().filePath(".sailcutrc");
 }
-
 
 /**
  * Creates a new boat and shows it in a new window.
@@ -60,7 +58,6 @@ void CSailApp::createBoat() const
     wnd->show();
 }
 
-
 /**
  * Creates a new hull and shows it in a new window.
  */
@@ -69,7 +66,6 @@ void CSailApp::createHull() const
     CFormMain *wnd = new CFormHull;
     wnd->show();
 }
-
 
 /**
  * Creates a new rig and shows it in a new window.
@@ -80,7 +76,6 @@ void CSailApp::createRig() const
     wnd->show();
 }
 
-
 /**
  * Creates a new sail and shows it in a new window.
  */
@@ -89,7 +84,6 @@ void CSailApp::createSail() const
     CFormMain *wnd = new CFormSail;
     wnd->show();
 }
-
 
 /**
  * Shows the Sailcut CAD Handbook.
@@ -106,7 +100,9 @@ void CSailApp::showHandbook() const
     // look for local documentation or fall back to online documentation
     QUrl url("https://www.sailcut.org/handbook/en/");
     for (int i = 0; i < locales.size(); i++) {
-        const QString handbook = appDir.absoluteFilePath(QString(SAILCUT_DOC_PATH) + QDir::separator() + locales.at(i) + QDir::separator() + "index.html");
+        const QString handbook =
+                appDir.absoluteFilePath(QString(SAILCUT_DOC_PATH) + QDir::separator()
+                                        + locales.at(i) + QDir::separator() + "index.html");
         if (QFile::exists(handbook)) {
             url = QUrl::fromLocalFile(handbook);
             break;
@@ -116,7 +112,6 @@ void CSailApp::showHandbook() const
     QDesktopServices::openUrl(url);
 }
 
-
 /**
  * Returns the preferred language.
  */
@@ -124,7 +119,6 @@ QString CSailApp::language() const
 {
     return prefs.language;
 }
-
 
 /**
  * Sets the preferred language.
@@ -138,7 +132,6 @@ void CSailApp::setLanguage(const QString &language)
     }
 }
 
-
 /**
  * Returns the preferred window size.
  */
@@ -146,7 +139,6 @@ QSize CSailApp::windowSize() const
 {
     return QSize(prefs.mainWindowWidth, prefs.mainWindowHeight);
 }
-
 
 /**
  * Sets the preferred window size.
@@ -160,7 +152,6 @@ void CSailApp::setWindowSize(const QSize &size)
     }
 }
 
-
 /**
  * Loads translation strings for a given language.
  */
@@ -170,7 +161,8 @@ void CSailApp::loadTranslation(const QString locale)
 
     // translation file for Qt
     removeTranslator(transQt);
-    if (transQt->load(QString("qt_") + locale, QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
+    if (transQt->load(QString("qt_") + locale,
+                      QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
         installTranslator(transQt);
     }
 
@@ -180,7 +172,6 @@ void CSailApp::loadTranslation(const QString locale)
         installTranslator(transApp);
     }
 }
-
 
 /**
  * Opens the specified file in a new window, and reports any error to the user.
@@ -215,7 +206,6 @@ bool CSailApp::open(const QString &filename)
     return true;
 }
 
-
 QStringList CSailApp::recentDocuments() const
 {
     QStringList documents;
@@ -223,7 +213,6 @@ QStringList CSailApp::recentDocuments() const
         documents.push_back(prefs.mruDocuments[i]);
     return documents;
 }
-
 
 /**
  * Puts an entry at the top of the Most Recently Used files.
@@ -243,7 +232,6 @@ void CSailApp::addRecentDocument(const QString &filename)
     emit recentDocumentsChanged();
 }
 
-
 /**
  * Removes an entry from the Most Recently Used files.
  *
@@ -259,14 +247,12 @@ void CSailApp::removeRecentDocument(const QString &filename)
     }
 }
 
-
 /**
  * Try to read the user's preferences
  */
 void CSailApp::readPrefs()
 {
-    try
-    {
+    try {
         if (QFile(prefsfile).exists()) {
             CPrefs newPrefs = ::readPrefs(prefsfile);
             setLanguage(newPrefs.language);
@@ -276,25 +262,19 @@ void CSailApp::readPrefs()
             }
             setWindowSize(QSize(newPrefs.mainWindowWidth, newPrefs.mainWindowHeight));
         }
-    }
-    catch (read_error const&)
-    {
+    } catch (read_error const &) {
         std::cout << "CSailApp::readPrefs : could not read preferences" << std::endl;
     }
 }
-
 
 /**
  * Try to write the user's preferences.
  */
 void CSailApp::writePrefs()
 {
-    try
-    {
+    try {
         writeFile(prefsfile, toXml(prefs));
-    }
-    catch (write_error const&)
-    {
+    } catch (write_error const &) {
         std::cout << "CSailApp::writePrefs : could not write preferences" << std::endl;
     }
 }

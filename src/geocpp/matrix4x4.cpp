@@ -20,7 +20,6 @@
 
 #include "geocpp/matrix4x4.h"
 
-
 CMatrix4x4::CMatrix4x4()
 {
     m[0][0] = 1.0f;
@@ -76,7 +75,7 @@ void CMatrix4x4::rotate(real angle, const CVector3d &vector)
     *this *= rot;
 }
 
-void CMatrix4x4::translate(const CVector3d& vector)
+void CMatrix4x4::translate(const CVector3d &vector)
 {
     const real vx = vector.x();
     const real vy = vector.y();
@@ -88,84 +87,52 @@ void CMatrix4x4::translate(const CVector3d& vector)
     m[3][3] += m[0][3] * vx + m[1][3] * vy + m[2][3] * vz;
 }
 
-CMatrix4x4& CMatrix4x4::operator*=(const CMatrix4x4& other)
+CMatrix4x4 &CMatrix4x4::operator*=(const CMatrix4x4 &other)
 {
     float m0, m1, m2;
-    m0 = m[0][0] * other.m[0][0]
-            + m[1][0] * other.m[0][1]
-            + m[2][0] * other.m[0][2]
+    m0 = m[0][0] * other.m[0][0] + m[1][0] * other.m[0][1] + m[2][0] * other.m[0][2]
             + m[3][0] * other.m[0][3];
-    m1 = m[0][0] * other.m[1][0]
-            + m[1][0] * other.m[1][1]
-            + m[2][0] * other.m[1][2]
+    m1 = m[0][0] * other.m[1][0] + m[1][0] * other.m[1][1] + m[2][0] * other.m[1][2]
             + m[3][0] * other.m[1][3];
-    m2 = m[0][0] * other.m[2][0]
-            + m[1][0] * other.m[2][1]
-            + m[2][0] * other.m[2][2]
+    m2 = m[0][0] * other.m[2][0] + m[1][0] * other.m[2][1] + m[2][0] * other.m[2][2]
             + m[3][0] * other.m[2][3];
-    m[3][0] = m[0][0] * other.m[3][0]
-            + m[1][0] * other.m[3][1]
-            + m[2][0] * other.m[3][2]
+    m[3][0] = m[0][0] * other.m[3][0] + m[1][0] * other.m[3][1] + m[2][0] * other.m[3][2]
             + m[3][0] * other.m[3][3];
     m[0][0] = m0;
     m[1][0] = m1;
     m[2][0] = m2;
 
-    m0 = m[0][1] * other.m[0][0]
-            + m[1][1] * other.m[0][1]
-            + m[2][1] * other.m[0][2]
+    m0 = m[0][1] * other.m[0][0] + m[1][1] * other.m[0][1] + m[2][1] * other.m[0][2]
             + m[3][1] * other.m[0][3];
-    m1 = m[0][1] * other.m[1][0]
-            + m[1][1] * other.m[1][1]
-            + m[2][1] * other.m[1][2]
+    m1 = m[0][1] * other.m[1][0] + m[1][1] * other.m[1][1] + m[2][1] * other.m[1][2]
             + m[3][1] * other.m[1][3];
-    m2 = m[0][1] * other.m[2][0]
-            + m[1][1] * other.m[2][1]
-            + m[2][1] * other.m[2][2]
+    m2 = m[0][1] * other.m[2][0] + m[1][1] * other.m[2][1] + m[2][1] * other.m[2][2]
             + m[3][1] * other.m[2][3];
-    m[3][1] = m[0][1] * other.m[3][0]
-            + m[1][1] * other.m[3][1]
-            + m[2][1] * other.m[3][2]
+    m[3][1] = m[0][1] * other.m[3][0] + m[1][1] * other.m[3][1] + m[2][1] * other.m[3][2]
             + m[3][1] * other.m[3][3];
     m[0][1] = m0;
     m[1][1] = m1;
     m[2][1] = m2;
 
-    m0 = m[0][2] * other.m[0][0]
-            + m[1][2] * other.m[0][1]
-            + m[2][2] * other.m[0][2]
+    m0 = m[0][2] * other.m[0][0] + m[1][2] * other.m[0][1] + m[2][2] * other.m[0][2]
             + m[3][2] * other.m[0][3];
-    m1 = m[0][2] * other.m[1][0]
-            + m[1][2] * other.m[1][1]
-            + m[2][2] * other.m[1][2]
+    m1 = m[0][2] * other.m[1][0] + m[1][2] * other.m[1][1] + m[2][2] * other.m[1][2]
             + m[3][2] * other.m[1][3];
-    m2 = m[0][2] * other.m[2][0]
-            + m[1][2] * other.m[2][1]
-            + m[2][2] * other.m[2][2]
+    m2 = m[0][2] * other.m[2][0] + m[1][2] * other.m[2][1] + m[2][2] * other.m[2][2]
             + m[3][2] * other.m[2][3];
-    m[3][2] = m[0][2] * other.m[3][0]
-            + m[1][2] * other.m[3][1]
-            + m[2][2] * other.m[3][2]
+    m[3][2] = m[0][2] * other.m[3][0] + m[1][2] * other.m[3][1] + m[2][2] * other.m[3][2]
             + m[3][2] * other.m[3][3];
     m[0][2] = m0;
     m[1][2] = m1;
     m[2][2] = m2;
 
-    m0 = m[0][3] * other.m[0][0]
-            + m[1][3] * other.m[0][1]
-            + m[2][3] * other.m[0][2]
+    m0 = m[0][3] * other.m[0][0] + m[1][3] * other.m[0][1] + m[2][3] * other.m[0][2]
             + m[3][3] * other.m[0][3];
-    m1 = m[0][3] * other.m[1][0]
-            + m[1][3] * other.m[1][1]
-            + m[2][3] * other.m[1][2]
+    m1 = m[0][3] * other.m[1][0] + m[1][3] * other.m[1][1] + m[2][3] * other.m[1][2]
             + m[3][3] * other.m[1][3];
-    m2 = m[0][3] * other.m[2][0]
-            + m[1][3] * other.m[2][1]
-            + m[2][3] * other.m[2][2]
+    m2 = m[0][3] * other.m[2][0] + m[1][3] * other.m[2][1] + m[2][3] * other.m[2][2]
             + m[3][3] * other.m[2][3];
-    m[3][3] = m[0][3] * other.m[3][0]
-            + m[1][3] * other.m[3][1]
-            + m[2][3] * other.m[3][2]
+    m[3][3] = m[0][3] * other.m[3][0] + m[1][3] * other.m[3][1] + m[2][3] * other.m[3][2]
             + m[3][3] * other.m[3][3];
     m[0][3] = m0;
     m[1][3] = m1;

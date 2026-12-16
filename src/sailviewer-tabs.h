@@ -38,7 +38,7 @@ private slots:
 
 public:
     /** the widgets of each view */
-    std::vector<CSailViewerPanel*> panel;
+    std::vector<CSailViewerPanel *> panel;
 };
 
 #endif

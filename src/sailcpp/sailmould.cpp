@@ -35,12 +35,11 @@
  * @param rLeech
  * @param rLuff
  */
-CProfile::CProfile( real rDepth, real rLeech, real rLuff)
-        : depth(rDepth), kleech(rLeech), kluff(rLuff)
+CProfile::CProfile(real rDepth, real rLeech, real rLuff)
+    : depth(rDepth), kleech(rLeech), kluff(rLuff)
 {
     calcMax();
 }
-
 
 /**************************************************************************
 
@@ -50,7 +49,7 @@ CProfile::CProfile( real rDepth, real rLeech, real rLuff)
 
 /** Compute the depth of the profile at a point located at dX along the chord
  */
-real CProfile::z( real dX ) const
+real CProfile::z(real dX) const
 {
     /*
        dX = abscissa 0 to 1 along the chord of the profile
@@ -67,28 +66,29 @@ real CProfile::z( real dX ) const
          kd is such that the value of z at dX=xmax (max depth) is equal to depth
     */
 
-    real a=1, b=0, c=0, kd=1, z=.1 ;
-    a = 1 + kluff/4 ;// specific to family of profile
-    b = a / ((kluff+2)*(kluff+1));
-    c = kleech/6 - b;
+    real a = 1, b = 0, c = 0, kd = 1, z = .1;
+    a = 1 + kluff / 4; // specific to family of profile
+    b = a / ((kluff + 2) * (kluff + 1));
+    c = kleech / 6 - b;
 
-    if (dX <= 0)  /* point is outside profile range */
+    if (dX <= 0) /* point is outside profile range */
         z = 0;
-    else if (dX >= 1)  /* point is outside profile range */
+    else if (dX >= 1) /* point is outside profile range */
         z = 0;
-    else
-    { /* point is inside profile range */
+    else { /* point is inside profile range */
         /* compute depth normalisation coefficient */
         kd = depth / zmax;
         /* compute real depth z at point dX */
-        z = kd * (-a*pow(1-dX,kluff+2)/((kluff+1)*(kluff+2)) - kleech/6 * pow(dX,3) + c * dX + b );
+        z = kd
+                * (-a * pow(1 - dX, kluff + 2) / ((kluff + 1) * (kluff + 2))
+                   - kleech / 6 * pow(dX, 3) + c * dX + b);
     }
     return z;
 }
 
 /** Compute the slope of the profile at a point located at dX along the chord
  */
-real CProfile::slope( real dX ) const
+real CProfile::slope(real dX) const
 {
     /*
        dX = abscissa 0 to 1 along the chord of the profile
@@ -105,28 +105,28 @@ real CProfile::slope( real dX ) const
          kd is such that the value of z at dX=xmax (max depth) is equal to depth
     */
 
-    real a=1, b=0, c=0, kd=1, dz=.1 , x=0;
-    a = 1 + kluff/4 ;// specific to family of profile
-    b = a / ((kluff+2)*(kluff+1));
-    c = kleech/6 - b;
+    real a = 1, b = 0, c = 0, kd = 1, dz = .1, x = 0;
+    a = 1 + kluff / 4; // specific to family of profile
+    b = a / ((kluff + 2) * (kluff + 1));
+    c = kleech / 6 - b;
     x = dX;
 
-    if (x <= 0)  /* point is outside profile range */
+    if (x <= 0) /* point is outside profile range */
         x = 0;
-    else if (x >= 1)  /* point is outside profile range */
+    else if (x >= 1) /* point is outside profile range */
         x = 1;
 
     /* compute depth normalisation coefficient */
     kd = depth / zmax;
     /* compute real slope dz at point dX */
-    dz = kd * ( a * pow(1-x,kluff+1) / (kluff+1) - kleech/2 * pow(x,2) + c );
+    dz = kd * (a * pow(1 - x, kluff + 1) / (kluff + 1) - kleech / 2 * pow(x, 2) + c);
 
     return dz;
 }
 
 /** Compute the camber of the profile at a point located at dX along the chord
  */
-real CProfile::camber( real dX ) const
+real CProfile::camber(real dX) const
 {
     /*
        dX = abscissa 0 to 1 along the chord of the profile
@@ -143,25 +143,25 @@ real CProfile::camber( real dX ) const
          kd is such that the value of z at dX=xmax (max depth) is equal to depth
     */
 
-    real a=1, b=0, c=0, kd=1, dz=.1 , d2z=.1, camb=.1, x=0;
-    a = 1 + kluff/4 ;// specific to family of profile
-    b = a / ((kluff+2)*(kluff+1));
-    c = kleech/6 - b;
+    real a = 1, b = 0, c = 0, kd = 1, dz = .1, d2z = .1, camb = .1, x = 0;
+    a = 1 + kluff / 4; // specific to family of profile
+    b = a / ((kluff + 2) * (kluff + 1));
+    c = kleech / 6 - b;
     x = dX;
 
-    if (x <= 0)  /* point is outside profile range */
+    if (x <= 0) /* point is outside profile range */
         x = 0;
-    else if (x >= 1)  /* point is outside profile range */
+    else if (x >= 1) /* point is outside profile range */
         x = 1;
 
     /* compute depth normalisation coefficient */
     kd = depth / zmax;
     /* compute real slope dz at point dX */
-    dz = kd * ( a * pow(1-x,kluff+1) / (kluff+1) - kleech/2 * pow(x,2) + c );
+    dz = kd * (a * pow(1 - x, kluff + 1) / (kluff + 1) - kleech / 2 * pow(x, 2) + c);
     /* compute real d2z at point dX */
-    d2z = kd * ( -a * pow(1-x,kluff) - kleech * x );
+    d2z = kd * (-a * pow(1 - x, kluff) - kleech * x);
     /* compute real camber at point dX */
-    camb = d2z / pow((1 + pow(dz,2)),1.5);
+    camb = d2z / pow((1 + pow(dz, 2)), 1.5);
 
     return camb;
 }
@@ -179,32 +179,28 @@ void CProfile::calcMax()
          b and c are such that z=0 for x=0 AND x=1
     */
 
-    real a=1, b=0, c=0;
-    a = 1 + kluff/4;
-    b = a / ((kluff+2)*(kluff+1));
-    c = kleech/6 - b;
+    real a = 1, b = 0, c = 0;
+    a = 1 + kluff / 4;
+    b = a / ((kluff + 2) * (kluff + 1));
+    c = kleech / 6 - b;
 
     /* scan from 16% point until slope become <= 0 */
-    real x=.16, dz=.1;
-    int n=16, step=8;
-    while ((dz>0) && (n<60))
-    {
-        x = real(n)/100;
-        dz = a*pow( 1-x, kluff+1)/(kluff+1) - kleech/2 * (x * x) + c;
-        while ((dz<=0) && (step>1))
-        {
+    real x = .16, dz = .1;
+    int n = 16, step = 8;
+    while ((dz > 0) && (n < 60)) {
+        x = real(n) / 100;
+        dz = a * pow(1 - x, kluff + 1) / (kluff + 1) - kleech / 2 * (x * x) + c;
+        while ((dz <= 0) && (step > 1)) {
             /* too big a step, go back halfway*/
             /* switch to fine stepping */
-            step = step/2;
-            if (step<2)
-            {
+            step = step / 2;
+            if (step < 2) {
                 step = 2;
             }
             n = n - step;
-            x = real(n)/100;
-            dz = a*pow( 1-x, kluff+1)/(kluff+1) - kleech/2 * (x * x) + c;
-            if (dz>0)
-            {
+            x = real(n) / 100;
+            dz = a * pow(1 - x, kluff + 1) / (kluff + 1) - kleech / 2 * (x * x) + c;
+            if (dz > 0) {
                 step = 1;
             }
         }
@@ -213,9 +209,9 @@ void CProfile::calcMax()
 
     // we store xmax and zmax
     xmax = x;
-    zmax = -a*pow(1-xmax,kluff+2)/ ((kluff+1)*(kluff+2)) - kleech/6 * pow(xmax,3) + c * xmax +b;
+    zmax = -a * pow(1 - xmax, kluff + 2) / ((kluff + 1) * (kluff + 2)) - kleech / 6 * pow(xmax, 3)
+            + c * xmax + b;
 }
-
 
 /**************************************************************************
                              CSailMould class
@@ -232,11 +228,10 @@ CSailMould::CSailMould()
 {
     vertpos = 40;
     profile.resize(3);
-    profile[0] = CProfile( 0.02, 0.00, 0 );
-    profile[1] = CProfile( 0.08, 0.04, 3 );
-    profile[2] = CProfile( 0.06, 0.03, 5 );
+    profile[0] = CProfile(0.02, 0.00, 0);
+    profile[1] = CProfile(0.08, 0.04, 3);
+    profile[2] = CProfile(0.06, 0.03, 5);
 }
-
 
 /**************************************************************************
 
@@ -246,9 +241,9 @@ CSailMould::CSailMould()
 
 /** Interpolate the depth and coefficients of the profile at height h
  */
-CProfile CSailMould::interpol ( const real h ) const
+CProfile CSailMould::interpol(const real h) const
 {
-    if ( profile.size() < 3)
+    if (profile.size() < 3)
         std::cout << "profile < 3 !!" << std::endl;
 
     CProfile p;
@@ -256,33 +251,34 @@ CProfile CSailMould::interpol ( const real h ) const
     real dpth = 0;
     real hr;
 
-    if ( h <= 0 )   // at or below lower profile
+    if (h <= 0) // at or below lower profile
     {
         /*p = profile[0];*/
         hr = h / pv;
-        dpth = profile[0].getDepth() + (profile[1].getDepth()-profile[0].getDepth()) * hr;
-        if ( dpth < 0 ) dpth = 0;
-        p = CProfile( dpth, profile[0].getLeech() , profile[0].getLuff() );
-    }
-    else if ( h < pv )   // below max depth
+        dpth = profile[0].getDepth() + (profile[1].getDepth() - profile[0].getDepth()) * hr;
+        if (dpth < 0)
+            dpth = 0;
+        p = CProfile(dpth, profile[0].getLeech(), profile[0].getLuff());
+    } else if (h < pv) // below max depth
     {
         hr = h / pv;
-        dpth = profile[0].getDepth() + (profile[1].getDepth()-profile[0].getDepth()) * (1-(1-hr)*(1-hr));
-        if ( dpth < 0 ) dpth = 0;
-        p = CProfile( dpth ,
-                      profile[0].getLeech() + (profile[1].getLeech()-profile[0].getLeech()) * hr,
-                      profile[0].getLuff()  + (profile[1].getLuff()-profile[0].getLuff()) * hr );
-    }
-    else if ( h < 1 )   // above max depth and below peak
+        dpth = profile[0].getDepth()
+                + (profile[1].getDepth() - profile[0].getDepth()) * (1 - (1 - hr) * (1 - hr));
+        if (dpth < 0)
+            dpth = 0;
+        p = CProfile(dpth,
+                     profile[0].getLeech() + (profile[1].getLeech() - profile[0].getLeech()) * hr,
+                     profile[0].getLuff() + (profile[1].getLuff() - profile[0].getLuff()) * hr);
+    } else if (h < 1) // above max depth and below peak
     {
-        hr = (h-pv) / (1-pv);
-        dpth = profile[1].getDepth() + (profile[2].getDepth()-profile[1].getDepth()) * hr*hr;
-        if ( dpth < 0 ) dpth = 0;
-        p = CProfile( dpth ,
-                      profile[1].getLeech() + (profile[2].getLeech()-profile[1].getLeech()) * hr,
-                      profile[1].getLuff()  + (profile[2].getLuff()-profile[1].getLuff()) * hr );
-    }
-    else  // peak and above
+        hr = (h - pv) / (1 - pv);
+        dpth = profile[1].getDepth() + (profile[2].getDepth() - profile[1].getDepth()) * hr * hr;
+        if (dpth < 0)
+            dpth = 0;
+        p = CProfile(dpth,
+                     profile[1].getLeech() + (profile[2].getLeech() - profile[1].getLeech()) * hr,
+                     profile[1].getLuff() + (profile[2].getLuff() - profile[1].getLuff()) * hr);
+    } else // peak and above
     {
         p = profile[2];
     }

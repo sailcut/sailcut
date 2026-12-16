@@ -41,12 +41,12 @@ public:
     CLabelProfile(QWidget *, CProfile *);
 
 protected:
-    void paintEvent( QPaintEvent *);
-    void resizeEvent( QResizeEvent * );
+    void paintEvent(QPaintEvent *);
+    void resizeEvent(QResizeEvent *);
 
 private:
     /** the CProfile we are displaying */
-    CProfile* profile;
+    CProfile *profile;
 
     /** the logical viewport rectangle */
     CRect3d lRect;
@@ -54,7 +54,6 @@ private:
     /** Has the area been resized since last redraw */
     bool wasResized;
 };
-
 
 /**************************************************************************
 
@@ -73,7 +72,7 @@ class CWidgetProfile : public QWidget
     Q_OBJECT
 
 public:
-    CWidgetProfile( QWidget*, CProfile*, QString, CWidgetProfileVert* );
+    CWidgetProfile(QWidget *, CProfile *, QString, CWidgetProfileVert *);
 
 protected slots:
     void slotChanged();
@@ -84,42 +83,42 @@ private slots:
     // member variables
 public:
     /** label for luff */
-    QLabel* lblLuff;
+    QLabel *lblLuff;
     /** label for depth */
-    QLabel* lblDepth;
+    QLabel *lblDepth;
     /** label for percent */
-    QLabel* lblPercent;
+    QLabel *lblPercent;
     /** label for leech */
-    QLabel* lblLeech;
+    QLabel *lblLeech;
 
     /** label for Luff slope value */
-    QLabel* lblLuffSlopeValue;
+    QLabel *lblLuffSlopeValue;
     /** label for Luff slope 'degrees' */
-    QLabel* lblLuffSlopeDegrees;
+    QLabel *lblLuffSlopeDegrees;
     /** label for max depth position */
-    QLabel* lblMaxPosValue;
+    QLabel *lblMaxPosValue;
     /** Label for the chord, after the position of the maximum depth. */
-    QLabel* lblMaxPosChord;
+    QLabel *lblMaxPosChord;
     /** label for leech slope value */
-    QLabel* lblLeechSlopeValue;
+    QLabel *lblLeechSlopeValue;
     /** label for leech slope 'degrees' */
-    QLabel* lblLeechSlopeDegrees;
+    QLabel *lblLeechSlopeDegrees;
 
     /** spinbox for luff */
-    QSpinBox* spinLuff;
+    QSpinBox *spinLuff;
     /** spinbox for depth */
-    QSpinBox* spinDepth;
+    QSpinBox *spinDepth;
     /** spinbox for leech */
-    QSpinBox* spinLeech;
+    QSpinBox *spinLeech;
 
 protected:
     /** drawing area for the profile */
-    CLabelProfile* lblDraw;
+    CLabelProfile *lblDraw;
     /** widget for the vertical repartition */
     CWidgetProfileVert *widgetVert;
 
     /** the profile we are displaying */
-    CProfile* profile;
+    CProfile *profile;
     /** active flag to disable slotChanged */
     bool active;
 };

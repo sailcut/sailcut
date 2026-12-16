@@ -29,8 +29,7 @@
  *
  * @param parent the parent widget
  */
-CFormRig::CFormRig(QWidget *parent)
-    : CFormMain(parent)
+CFormRig::CFormRig(QWidget *parent) : CFormMain(parent)
 {
     // create menu bar
     setupMenuBar();
@@ -40,14 +39,12 @@ CFormRig::CFormRig(QWidget *parent)
     setCentralWidget(tabs);
 
     // set language
-    connect(qApp, SIGNAL(languageChanged()),
-            this, SLOT(languageChange()));
+    connect(qApp, SIGNAL(languageChanged()), this, SLOT(languageChange()));
     languageChange();
 
     // set initial definition
     setDef(def);
 }
-
 
 /**
  * Sets the strings of the subwidgets using the current
@@ -56,9 +53,8 @@ CFormRig::CFormRig(QWidget *parent)
 void CFormRig::languageChange()
 {
     updateTitle();
-    actionViewDef->setText( tr("&Dimensions") );
+    actionViewDef->setText(tr("&Dimensions"));
 }
-
 
 /**
  * Reads a rig from a file, and warns the user if its dimensions are out of limits.
@@ -74,24 +70,21 @@ void CFormRig::read(const QString &filename)
     warnOutOfLimits(this, CFormRigDef::dimensionNames(adjustDimensions(adjusted)));
 }
 
-
 void CFormRig::write(const QString &filename)
 {
     writeFile(filename, toXml(def));
 }
-
 
 /**
  * Replaces the current sail definition.
  *
  * @param newdef
  */
-void CFormRig::setDef(const CRigDef& newdef)
+void CFormRig::setDef(const CRigDef &newdef)
 {
     def = newdef;
     tabs->setObject(CRigWorker(def).makeRig());
 }
-
 
 /**
  * Creates the menu bar
@@ -100,10 +93,9 @@ void CFormRig::setupMenuBar()
 {
     // view actions
     actionViewDef = new QAction(this);
-    connect( actionViewDef, SIGNAL( triggered() ), this, SLOT( slotDef() ) );
+    connect(actionViewDef, SIGNAL(triggered()), this, SLOT(slotDef()));
     addViewAction(actionViewDef);
 }
-
 
 /**
  * Displays the CFormRigDef rig definition dialog.
@@ -112,10 +104,8 @@ void CFormRig::slotDef()
 {
     CRigDef defcopy = def;
 
-    if ( CFormRigDef(this, &defcopy).exec() )
-    {
+    if (CFormRigDef(this, &defcopy).exec()) {
         // we returned from the dialog with an 'OK',
         setDef(defcopy);
     }
 }
-

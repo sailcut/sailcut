@@ -27,7 +27,7 @@
 
 enum enumAxis { XAXIS, YAXIS, ZAXIS };
 enum enumPointType { LUFF, FOOT, LEECH, GAFF };
-enum enumDevelopAlign {ALIGN_TOP,ALIGN_BOTTOM };
+enum enumDevelopAlign { ALIGN_TOP, ALIGN_BOTTOM };
 
 class panel_error : public std::runtime_error
 {
@@ -49,7 +49,7 @@ class CPanelLabel
 {
 public:
     CPanelLabel();
-    CPanelLabel( const CPanelLabel& );
+    CPanelLabel(const CPanelLabel &);
 
     /** label name of the panel */
     std::string name;
@@ -69,11 +69,10 @@ public:
     CPanelLabel transformed(const CMatrix4x4 &m) const;
 
     /** operator to copy a label */
-    CPanelLabel& operator=( const CPanelLabel &);
+    CPanelLabel &operator=(const CPanelLabel &);
 
-    friend std::ostream& operator<< (std::ostream &, const CPanelLabel &);
+    friend std::ostream &operator<<(std::ostream &, const CPanelLabel &);
 };
-
 
 /*****************************************************************************
 
@@ -88,11 +87,11 @@ public:
 class CSide : public std::vector<CPoint3d>
 {
 public:
-    CSide( unsigned int = 1 );
+    CSide(unsigned int = 1);
 
 public:
-    void fill( const CPoint3d &, const CPoint3d & );
-    void fill( const CPoint3d &, const CPoint3d &, const CPoint3d & );
+    void fill(const CPoint3d &, const CPoint3d &);
+    void fill(const CPoint3d &, const CPoint3d &, const CPoint3d &);
 
     real bottom() const;
     real left() const;
@@ -100,9 +99,8 @@ public:
     CSide transformed(const CMatrix4x4 &m) const;
 
     // operators
-    friend std::ostream& operator<< (std::ostream &, const CSide &);
+    friend std::ostream &operator<<(std::ostream &, const CSide &);
 };
-
 
 /** This class describes a seam of a sail.
  *
@@ -112,19 +110,15 @@ class CSeam : public CSide
 {
 public:
     /** Constructor */
-    CSeam( unsigned int i = 1 ) : CSide( i )
-    {}
-    ;
+    CSeam(unsigned int i = 1) : CSide(i) { };
     /** type of the left point */
     enumPointType leftPoint;
     /** type of the right point */
     enumPointType rightPoint;
 };
 
-
 /** The three corners of a triangle. */
 typedef std::array<CPoint3d, 3> CTriangle;
-
 
 /*****************************************************************************
 
@@ -144,7 +138,7 @@ class CPanel
 {
 public:
     CPanel();
-    CPanel( const CPanel &p );
+    CPanel(const CPanel &p);
 
     /** panel's label */
     CPanelLabel label;
@@ -174,27 +168,28 @@ public:
     CRect3d boundingRect() const;
     CPoint3d centroid() const; // centroid of a panel
     std::vector<CPoint3d> cutOutline() const;
-    void addHems( const real &, const real &, const real &, const real &);
-    void add6Hems( const real &, const real &, const real &, const real &, const real &, const real & );
+    void addHems(const real &, const real &, const real &, const real &);
+    void add6Hems(const real &, const real &, const real &, const real &, const real &,
+                  const real &);
 
     CPanel develop(enumDevelopAlign align) const;
 
     std::vector<CPoint3d> outline() const;
-    void placeLabel();   //  place a label at the center of a panel
+    void placeLabel(); //  place a label at the center of a panel
     void reframe();
     CPanel rotated(const CPoint3d &, real angle, enumAxis axis) const;
     CPanel transformed(const CMatrix4x4 &m) const;
     std::vector<CTriangle> triangles() const;
-    CPanel operator+ (const CVector3d &) const;
-    CPanel& operator= (const CPanel &);
+    CPanel operator+(const CVector3d &) const;
+    CPanel &operator=(const CPanel &);
 
-    friend std::ostream& operator<< (std::ostream &, const CPanel &);
+    friend std::ostream &operator<<(std::ostream &, const CPanel &);
 };
 
 // global functions
-std::ostream& operator<< (std::ostream &, const CPanel &);
-std::ostream& operator<< (std::ostream &, const CSide &);
-std::ostream& operator<< (std::ostream &, const CPanelLabel &);
+std::ostream &operator<<(std::ostream &, const CPanel &);
+std::ostream &operator<<(std::ostream &, const CSide &);
+std::ostream &operator<<(std::ostream &, const CPanelLabel &);
 
 std::vector<CVector3d> cornerNormals(const std::vector<CTriangle> &triangles);
 CVector3d rotateNormalized(real angle, const CVector3d &v);

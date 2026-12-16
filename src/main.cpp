@@ -29,11 +29,11 @@
  * Sailcut CAD's main routine.
  * it calls CFormmain
  */
-int main( int argc, char* argv[] )
+int main(int argc, char *argv[])
 {
     int retCode;
 
-    CSailApp app( argc, argv );
+    CSailApp app(argc, argv);
     app.readPrefs();
 
     // Open the requested file if possible, otherwise start with a new sail.
@@ -46,4 +46,3 @@ int main( int argc, char* argv[] )
 
     return retCode;
 }
-

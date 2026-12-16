@@ -25,7 +25,6 @@
 #include "sailcpp/panelgroup.h"
 #include "sailpainter.h"
 
-
 /** This is the base class used for printing.
  */
 class CPrinter : public QObject
@@ -43,9 +42,8 @@ public:
     *
     * @param device
     */
-    virtual double scaleToFit(QPaintDevice* device) const;
+    virtual double scaleToFit(QPaintDevice *device) const;
 };
-
 
 /** A class for printing sail data.
  *
@@ -60,18 +58,14 @@ public:
      *
      * @param obj the sail definition to print
      */
-    CSailDataPrinter(const CSailDef &obj) : saildef(obj) {};
-    int pages() const
-    {
-        return 1;
-    };
+    CSailDataPrinter(const CSailDef &obj) : saildef(obj) { };
+    int pages() const { return 1; };
     void print(CTextPainter *painter, int, real size, real fontsize) const;
 
 protected:
     /** the sail definition to print */
     const CSailDef saildef;
 };
-
 
 /** A class for printing a sail.
  *
@@ -88,11 +82,8 @@ public:
      * @param show_labels should labels be printed?
      */
     CSailDrawingPrinter(const CPanelGroup &obj, bool show_labels = true)
-            : sail(obj), showLabels(show_labels) {};
-    int pages() const
-    {
-        return 1;
-    };
+        : sail(obj), showLabels(show_labels) { };
+    int pages() const { return 1; };
     void print(CTextPainter *painter, int, real scale, real fontsize) const;
     double scaleToFit(QPaintDevice *device) const;
 
@@ -102,7 +93,6 @@ protected:
     /** should the labels be printed? */
     bool showLabels;
 };
-
 
 /** A class for printing developped sail panels.
  *
@@ -119,13 +109,9 @@ public:
      * @param show_labels should labels be printed?
      */
     CSailDevelPrinter(const CPanelGroup &obj, bool show_labels = true)
-            : CSailDrawingPrinter(obj, show_labels) {};
-    int pages() const
-    {
-        return sail.size();
-    };
+        : CSailDrawingPrinter(obj, show_labels) { };
+    int pages() const { return sail.size(); };
     void print(CTextPainter *painter, int page, real scale, real fontsize) const;
 };
-
 
 #endif

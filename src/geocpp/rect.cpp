@@ -18,12 +18,11 @@
 
 #include "geocpp/rect.h"
 
-
 /** Translate box by a vector.
  *
  * @param transl translation vector
  */
-CRect3d CRect3d::operator+ (const CVector3d &transl) const
+CRect3d CRect3d::operator+(const CVector3d &transl) const
 {
     CRect3d ret;
     ret.min = min + transl;
@@ -31,20 +30,18 @@ CRect3d CRect3d::operator+ (const CVector3d &transl) const
     return ret;
 }
 
-
 /** Expand/shrink box by a coefficient, keeping the same center.
  *
  * @param r coefficient
  */
-CRect3d CRect3d::operator* (const real r) const
+CRect3d CRect3d::operator*(const real r) const
 {
     CRect3d ret;
-    CVector3d off = (r-1) * 0.5 * (max - min);
+    CVector3d off = (r - 1) * 0.5 * (max - min);
     ret.min = min - off;
     ret.max = max + off;
     return ret;
 }
-
 
 /** Return the minimum rectangle containing the current rectangle
  *  with the given aspect ratio (width / height).
@@ -58,18 +55,14 @@ CRect3d CRect3d::expandToRatio(const real ratio) const
     if (!w || !h)
         return lRect;
 
-
     const real objAspect = w / h;
-    if (objAspect > ratio)
-    {
-        const real extrah = 0.5 * h * (objAspect/ratio - 1);
+    if (objAspect > ratio) {
+        const real extrah = 0.5 * h * (objAspect / ratio - 1);
         // we are limited by the width of the window, grow logical viewport's height
         lRect.min.setY(lRect.min.y() - extrah);
         lRect.max.setY(lRect.max.y() + extrah);
-    }
-    else
-    {
-        real extraw = 0.5 * w * (ratio/objAspect - 1);
+    } else {
+        real extraw = 0.5 * w * (ratio / objAspect - 1);
         // we are limited by the height of the window, grow logical viewport's width
         lRect.min.setX(lRect.min.x() - extraw);
         lRect.max.setX(lRect.max.x() + extraw);
@@ -78,17 +71,15 @@ CRect3d CRect3d::expandToRatio(const real ratio) const
     return lRect;
 }
 
-
 /** Return the minimum rectangle containing the current rectangle
  *  and the one given as an argument.
  *
  * @param rect
  */
-CRect3d CRect3d::join(const CRect3d& rect) const
+CRect3d CRect3d::join(const CRect3d &rect) const
 {
     CRect3d ret = *this;
-    for (size_t j = 0; j < 3; j++)
-    {
+    for (size_t j = 0; j < 3; j++) {
         if (rect.min[j] < ret.min[j])
             ret.min[j] = rect.min[j];
         if (rect.max[j] > ret.max[j])
@@ -96,4 +87,3 @@ CRect3d CRect3d::join(const CRect3d& rect) const
     }
     return ret;
 }
-

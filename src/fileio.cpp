@@ -38,7 +38,6 @@ QByteArray readFile(const QString &filename)
     return data;
 }
 
-
 /** Writes data to a file, replacing its content.
  *
  * If writing fails the existing file is left untouched, unless we cannot

@@ -36,23 +36,22 @@
  * @param parent the parent dialog
  * @param ptr pointer to the CSailMould
  */
-CLabelProfileVert::CLabelProfileVert( QWidget *parent, CSailMould *ptr)
-        : QLabel(parent), mould(ptr), wasResized(true)
+CLabelProfileVert::CLabelProfileVert(QWidget *parent, CSailMould *ptr)
+    : QLabel(parent), mould(ptr), wasResized(true)
 {
     // set the background to white
     QPalette pal = palette();
-    pal.setColor( QPalette::Window, Qt::white );
-    setPalette( pal );
+    pal.setColor(QPalette::Window, Qt::white);
+    setPalette(pal);
 
-    setMinimumSize( QSize( 120, 400 ) );
+    setMinimumSize(QSize(120, 400));
 }
-
 
 /** Display the vertical repartition in the drawing area.
  */
-void CLabelProfileVert::paintEvent( QPaintEvent *)
+void CLabelProfileVert::paintEvent(QPaintEvent *)
 {
-    QPainter painter( this );
+    QPainter painter(this);
     QPen pen = painter.pen();
     pen.setColor(Qt::black);
     pen.setWidth(0);
@@ -64,8 +63,7 @@ void CLabelProfileVert::paintEvent( QPaintEvent *)
     CRect3d objRect;
     objRect.max = CPoint3d(0.22, 1, 0);
 
-    if ( wasResized )
-    {
+    if (wasResized) {
         CRect3d viewRect;
         viewRect.max = CPoint3d(vRect.width(), vRect.height(), 0);
 
@@ -77,35 +75,32 @@ void CLabelProfileVert::paintEvent( QPaintEvent *)
     unsigned int nbpoints = 32;
     real z, y; // z is horizontal and y is vertical upward
 
-    real scale =  vRect.height() / m_lRect.height();
+    real scale = vRect.height() / m_lRect.height();
 
     // do a translation to have from z=0 to z=scale centered
-    painter.translate( (m_lRect.width() / 2 - objRect.center().x()) * scale,  vRect.height() + (objRect.center().y() - m_lRect.height()/2) * scale );
+    painter.translate((m_lRect.width() / 2 - objRect.center().x()) * scale,
+                      vRect.height() + (objRect.center().y() - m_lRect.height() / 2) * scale);
 
     // flip coordinate system to have the y axis pointing up
-    painter.scale(1,-1);
+    painter.scale(1, -1);
 
-    prev = QPoint( int(scale * mould->interpol(0).getDepth()), 0 );
-    for (unsigned i = 1; i < nbpoints; i++)
-    {
-        y = real(i) / (nbpoints-1);
+    prev = QPoint(int(scale * mould->interpol(0).getDepth()), 0);
+    for (unsigned i = 1; i < nbpoints; i++) {
+        y = real(i) / (nbpoints - 1);
         z = mould->interpol(y).getDepth();
 
-        next = QPoint( int(scale * z) , int(scale * y));
+        next = QPoint(int(scale * z), int(scale * y));
         painter.drawLine(prev, next);
         prev = next;
     }
-
 }
-
 
 /** The draw area has been resized.
  */
-void CLabelProfileVert::resizeEvent( QResizeEvent * )
+void CLabelProfileVert::resizeEvent(QResizeEvent *)
 {
     wasResized = 1;
 }
-
 
 /**************************************************************************
 
@@ -120,11 +115,11 @@ void CLabelProfileVert::resizeEvent( QResizeEvent * )
  * @param caption caption for the profile view (e.g. top,middle..)
  */
 CWidgetProfileVert::CWidgetProfileVert(QWidget *parent, CSailMould *mouldptr, QString caption)
-        : QWidget(parent), sailmould(mouldptr)
+    : QWidget(parent), sailmould(mouldptr)
 {
-    QHBoxLayout *layout = new QHBoxLayout( this );
+    QHBoxLayout *layout = new QHBoxLayout(this);
 
-    grpVertical = new QGroupBox( this );
+    grpVertical = new QGroupBox(this);
     grpVertical->setTitle(caption);
     QVBoxLayout *grpVerticalLayout = new QVBoxLayout(grpVertical);
 
@@ -132,40 +127,38 @@ CWidgetProfileVert::CWidgetProfileVert(QWidget *parent, CSailMould *mouldptr, QS
     QHBoxLayout *drawVerticalHBox = new QHBoxLayout();
 
     // add depth vertical repartition draw area
-    lblDrawVert = new CLabelProfileVert( grpVertical, sailmould );
-    drawVerticalHBox->addWidget( lblDrawVert );
+    lblDrawVert = new CLabelProfileVert(grpVertical, sailmould);
+    drawVerticalHBox->addWidget(lblDrawVert);
 
     // add vertical slider for mid depth position
-    sliderVertical = new QSlider( grpVertical );
-    sliderVertical->setMinimum( 30 );
-    sliderVertical->setMaximum( 70 );
-    sliderVertical->setOrientation( Qt::Vertical );
+    sliderVertical = new QSlider(grpVertical);
+    sliderVertical->setMinimum(30);
+    sliderVertical->setMaximum(70);
+    sliderVertical->setOrientation(Qt::Vertical);
     sliderVertical->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
     //sliderVertical->setValue( 100 - sailmould->vertpos );
-    sliderVertical->setValue( sailmould->vertpos );
+    sliderVertical->setValue(sailmould->vertpos);
 
-    drawVerticalHBox->addWidget( sliderVertical );
+    drawVerticalHBox->addWidget(sliderVertical);
 
-    grpVerticalLayout->addItem( drawVerticalHBox );
+    grpVerticalLayout->addItem(drawVerticalHBox);
     /////////////
     QHBoxLayout *lblVerticalHBox = new QHBoxLayout();
 
-    lblVertical = new QLabel( grpVertical );
-    lblVertical->setAlignment( Qt::AlignCenter );
-    lblVerticalHBox->addWidget( lblVertical );
+    lblVertical = new QLabel(grpVertical);
+    lblVertical->setAlignment(Qt::AlignCenter);
+    lblVerticalHBox->addWidget(lblVertical);
 
-    grpVerticalLayout->addItem( lblVerticalHBox );
+    grpVerticalLayout->addItem(lblVerticalHBox);
 
     /////////////
 
-    layout->addWidget( grpVertical );
+    layout->addWidget(grpVertical);
 
     slotSliderVert();
 
-    connect( sliderVertical, SIGNAL( valueChanged(int) ), this, SLOT( slotSliderVert() ) );
-
+    connect(sliderVertical, SIGNAL(valueChanged(int)), this, SLOT(slotSliderVert()));
 }
-
 
 /** Trigered when the user moves the vertical repartition slider. */
 void CWidgetProfileVert::slotSliderVert()
@@ -173,7 +166,7 @@ void CWidgetProfileVert::slotSliderVert()
     // store new value of vertical position of mid profile and update label
     //sailmould->vertpos = 100 - sliderVertical->value();
     sailmould->vertpos = sliderVertical->value();
-    lblVertical->setText( QString::number(sailmould->vertpos) );
+    lblVertical->setText(QString::number(sailmould->vertpos));
 
     // update vertical profile view
     lblDrawVert->update();

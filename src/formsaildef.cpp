@@ -37,8 +37,7 @@
  * @param parent the parent window
  * @param sailptr pointer to the CSailDef
  */
-CFormSailDef::CFormSailDef( QWidget* parent, CSailDef * sailptr )
-        : QDialog(parent)
+CFormSailDef::CFormSailDef(QWidget *parent, CSailDef *sailptr) : QDialog(parent)
 {
     setupUi(this);
     setModal(true);
@@ -48,35 +47,35 @@ CFormSailDef::CFormSailDef( QWidget* parent, CSailDef * sailptr )
     saildef = sailptr;
 
     // Write all the sail data to the screen dimensions of sail.
-    setSailCut( saildef->sailCut );
-    setSailType( saildef->sailType );
+    setSailCut(saildef->sailCut);
+    setSailType(saildef->sailType);
 
     txtSailID->setText(QString::fromStdString(saildef->sailID));
 
-    showDimensions( SailAdjustments() );
+    showDimensions(SailAdjustments());
 
     // Create button group for sail type.
-    QButtonGroup *bgrpSailType = new QButtonGroup( this );
-    bgrpSailType->addButton( radioMainSail );
-    bgrpSailType->addButton( radioJib );
-    bgrpSailType->addButton( radioWing );
+    QButtonGroup *bgrpSailType = new QButtonGroup(this);
+    bgrpSailType->addButton(radioMainSail);
+    bgrpSailType->addButton(radioJib);
+    bgrpSailType->addButton(radioWing);
 
     // Create button group for sail cut.
-    QButtonGroup *bgrpSailCut = new QButtonGroup( this );
-    bgrpSailCut->addButton( radioCross );
-    bgrpSailCut->addButton( radioTwist );
-    bgrpSailCut->addButton( radioHorizontal );
-    bgrpSailCut->addButton( radioVertical );
-    bgrpSailCut->addButton( radioMitre );
-    bgrpSailCut->addButton( radioMitre2 );
-    bgrpSailCut->addButton( radioRadial );
+    QButtonGroup *bgrpSailCut = new QButtonGroup(this);
+    bgrpSailCut->addButton(radioCross);
+    bgrpSailCut->addButton(radioTwist);
+    bgrpSailCut->addButton(radioHorizontal);
+    bgrpSailCut->addButton(radioVertical);
+    bgrpSailCut->addButton(radioMitre);
+    bgrpSailCut->addButton(radioMitre2);
+    bgrpSailCut->addButton(radioRadial);
 
     // Set signals and slots connections
-    connect( btnOK, SIGNAL( clicked() ), this, SLOT( accept() ) );
-    connect( btnCancel, SIGNAL( clicked() ), this, SLOT( reject() ) );
-    connect( btnCompute, SIGNAL( pressed() ), this, SLOT( slotCompute() ) );
-    connect( bgrpSailType, SIGNAL( buttonClicked(QAbstractButton *) ), this, SLOT( slotSailType() ) );
-    connect( bgrpSailCut, SIGNAL( buttonClicked(QAbstractButton *) ), this, SLOT( slotSailCut() ) );
+    connect(btnOK, SIGNAL(clicked()), this, SLOT(accept()));
+    connect(btnCancel, SIGNAL(clicked()), this, SLOT(reject()));
+    connect(btnCompute, SIGNAL(pressed()), this, SLOT(slotCompute()));
+    connect(bgrpSailType, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(slotSailType()));
+    connect(bgrpSailCut, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(slotSailCut()));
 
     // Activate "compute" to calculate sail area and diagonal and display them.
     compute();
@@ -85,7 +84,6 @@ CFormSailDef::CFormSailDef( QWidget* parent, CSailDef * sailptr )
     resize(minimumSizeHint());
 }
 
-
 /** Reads a dimension, unless its field is disabled as it may show a calculated value.
  */
 static void readEnabled(const QLineEdit *field, real &value)
@@ -93,7 +91,6 @@ static void readEnabled(const QLineEdit *field, real &value)
     if (field->isEnabled())
         value = field->text().toDouble();
 }
-
 
 // member functions
 
@@ -107,16 +104,15 @@ void CFormSailDef::compute()
 
     try {
         CSailWorker worker(*saildef);
-        lblSailArea->setText ( QString::number( worker.Area() ) );
-        lblDiagonal->setText ( QString::number( worker.Diagonal() ) );
-    } catch (std::exception const&) {
+        lblSailArea->setText(QString::number(worker.Area()));
+        lblDiagonal->setText(QString::number(worker.Diagonal()));
+    } catch (std::exception const &) {
         // Leave the results empty, the user needs the dialog to correct the dimensions.
     }
 }
 
-
 /** The labels of the dimensions in the dialog, which are translated with it. */
-static const std::map<SailDimension, const char*> dimensionLabels = {
+static const std::map<SailDimension, const char *> dimensionLabels = {
     { BOAT_LENGTH, "Boat length LOA" },
     { FORETRIANGLE_BASE, "Fore triangle base  J" },
     { FORETRIANGLE_HOIST, "Fore triangle hoist  I" },
@@ -144,7 +140,6 @@ static const std::map<SailDimension, const char*> dimensionLabels = {
     { LUFF_GORES, "Number of luff gores" },
 };
 
-
 /**
  *  Returns the translated names of some dimensions, separated by commas.
  */
@@ -153,168 +148,160 @@ QString CFormSailDef::dimensionNames(const SailAdjustments &adjustments)
     return ::dimensionNames(adjustments, dimensionLabels, "CFormSailDefBase");
 }
 
-
 /**
  *  Returns the sail cut layout from the form.
  */
 enumSailCut CFormSailDef::getSailCut()
 {
-    if ( radioHorizontal->isChecked() )
+    if (radioHorizontal->isChecked())
         return HORIZONTAL;
-    else if ( radioMitre->isChecked() )
+    else if (radioMitre->isChecked())
         return MITRE;
-    else if ( radioMitre2->isChecked() )
+    else if (radioMitre2->isChecked())
         return MITRE2;
-    else if ( radioRadial->isChecked() )
+    else if (radioRadial->isChecked())
         return RADIAL;
-    else if ( radioTwist->isChecked() )
+    else if (radioTwist->isChecked())
         return TWIST;
-    else if ( radioVertical->isChecked() )
+    else if (radioVertical->isChecked())
         return VERTICAL;
     else
         /* default */
         return CROSS;
 }
 
-
 /**
  *  Returns the sail type from the form.
  */
 enumSailType CFormSailDef::getSailType()
 {
-    if ( radioJib->isChecked() )
+    if (radioJib->isChecked())
         return JIB;
-    else if ( radioWing->isChecked() )
+    else if (radioWing->isChecked())
         return WING;
     else
         /* default */
         return MAINSAIL;
 }
 
-
 /**
  *  Enables or disables appropriate controls depending
  *  on the sail cut.
  */
-void CFormSailDef::setSailCut( enumSailCut cut )
+void CFormSailDef::setSailCut(enumSailCut cut)
 {
-    switch ( cut )
-    {
+    switch (cut) {
     case CROSS:
-        radioCross->setChecked( true );
+        radioCross->setChecked(true);
         break;
     case HORIZONTAL:
-        radioHorizontal->setChecked( true );
+        radioHorizontal->setChecked(true);
         break;
     case RADIAL:
-        radioRadial->setChecked( true );
+        radioRadial->setChecked(true);
         break;
     case TWIST:
-        radioTwist->setChecked( true );
+        radioTwist->setChecked(true);
         break;
     case VERTICAL:
-        radioVertical->setChecked( true );
+        radioVertical->setChecked(true);
         break;
     case MITRE:
-        radioMitre->setChecked( true );
+        radioMitre->setChecked(true);
         break;
     case MITRE2:
-        radioMitre2->setChecked( true );
+        radioMitre2->setChecked(true);
         break;
     }
 }
-
 
 /**
  *  Enables or disables appropriate controls depending
  *  on the sail type.
  */
-void CFormSailDef::setSailType( enumSailType type )
+void CFormSailDef::setSailType(enumSailType type)
 {
-    switch ( type )
-    {
+    switch (type) {
     case MAINSAIL:
 #ifdef DEBUG
         std::cout << "setSailType( MAINSAIL )" << std::endl;
 #endif
-        radioMainSail->setChecked( true );
-        txtTackDist->setEnabled( true );
-        txtTackHeight->setEnabled( true );
-        txtRake->setEnabled( true );
+        radioMainSail->setChecked(true);
+        txtTackDist->setEnabled(true);
+        txtTackHeight->setEnabled(true);
+        txtRake->setEnabled(true);
 
-        txtTriangBase->setEnabled( true );
-        txtTriangHoist->setEnabled( true );
+        txtTriangBase->setEnabled(true);
+        txtTriangHoist->setEnabled(true);
 
-        txtGaffLen->setEnabled( true );
-        txtGaffRound->setEnabled( true );
-        txtGaffAngle->setEnabled( true );
+        txtGaffLen->setEnabled(true);
+        txtGaffRound->setEnabled(true);
+        txtGaffAngle->setEnabled(true);
 
-        txtDihedral->setEnabled( false );
-        radioCross->setEnabled( true );
-        radioHorizontal->setEnabled( true );
-        radioRadial->setEnabled( true );
-        radioTwist->setEnabled( true );
-        radioVertical->setEnabled( true );
-        radioMitre->setEnabled( true );
-        radioMitre2->setEnabled( true );
+        txtDihedral->setEnabled(false);
+        radioCross->setEnabled(true);
+        radioHorizontal->setEnabled(true);
+        radioRadial->setEnabled(true);
+        radioTwist->setEnabled(true);
+        radioVertical->setEnabled(true);
+        radioMitre->setEnabled(true);
+        radioMitre2->setEnabled(true);
         break;
 
     case JIB:
 #ifdef DEBUG
         std::cout << "setSailType( JIB )" << std::endl;
 #endif
-        radioJib->setChecked( true );
-        txtTackDist->setEnabled( false );
-        txtTackHeight->setEnabled( true );
-        txtRake->setEnabled( false );
+        radioJib->setChecked(true);
+        txtTackDist->setEnabled(false);
+        txtTackHeight->setEnabled(true);
+        txtRake->setEnabled(false);
 
-        txtTriangBase->setEnabled( true );
-        txtTriangHoist->setEnabled( true );
+        txtTriangBase->setEnabled(true);
+        txtTriangHoist->setEnabled(true);
 
-        txtGaffLen->setEnabled( true );
-        txtGaffRound->setEnabled( false );
-        txtGaffAngle->setEnabled( false );
+        txtGaffLen->setEnabled(true);
+        txtGaffRound->setEnabled(false);
+        txtGaffAngle->setEnabled(false);
 
-        txtDihedral->setEnabled( false );
-        radioCross->setEnabled( true );
-        radioHorizontal->setEnabled( true );
-        radioRadial->setEnabled( true );
-        radioTwist->setEnabled( true );
-        radioVertical->setEnabled( true );
-        radioMitre->setEnabled( true );
-        radioMitre2->setEnabled( true );
+        txtDihedral->setEnabled(false);
+        radioCross->setEnabled(true);
+        radioHorizontal->setEnabled(true);
+        radioRadial->setEnabled(true);
+        radioTwist->setEnabled(true);
+        radioVertical->setEnabled(true);
+        radioMitre->setEnabled(true);
+        radioMitre2->setEnabled(true);
         break;
 
     case WING:
 #ifdef DEBUG
         std::cout << "setSailType( WING )" << std::endl;
 #endif
-        radioWing->setChecked( true );
-        txtTackDist->setEnabled( true );
-        txtTackHeight->setEnabled( true );
-        txtRake->setEnabled( true );
+        radioWing->setChecked(true);
+        txtTackDist->setEnabled(true);
+        txtTackHeight->setEnabled(true);
+        txtRake->setEnabled(true);
 
-        txtTriangBase->setEnabled( true );
-        txtTriangHoist->setEnabled( true );
+        txtTriangBase->setEnabled(true);
+        txtTriangHoist->setEnabled(true);
 
-        txtGaffLen->setEnabled( false );
-        txtGaffRound->setEnabled( false );
-        txtGaffAngle->setEnabled( false );
+        txtGaffLen->setEnabled(false);
+        txtGaffRound->setEnabled(false);
+        txtGaffAngle->setEnabled(false);
 
-        txtDihedral->setEnabled( true );
-        radioHorizontal->setChecked( true );
-        radioCross->setEnabled( false );
+        txtDihedral->setEnabled(true);
+        radioHorizontal->setChecked(true);
+        radioCross->setEnabled(false);
         //radioHorizontal->setEnabled( true );
-        radioRadial->setEnabled( false );
-        radioTwist->setEnabled( false );
-        radioVertical->setEnabled( false );
-        radioMitre->setEnabled( false );
-        radioMitre2->setEnabled( false );
+        radioRadial->setEnabled(false);
+        radioTwist->setEnabled(false);
+        radioVertical->setEnabled(false);
+        radioMitre->setEnabled(false);
+        radioMitre2->setEnabled(false);
         break;
-
     }
 }
-
 
 // Qt overrides
 
@@ -332,7 +319,6 @@ void CFormSailDef::accept()
         QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments)));
 }
 
-
 /**
  *  Reads the dimensions entered by the user, and adjusts the ones which
  *  are out of limits.
@@ -346,7 +332,6 @@ SailAdjustments CFormSailDef::check()
     showDimensions(adjustments);
     return adjustments;
 }
-
 
 /**
  *  Stores the dimensions entered by the user in the CSailDef.
@@ -397,7 +382,6 @@ void CFormSailDef::readDimensions()
     saildef->nbGores = txtGores->text().toUInt();
     saildef->nbLuffGores = txtLuffGores->text().toUInt();
 }
-
 
 /**
  *  Displays the dimensions of the sail.
@@ -452,7 +436,6 @@ void CFormSailDef::showDimensions(const SailAdjustments &adjustments)
         showJibOnStay();
 }
 
-
 /**
  *  Displays the dimensions of a jib which are calculated, as it is set on the stay.
  */
@@ -469,11 +452,10 @@ void CFormSailDef::showJibOnStay()
         txtRake->setText(QString::number(worker.rake));
         txtGaffAngle->setText(QString::number(worker.gaffDeg));
         txtGaffRound->setText(QString::number(worker.gaffR));
-    } catch (std::exception const&) {
+    } catch (std::exception const &) {
         // Leave the results empty, the user needs the dialog to correct the dimensions.
     }
 }
-
 
 /**
  *  Tells the user that a sail cannot be laid out.
@@ -482,9 +464,10 @@ void CFormSailDef::showJibOnStay()
  */
 void CFormSailDef::showLayoutError(QWidget *parent)
 {
-    QMessageBox::information(parent, tr("error"), tr("The panels of this sail cannot be calculated. Check its dimensions and cloth width, or try another cut."));
+    QMessageBox::information(parent, tr("error"),
+                             tr("The panels of this sail cannot be calculated. Check its "
+                                "dimensions and cloth width, or try another cut."));
 }
-
 
 /**
  *  Enable/disable appropriate controls when the user
@@ -492,9 +475,8 @@ void CFormSailDef::showLayoutError(QWidget *parent)
  **/
 void CFormSailDef::slotSailCut()
 {
-    setSailCut( getSailCut() );
+    setSailCut(getSailCut());
 }
-
 
 /**
  *  Saves the parameters entered by the user in the CSailDef.
@@ -506,11 +488,10 @@ void CFormSailDef::slotCompute()
 {
     try {
         showMeasurements();
-    } catch (std::exception const&) {
+    } catch (std::exception const &) {
         showLayoutError(this);
     }
 }
-
 
 /**
  *  Checks the dimensions, then displays the measurements of the sail.
@@ -519,7 +500,7 @@ void CFormSailDef::slotCompute()
  */
 void CFormSailDef::showMeasurements()
 {
-    real h=0, w=0, w1=0;
+    real h = 0, w = 0, w1 = 0;
     QString txta, txtb, txtc, warning;
 
     const SailAdjustments adjustments = check();
@@ -532,41 +513,48 @@ void CFormSailDef::showMeasurements()
     CSailWorker worker(*saildef);
 
     txta = tr("Sail corners coordinates");
-    txta = txta+"\n  "+tr("tack")+" \t x = "+QString::number(int(worker.tack.x())) +"\n\t y = "+QString::number(int(worker.tack.y())) +" mm";
-    txta = txta+"\n  "+tr("clew")+" \t x = "+QString::number(int(worker.clew.x())) +"\n\t y = "+QString::number(int(worker.clew.y())) +" mm";
-    txta = txta+"\n  "+tr("head")+" \t x = "+QString::number(int(worker.head.x())) +"\n\t y = "+QString::number(int(worker.head.y())) +" mm";
-    txta = txta+"\n  "+tr("peak")+" \t x = "+QString::number(int(worker.peak.x())) +"\n\t y = "+QString::number(int(worker.peak.y())) +" mm";
+    txta = txta + "\n  " + tr("tack") + " \t x = " + QString::number(int(worker.tack.x()))
+            + "\n\t y = " + QString::number(int(worker.tack.y())) + " mm";
+    txta = txta + "\n  " + tr("clew") + " \t x = " + QString::number(int(worker.clew.x()))
+            + "\n\t y = " + QString::number(int(worker.clew.y())) + " mm";
+    txta = txta + "\n  " + tr("head") + " \t x = " + QString::number(int(worker.head.x()))
+            + "\n\t y = " + QString::number(int(worker.head.y())) + " mm";
+    txta = txta + "\n  " + tr("peak") + " \t x = " + QString::number(int(worker.peak.x()))
+            + "\n\t y = " + QString::number(int(worker.peak.y())) + " mm";
 
     w = worker.SailLP();
-    txtb = "\nLP = " +QString::number(int(w)) +" mm ";
+    txtb = "\nLP = " + QString::number(int(w)) + " mm ";
 
     txtc = "\n" + tr("Sail width measurements ");
-    h=0.875;
+    h = 0.875;
     w = worker.IRCwidth(h);
     w1 = worker.SailWidth(h);
     // printf ("h=%f IRC width=%f IOR width=%f \n", h, w, w1);
-    txtc = txtc +"\n  h= " +QString::number(h)+"\t IRC w= " +QString::number(int(w)) +" mm \t IOR w= " +QString::number(int(w1)) +" mm";
+    txtc = txtc + "\n  h= " + QString::number(h) + "\t IRC w= " + QString::number(int(w))
+            + " mm \t IOR w= " + QString::number(int(w1)) + " mm";
 
-    h=0.75;
+    h = 0.75;
     w = worker.IRCwidth(h);
     w1 = worker.SailWidth(h);
     // printf ("h=%f IRC width=%f IOR width=%f \n", h, w, w1);
-    txtc = txtc+ "\n  h= " +QString::number(h)+"\t IRC w= " +QString::number(int(w)) +" mm \t IOR w= " +QString::number(int(w1)) +" mm";
+    txtc = txtc + "\n  h= " + QString::number(h) + "\t IRC w= " + QString::number(int(w))
+            + " mm \t IOR w= " + QString::number(int(w1)) + " mm";
 
-    h=0.5;
+    h = 0.5;
     w = worker.IRCwidth(h);
     w1 = worker.SailWidth(h);
-    txtc = txtc  + "\n  h= "+QString::number(h)+"\t IRC w= "+QString::number(int(w)) +" mm \t IOR w= " +QString::number(int(w1)) +" mm";
+    txtc = txtc + "\n  h= " + QString::number(h) + "\t IRC w= " + QString::number(int(w))
+            + " mm \t IOR w= " + QString::number(int(w1)) + " mm";
 
-    h=0.25;
+    h = 0.25;
     w = worker.IRCwidth(h);
     w1 = worker.SailWidth(h);
-    txtc = txtc  + "\n  h= "+QString::number(h)+"\t IRC w= "+QString::number(int(w)) +" mm \t IOR w= " +QString::number(int(w1)) +" mm";
+    txtc = txtc + "\n  h= " + QString::number(h) + "\t IRC w= " + QString::number(int(w))
+            + " mm \t IOR w= " + QString::number(int(w1)) + " mm";
 
     // Display ancillary data in a message box.
     QMessageBox::information(this, "Sailcut", warning + txta + "\n" + txtb + "\n" + txtc);
 }
-
 
 /**
  *  Enable/disable appropriate controls when the user
@@ -576,6 +564,6 @@ void CFormSailDef::slotSailType()
 {
     // Read the dimensions first, as some of their fields are about to be disabled.
     readDimensions();
-    setSailType( saildef->sailType );
-    showDimensions( SailAdjustments() );
+    setSailType(saildef->sailType);
+    showDimensions(SailAdjustments());
 }

@@ -28,14 +28,12 @@
 #include "formrigdef.h"
 #include "sailcpp/rigworker.h"
 
-
 /** The constructor.
  *
  * @param parent the parent window
  * @param rigptr pointer to the CRigDef
  */
-CFormRigDef::CFormRigDef( QWidget* parent, CRigDef * rigptr )
-        : QDialog(parent)
+CFormRigDef::CFormRigDef(QWidget *parent, CRigDef *rigptr) : QDialog(parent)
 {
     setupUi(this);
     setModal(true);
@@ -44,21 +42,20 @@ CFormRigDef::CFormRigDef( QWidget* parent, CRigDef * rigptr )
        the user clicks OK */
     rigdef = rigptr;
 
-    connect( btnOK, SIGNAL( clicked() ), this, SLOT( accept() ) );
-    connect( btnCancel, SIGNAL( clicked() ), this, SLOT( reject() ) );
-    connect( btnCheck, SIGNAL( clicked() ), this, SLOT( slotCheck() ) );
-    connect( spinBox_SPNB, SIGNAL( valueChanged(int) ), this, SLOT( slotSpreaderNumber(int) ) );
+    connect(btnOK, SIGNAL(clicked()), this, SLOT(accept()));
+    connect(btnCancel, SIGNAL(clicked()), this, SLOT(reject()));
+    connect(btnCheck, SIGNAL(clicked()), this, SLOT(slotCheck()));
+    connect(spinBox_SPNB, SIGNAL(valueChanged(int)), this, SLOT(slotSpreaderNumber(int)));
 
-    showDimensions( RigAdjustments() );
-    slotSpreaderNumber( spinBox_SPNB->value() );
+    showDimensions(RigAdjustments());
+    slotSpreaderNumber(spinBox_SPNB->value());
 
     // resize
     resize(minimumSizeHint());
 }
 
-
 /** The labels of the dimensions in the dialog, which are translated with it. */
-static const std::map<RigDimension, const char*> dimensionLabels = {
+static const std::map<RigDimension, const char *> dimensionLabels = {
     { RIG_FORETRIANGLE_HOIST, "Fore triangle hoist" },
     { RIG_FORETRIANGLE_BASE, "Fore triangle base" },
     { MAST_HEIGHT, "Mast height" },
@@ -77,7 +74,6 @@ static const std::map<RigDimension, const char*> dimensionLabels = {
     { SPREADER_HEIGHT_3, "SPH3" },
 };
 
-
 /** Save the parameters entered by the user in the CRigDef.
  *  slot connected to OK button
  */
@@ -88,7 +84,6 @@ void CFormRigDef::accept()
         QDialog::accept();
 }
 
-
 /** Returns the translated names of some dimensions, separated by commas.
  */
 QString CFormRigDef::dimensionNames(const RigAdjustments &adjustments)
@@ -96,12 +91,11 @@ QString CFormRigDef::dimensionNames(const RigAdjustments &adjustments)
     return ::dimensionNames(adjustments, dimensionLabels, "CFormRigDefBase");
 }
 
-
 /** Sets the strings of the subwidgets using the current
  *  language.
  */
 void CFormRigDef::languageChange()
-{   /* FIXME use proper labels
+{ /* FIXME use proper labels
     lbl_RigID->setText( tr("Rig identification") );
     lbl_foreJ->setText( tr("Fore triangle base") );
     lbl_foreI->setText( tr("Fore triangle height") );
@@ -132,7 +126,6 @@ void CFormRigDef::languageChange()
     */
 }
 
-
 /** Reads the dimensions entered by the user, and adjusts the ones which
  *  are out of limits.
  *
@@ -145,7 +138,6 @@ RigAdjustments CFormRigDef::check()
     showDimensions(adjustments);
     return adjustments;
 }
-
 
 /** Stores the dimensions entered by the user in the CRigDef.
  */
@@ -173,7 +165,6 @@ void CFormRigDef::readDimensions()
     rigdef->MRndPos = spinBox_MRndPos->value();
     rigdef->SPNB = spinBox_SPNB->value();
 }
-
 
 /** Displays the dimensions of the rig, and of the mainsail which fits it.
  *
@@ -206,49 +197,45 @@ void CFormRigDef::showDimensions(const RigAdjustments &adjustments)
     showMainSail();
 }
 
-
 /** Calculates the tack and luff of the mainsail which fits the rig, and
  *  displays them.
  */
 void CFormRigDef::showMainSail()
 {
     CRigWorker worker(*rigdef);
-    rigdef->MStack = worker.mastCenter( rigdef->BAD ) + CVector3d(rigdef->MChord /2, 0, 0);
-    rigdef->MShead = worker.mastCenter( rigdef->HAD ) + CVector3d(rigdef->MChord /2, 0, 0);
+    rigdef->MStack = worker.mastCenter(rigdef->BAD) + CVector3d(rigdef->MChord / 2, 0, 0);
+    rigdef->MShead = worker.mastCenter(rigdef->HAD) + CVector3d(rigdef->MChord / 2, 0, 0);
 
     CVector3d MSluff = CVector3d(rigdef->MShead - rigdef->MStack);
 
     // compute mainsail luff round and its position
     CPoint3d p1, p2;
-    real h=0, rd1 = 0, rd2 = 0;
+    real h = 0, rd1 = 0, rd2 = 0;
     unsigned int rdPos = 49;
     unsigned int j = 5;
-    do
-    {
+    do {
         j++;
-        p1 = rigdef->MStack + MSluff*(real( j ) / 50);
+        p1 = rigdef->MStack + MSluff * (real(j) / 50);
         h = p1.y();
-        p2 = worker.mastCenter( h ) + CVector3d(rigdef->MChord /2, 0, 0);
-        rd2 = CVector3d(p1-p2).x();
+        p2 = worker.mastCenter(h) + CVector3d(rigdef->MChord / 2, 0, 0);
+        rd2 = CVector3d(p1 - p2).x();
 
-        if (fabs(rd2) < fabs(rd1) )
+        if (fabs(rd2) < fabs(rd1))
             rdPos = (j - 1) * 2;
         else
             rd1 = rd2;
-    }
-    while ( rd1 == rd2 && j < 45);
+    } while (rd1 == rd2 && j < 45);
 
     // display mainsail data
-    lbl_MS_TackX->setText( QString::number( int(round(rigdef->MStack.x()) ) ) );
-    lbl_MS_TackY->setText( QString::number( int(rigdef->MStack.y()) ));
+    lbl_MS_TackX->setText(QString::number(int(round(rigdef->MStack.x()))));
+    lbl_MS_TackY->setText(QString::number(int(rigdef->MStack.y())));
 
-    lbl_MS_LuffL->setText( QString::number( int(round(MSluff.length()) ) ) );
-    lbl_MS_Rake->setText( QString::number( int(round(MSluff.x()) ) ) );
+    lbl_MS_LuffL->setText(QString::number(int(round(MSluff.length()))));
+    lbl_MS_Rake->setText(QString::number(int(round(MSluff.x()))));
 
-    lbl_MS_LuffR->setText( QString::number( round(rd1) ) );
-    lbl_MS_LuffRP->setText( QString::number( rdPos ) +" %" );
+    lbl_MS_LuffR->setText(QString::number(round(rd1)));
+    lbl_MS_LuffRP->setText(QString::number(rdPos) + " %");
 }
-
 
 /** Checks the dimensions, and tells the user if some were adjusted.
  *  Slot connected to the Check button.
@@ -264,7 +251,6 @@ bool CFormRigDef::slotCheck()
     QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments)));
     return false;
 }
-
 
 /** Enables the fields of the spreaders which are used.
  *

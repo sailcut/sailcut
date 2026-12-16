@@ -21,7 +21,6 @@
 
 #include "geocpp/vector.h"
 
-
 /** Three dimensional box.
  *
  * @ingroup GeoCpp
@@ -30,45 +29,31 @@ class CRect3d
 {
 public:
     /** Construct a new 3D box. */
-    CRect3d()
-    {}
-    ;
+    CRect3d() { };
 
     /** Construct a new 3D box given its corners.
      *
      * @param pmin
      * @param pmax
      */
-    CRect3d(const CPoint3d &pmin, const CPoint3d &pmax)
-        : min(pmin), max(pmax)
-    {}
-    ;
+    CRect3d(const CPoint3d &pmin, const CPoint3d &pmax) : min(pmin), max(pmax) { };
 
     // operators
-    CRect3d operator+ (const CVector3d &transl) const;
-    CRect3d operator* (const real r) const;
+    CRect3d operator+(const CVector3d &transl) const;
+    CRect3d operator*(const real r) const;
 
     /** Return the box's center. */
-    CPoint3d center() const
-    {
-        return 0.5 * (min + max);
-    };
+    CPoint3d center() const { return 0.5 * (min + max); };
 
     CRect3d expandToRatio(const real ratio) const;
 
     /** Return the box's width. */
-    real width() const
-    {
-        return max.x()-min.x();
-    };
+    real width() const { return max.x() - min.x(); };
 
     /** Return the box's height. */
-    real height() const
-    {
-        return max.y()-min.y();
-    };
+    real height() const { return max.y() - min.y(); };
 
-    CRect3d join(const CRect3d& rect) const;
+    CRect3d join(const CRect3d &rect) const;
 
     /** lower-left corner */
     CPoint3d min;

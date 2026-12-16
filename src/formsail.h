@@ -36,8 +36,7 @@ public:
     CFormSail(QWidget *parent = 0);
 
 protected:
-    DocumentType documentType() const
-    { return sailDocument; };
+    DocumentType documentType() const { return sailDocument; };
     void read(const QString &filename);
     void write(const QString &filename);
 
@@ -71,7 +70,7 @@ private:
     };
     bool changeDef(const CSailDef &newdef);
     void exportDialog(const CPanelGroup &group, const ExportFormat &format, ExportMode mode);
-    void setDef(const CSailDef& newdef);
+    void setDef(const CSailDef &newdef);
     void setupMenuBar();
     void setupMainWidget();
 

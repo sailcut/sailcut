@@ -31,9 +31,9 @@ enum enumPanelGroupType { SAIL, RIG, HULL };
 class CPanelGroup : public std::vector<CPanel>
 {
 public:
-    CPanelGroup( unsigned int = 0 );
-    CPanelGroup( const CPanelGroup& );
-    CPanelGroup( const CPanel& );
+    CPanelGroup(unsigned int = 0);
+    CPanelGroup(const CPanelGroup &);
+    CPanelGroup(const CPanel &);
 
     /** title of this panel group */
     std::string title;
@@ -57,12 +57,11 @@ public:
     CPanelGroup transformed(const CMatrix4x4 &m) const;
 
     // operators
-    CPanelGroup& operator=( const CPanelGroup &);
-    friend std::ostream& operator<< (std::ostream &, const CPanelGroup &);
+    CPanelGroup &operator=(const CPanelGroup &);
+    friend std::ostream &operator<<(std::ostream &, const CPanelGroup &);
 };
 
-
 // global functions
-std::ostream& operator<< (std::ostream &, const CPanelGroup &);
+std::ostream &operator<<(std::ostream &, const CPanelGroup &);
 
 #endif

@@ -41,6 +41,7 @@ struct ExportFormat
 
 void exportSail(const CPanelGroup &sail, const QString &filename, const ExportFormat &format);
 void exportPanels(const CPanelGroup &sail, const QString &filename, const ExportFormat &format);
-QStringList panelFileNames(const CPanelGroup &sail, const QString &filename, const ExportFormat &format);
+QStringList panelFileNames(const CPanelGroup &sail, const QString &filename,
+                           const ExportFormat &format);
 
 #endif

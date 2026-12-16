@@ -34,15 +34,14 @@ public:
     CFormBoat(QWidget *parent = 0);
 
 protected:
-    DocumentType documentType() const
-    { return boatDocument; };
+    DocumentType documentType() const { return boatDocument; };
     void read(const QString &filename);
     void write(const QString &filename);
 
 private slots:
     void languageChange();
     void slotAdd();
-    void slotUpdate(const CBoatDef& newdef);
+    void slotUpdate(const CBoatDef &newdef);
 
 private:
     void add(const QString &newfile);

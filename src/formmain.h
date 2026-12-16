@@ -33,7 +33,6 @@ class QStatusBar;
 
 class CSailApp;
 
-
 /** The main dialog of the Sailcut application.
  */
 class CFormMain : public QMainWindow
@@ -84,7 +83,7 @@ private:
     QString filename;
 
     /** The status bar */
-    QStatusBar* statusbar;
+    QStatusBar *statusbar;
 
     /** The File menu */
     QMenu *menuFile;
