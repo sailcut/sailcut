@@ -32,8 +32,7 @@ QByteArray toHand(const CPanelGroup &sail)
     std::ostringstream out;
     out << sail.title << std::endl;
 
-    for (unsigned int i = 0; i < sail.size(); i++)
-    {
+    for (unsigned int i = 0; i < sail.size(); i++) {
         out << "===== CPanel : " << i << " ====" << std::endl;
         out << sail[i];
     }

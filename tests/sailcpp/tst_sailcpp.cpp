@@ -31,8 +31,8 @@
 #include <QtTest>
 
 #ifdef Q_OS_UNIX
-#include <csignal>
-#include <sys/resource.h>
+#  include <csignal>
+#  include <sys/resource.h>
 #endif
 
 #include "document.h"
@@ -63,10 +63,10 @@ Q_DECLARE_METATYPE(SailAdjustments)
 static real cornerGap(const CPanel &panel)
 {
     return std::max({
-        (panel.left.front() - panel.bottom.front()).length(),
-        (panel.left.back() - panel.top.front()).length(),
-        (panel.right.front() - panel.bottom.back()).length(),
-        (panel.right.back() - panel.top.back()).length(),
+            (panel.left.front() - panel.bottom.front()).length(),
+            (panel.left.back() - panel.top.front()).length(),
+            (panel.right.front() - panel.bottom.back()).length(),
+            (panel.right.back() - panel.top.back()).length(),
     });
 }
 
@@ -74,8 +74,8 @@ static real cornerGap(const CPanel &panel)
  */
 static bool isFinite(const CPanel &panel)
 {
-    const CSide* sides[] = {
-        &panel.left, &panel.right, &panel.top, &panel.bottom,
+    const CSide *sides[] = {
+        &panel.left,    &panel.right,    &panel.top,    &panel.bottom,
         &panel.cutLeft, &panel.cutRight, &panel.cutTop, &panel.cutBottom,
     };
     for (const CSide *side : sides)
@@ -94,7 +94,8 @@ static real projectedArea(const CPanel &panel)
     // The outline is clockwise, so use its points in reverse to get a positive area.
     real area = 0;
     for (size_t i = 1; i + 1 < outline.size(); i++)
-        area += CVector3d::crossProduct(outline[i+1] - outline[0], outline[i] - outline[0]).z() / 2;
+        area += CVector3d::crossProduct(outline[i + 1] - outline[0], outline[i] - outline[0]).z()
+                / 2;
     return area;
 }
 
@@ -124,11 +125,12 @@ static real distanceToSide(const CPoint3d &point, const CSide &side)
 {
     real distance = (point - side.front()).length();
     for (size_t i = 1; i < side.size(); i++) {
-        const CVector3d segment = side[i] - side[i-1];
+        const CVector3d segment = side[i] - side[i - 1];
         if (segment.length() < EPS_DISTANCE)
             continue;
-        const real position = CVector3d::dotProduct(point - side[i-1], segment) / CVector3d::dotProduct(segment, segment);
-        const CPoint3d closest = side[i-1] + segment * std::clamp(position, real(0), real(1));
+        const real position = CVector3d::dotProduct(point - side[i - 1], segment)
+                / CVector3d::dotProduct(segment, segment);
+        const CPoint3d closest = side[i - 1] + segment * std::clamp(position, real(0), real(1));
         distance = std::min(distance, (point - closest).length());
     }
     return distance;
@@ -140,12 +142,14 @@ static real largestGap(const CPanelGroup &panels)
 {
     real gap = 0;
     for (size_t i = 0; i < panels.size(); i++) {
-        for (const CSide *side : {&panels[i].left, &panels[i].right, &panels[i].top, &panels[i].bottom}) {
+        for (const CSide *side :
+             { &panels[i].left, &panels[i].right, &panels[i].top, &panels[i].bottom }) {
             for (const CPoint3d &point : *side) {
                 real closest = std::numeric_limits<real>::infinity();
                 for (size_t j = 0; j < panels.size(); j++)
                     if (j != i)
-                        for (const CSide *other : {&panels[j].left, &panels[j].right, &panels[j].top, &panels[j].bottom})
+                        for (const CSide *other : { &panels[j].left, &panels[j].right,
+                                                    &panels[j].top, &panels[j].bottom })
                             closest = std::min(closest, distanceToSide(point, *other));
                 gap = std::max(gap, closest);
             }
@@ -160,7 +164,8 @@ static real largestGap(const CPanelGroup &panels)
  * @param sail the triangles of the sail, where the point is looked up
  * @param panels the triangles to measure, in the same order as those of the sail
  */
-static real angleAround(const CPoint3d &point, const std::vector<CTriangle> &sail, const std::vector<CTriangle> &panels)
+static real angleAround(const CPoint3d &point, const std::vector<CTriangle> &sail,
+                        const std::vector<CTriangle> &panels)
 {
     real angle = 0;
     for (size_t t = 0; t < sail.size(); t++) {
@@ -182,7 +187,7 @@ static real crossSeamError(const CPanelGroup &sail, const CPanelGroup &flat)
 
     real error = 0;
     for (const CPanel &panel : sail) {
-        for (const CSide *side : {&panel.left, &panel.right}) {
+        for (const CSide *side : { &panel.left, &panel.right }) {
             // Skip the corners of the panels, as this is where flat panels give the sail its depth.
             for (size_t i = 1; i + 1 < side->size(); i++) {
                 const real sailAngle = angleAround(side->at(i), sailTriangles, sailTriangles);
@@ -197,16 +202,13 @@ static real crossSeamError(const CPanelGroup &sail, const CPanelGroup &flat)
     return error * 180 / M_PI;
 }
 
-static const struct {
+static const struct
+{
     const char *name;
     enumSailCut cut;
 } cuts[] = {
-    { "cross", CROSS },
-    { "twist", TWIST },
-    { "horizontal", HORIZONTAL },
-    { "vertical", VERTICAL },
-    { "radial", RADIAL },
-    { "mitre", MITRE },
+    { "cross", CROSS },       { "twist", TWIST },   { "horizontal", HORIZONTAL },
+    { "vertical", VERTICAL }, { "radial", RADIAL }, { "mitre", MITRE },
     { "mitre2", MITRE2 },
 };
 
@@ -293,7 +295,7 @@ static real sideRound(const CSide &side)
  */
 static QList<real> measurePanel(const CPanel &panel)
 {
-    const CSide* outlines[][4] = {
+    const CSide *outlines[][4] = {
         { &panel.left, &panel.top, &panel.right, &panel.bottom },
         { &panel.cutLeft, &panel.cutTop, &panel.cutRight, &panel.cutBottom },
     };
@@ -404,7 +406,11 @@ void tst_SailCpp::compareLayout(const CSailDef &def, const CPanelGroup &flat)
         QCOMPARE(values.size(), fields.size());
         for (int j = 0; j < values.size(); j++)
             QVERIFY2(std::fabs(values[j] - fields[j].toDouble()) < 0.1,
-                     qPrintable(QString("panel %1, column %2 is %3 instead of %4 mm").arg(i + 1).arg(j + 1).arg(values[j], 0, 'f', 1).arg(fields[j])));
+                     qPrintable(QString("panel %1, column %2 is %3 instead of %4 mm")
+                                        .arg(i + 1)
+                                        .arg(j + 1)
+                                        .arg(values[j], 0, 'f', 1)
+                                        .arg(fields[j])));
     }
 }
 
@@ -415,10 +421,9 @@ void tst_SailCpp::cleanupTestCase()
 
     const QDir dir(QFINDTESTDATA("layouts"));
     for (auto layout = m_layouts.cbegin(); layout != m_layouts.cend(); ++layout) {
-        QString text =
-            "# The shape of each developed panel in mm, without then with the hems:\n"
-            "# length of the left, top, right and bottom sides and of the diagonal,\n"
-            "# then round of the left, top, right and bottom sides.\n";
+        QString text = "# The shape of each developed panel in mm, without then with the hems:\n"
+                       "# length of the left, top, right and bottom sides and of the diagonal,\n"
+                       "# then round of the left, top, right and bottom sides.\n";
         for (auto sail = layout->cbegin(); sail != layout->cend(); ++sail)
             text += "\n" + sail.key() + "\n  " + sail->join("\n  ") + "\n";
         writeFile(dir.filePath(layout.key() + ".txt"), text.toUtf8());
@@ -474,8 +479,9 @@ void tst_SailCpp::test3mf()
         QVERIFY(vertices.size() <= int(sail[i].left.size() * sail[i].top.size()));
         QCOMPARE(triangles.size(), int(sail[i].triangles().size()));
         for (int j = 0; j < triangles.size(); j++)
-            for (const char *corner : {"v1", "v2", "v3"})
-                QVERIFY(triangles.at(j).toElement().attribute(corner, "-1").toUInt() < uint(vertices.size()));
+            for (const char *corner : { "v1", "v2", "v3" })
+                QVERIFY(triangles.at(j).toElement().attribute(corner, "-1").toUInt()
+                        < uint(vertices.size()));
     }
 }
 
@@ -483,7 +489,8 @@ void tst_SailCpp::test3mf()
  */
 void tst_SailCpp::testAdd6HemsLongCorners()
 {
-    const struct {
+    const struct
+    {
         CPoint3d bottomLeft, topLeft, topRight, bottomRight;
     } tests[] = {
         // The upper left corner is very sharp.
@@ -533,7 +540,8 @@ void tst_SailCpp::testAdjustDimensions_data()
     QTest::newRow("main") << main << SailAdjustments();
 
     // Change a single dimension of the default sail.
-    const struct {
+    const struct
+    {
         const char *name;
         real CSailDef::*value;
         SailDimension dimension;
@@ -556,22 +564,28 @@ void tst_SailCpp::testAdjustDimensions_data()
     for (const auto &row : rows) {
         CSailDef def = main;
         def.*row.value = row.tooLow;
-        QTest::addRow("%s too low", row.name) << def << SailAdjustments{ { row.dimension, TOO_LOW } };
+        QTest::addRow("%s too low", row.name)
+                << def << SailAdjustments{ { row.dimension, TOO_LOW } };
         def.*row.value = row.tooHigh;
-        QTest::addRow("%s too high", row.name) << def << SailAdjustments{ { row.dimension, TOO_HIGH } };
+        QTest::addRow("%s too high", row.name)
+                << def << SailAdjustments{ { row.dimension, TOO_HIGH } };
     }
 
     CSailDef rig = main;
     rig.tackX = 6301;
     rig.tackY = 3251;
-    QTest::newRow("tack position too high") << rig << SailAdjustments{ { TACK_DISTANCE, TOO_HIGH }, { TACK_HEIGHT, TOO_HIGH } };
+    QTest::newRow("tack position too high")
+            << rig << SailAdjustments{ { TACK_DISTANCE, TOO_HIGH }, { TACK_HEIGHT, TOO_HIGH } };
     rig = main;
     rig.foreI = 28001;
-    QTest::newRow("fore triangle hoist too high") << rig << SailAdjustments{ { FORETRIANGLE_HOIST, TOO_HIGH } };
+    QTest::newRow("fore triangle hoist too high")
+            << rig << SailAdjustments{ { FORETRIANGLE_HOIST, TOO_HIGH } };
     rig = main;
     rig.LOA = 100001;
     QTest::newRow("boat length too high") << rig
-        << SailAdjustments{ { BOAT_LENGTH, TOO_HIGH }, { FORETRIANGLE_BASE, TOO_LOW }, { FORETRIANGLE_HOIST, TOO_LOW } };
+                                          << SailAdjustments{ { BOAT_LENGTH, TOO_HIGH },
+                                                              { FORETRIANGLE_BASE, TOO_LOW },
+                                                              { FORETRIANGLE_HOIST, TOO_LOW } };
 
     // The sail of a small model.
     CSailDef model = main;
@@ -593,7 +607,8 @@ void tst_SailCpp::testAdjustDimensions_data()
     QTest::newRow("boat length too low") << model << SailAdjustments{ { BOAT_LENGTH, TOO_LOW } };
     model.LOA = 2010;
     model.foreJ = 150;
-    QTest::newRow("fore triangle hoist too low") << model << SailAdjustments{ { FORETRIANGLE_HOIST, TOO_LOW } };
+    QTest::newRow("fore triangle hoist too low")
+            << model << SailAdjustments{ { FORETRIANGLE_HOIST, TOO_LOW } };
 
     CSailDef luff = main;
     luff.LOA = 10000;
@@ -630,18 +645,23 @@ void tst_SailCpp::testAdjustDimensions_data()
 
     CSailDef leech = main;
     leech.leechL = 4374;
-    QTest::newRow("leech length too low") << leech << SailAdjustments{ { LEECH_LENGTH, TOO_LOW }, { FOOT_LENGTH, TOO_LOW } };
+    QTest::newRow("leech length too low")
+            << leech << SailAdjustments{ { LEECH_LENGTH, TOO_LOW }, { FOOT_LENGTH, TOO_LOW } };
     leech.leechL = 10801;
-    QTest::newRow("leech length too high") << leech << SailAdjustments{ { LEECH_LENGTH, TOO_HIGH } };
+    QTest::newRow("leech length too high")
+            << leech << SailAdjustments{ { LEECH_LENGTH, TOO_HIGH } };
 
     CSailDef cloth = main;
     cloth.clothW = 82;
     QTest::newRow("cloth width too low") << cloth
-        << SailAdjustments{ { CLOTH_WIDTH, TOO_LOW }, { LEECH_HEM_WIDTH, TOO_HIGH }, { FOOT_HEM_WIDTH, TOO_HIGH } };
+                                         << SailAdjustments{ { CLOTH_WIDTH, TOO_LOW },
+                                                             { LEECH_HEM_WIDTH, TOO_HIGH },
+                                                             { FOOT_HEM_WIDTH, TOO_HIGH } };
     cloth.clothW = 2741;
     QTest::newRow("cloth width too high") << cloth << SailAdjustments{ { CLOTH_WIDTH, TOO_HIGH } };
     cloth.clothW = std::numeric_limits<real>::quiet_NaN();
-    QTest::newRow("cloth width not a number") << cloth << SailAdjustments{ { CLOTH_WIDTH, TOO_HIGH } };
+    QTest::newRow("cloth width not a number")
+            << cloth << SailAdjustments{ { CLOTH_WIDTH, TOO_HIGH } };
 
     CSailDef radial = main;
     radial.nbGores = 13;
@@ -650,7 +670,9 @@ void tst_SailCpp::testAdjustDimensions_data()
     QTest::newRow("gores of a cross cut") << radial << SailAdjustments();
     radial.sailCut = RADIAL;
     QTest::newRow("gores of a radial cut") << radial
-        << SailAdjustments{ { RADIAL_GORES, TOO_HIGH }, { RADIAL_SECTIONS, TOO_LOW }, { LUFF_GORES, TOO_HIGH } };
+                                           << SailAdjustments{ { RADIAL_GORES, TOO_HIGH },
+                                                               { RADIAL_SECTIONS, TOO_LOW },
+                                                               { LUFF_GORES, TOO_HIGH } };
 
     CSailDef jib = main;
     jib.sailType = JIB;
@@ -667,19 +689,24 @@ void tst_SailCpp::testAdjustDimensions_data()
     jib.dihedralDeg = 0;
     QTest::newRow("jib with unused dimensions") << jib << SailAdjustments();
     jib.luffL = 6250;
-    QTest::newRow("jib longer than the stay") << jib << SailAdjustments{ { LUFF_LENGTH, TOO_HIGH } };
+    QTest::newRow("jib longer than the stay")
+            << jib << SailAdjustments{ { LUFF_LENGTH, TOO_HIGH } };
     jib.luffL = 1000;
     jib.leechL = 4000;
     jib.footL = 4000;
     QTest::newRow("jib with a long foot") << jib
-        << SailAdjustments{ { LEECH_LENGTH, TOO_HIGH }, { FOOT_LENGTH, TOO_HIGH }, { CLOTH_WIDTH, TOO_HIGH } };
+                                          << SailAdjustments{ { LEECH_LENGTH, TOO_HIGH },
+                                                              { FOOT_LENGTH, TOO_HIGH },
+                                                              { CLOTH_WIDTH, TOO_HIGH } };
 
     CSailDef wing = main;
     wing.sailType = WING;
     QTest::newRow("wing") << wing << SailAdjustments();
     wing.rake = -1;
     wing.dihedralDeg = 80;
-    QTest::newRow("wing angles") << wing << SailAdjustments{ { LUFF_RAKE, TOO_LOW }, { DIHEDRAL_ANGLE, TOO_LOW } };
+    QTest::newRow("wing angles") << wing
+                                 << SailAdjustments{ { LUFF_RAKE, TOO_LOW },
+                                                     { DIHEDRAL_ANGLE, TOO_LOW } };
     wing = main;
     wing.sailType = WING;
     wing.footL = 9000;
@@ -708,7 +735,8 @@ void tst_SailCpp::testAdjustDimensions()
  */
 void tst_SailCpp::testAdjustDimensionsSamples()
 {
-    const QFileInfoList files = QDir(QFINDTESTDATA("../../test-cases")).entryInfoList(QStringList("*.saildef"));
+    const QFileInfoList files =
+            QDir(QFINDTESTDATA("../../test-cases")).entryInfoList(QStringList("*.saildef"));
     QVERIFY(!files.isEmpty());
     for (const QFileInfo &file : files) {
         CSailDef def = readSailDef(file.filePath());
@@ -746,7 +774,8 @@ void tst_SailCpp::testAdjustHull_data()
     hull.BaftW = 0;
     hull.DfwdHeight = 1750;
     hull.DaftHeight = 1750;
-    const struct {
+    const struct
+    {
         const char *name;
         real CHullDef::*value;
         HullDimension dimension;
@@ -761,26 +790,32 @@ void tst_SailCpp::testAdjustHull_data()
     for (const auto &row : rows) {
         CHullDef def = hull;
         def.*row.value = row.tooLow;
-        QTest::addRow("%s too low", row.name) << def << HullAdjustments{ { row.dimension, TOO_LOW } };
+        QTest::addRow("%s too low", row.name)
+                << def << HullAdjustments{ { row.dimension, TOO_LOW } };
         def.*row.value = row.tooHigh;
-        QTest::addRow("%s too high", row.name) << def << HullAdjustments{ { row.dimension, TOO_HIGH } };
+        QTest::addRow("%s too high", row.name)
+                << def << HullAdjustments{ { row.dimension, TOO_HIGH } };
     }
 
     CHullDef bottom = hull;
     bottom.BfwdHeight = 1401;
     bottom.BaftHeight = 1402;
-    QTest::newRow("bottom too high") << bottom << HullAdjustments{ { BOTTOM_FORWARD_HEIGHT, TOO_HIGH }, { BOTTOM_AFT_HEIGHT, TOO_HIGH } };
+    QTest::newRow("bottom too high") << bottom
+                                     << HullAdjustments{ { BOTTOM_FORWARD_HEIGHT, TOO_HIGH },
+                                                         { BOTTOM_AFT_HEIGHT, TOO_HIGH } };
 
     CHullDef length;
     length.BLWL = 99;
     length.BfwdHeight = length.BaftHeight = 10;
     length.BBW = length.BaftW = 40;
     length.DfwdHeight = length.DaftHeight = 20;
-    QTest::newRow("bottom length too low") << length << HullAdjustments{ { BOTTOM_LENGTH, TOO_LOW } };
+    QTest::newRow("bottom length too low")
+            << length << HullAdjustments{ { BOTTOM_LENGTH, TOO_LOW } };
     length.BLWL = 100001;
     length.BBW = 30000;
     length.DfwdHeight = length.DaftHeight = 20000;
-    QTest::newRow("bottom length too high") << length << HullAdjustments{ { BOTTOM_LENGTH, TOO_HIGH } };
+    QTest::newRow("bottom length too high")
+            << length << HullAdjustments{ { BOTTOM_LENGTH, TOO_HIGH } };
 
     // Without rounding the limits, the height of the deck could not satisfy both of them.
     CHullDef fractions = length;
@@ -789,7 +824,9 @@ void tst_SailCpp::testAdjustHull_data()
     fractions.BBW = fractions.BaftW = 40;
     fractions.DfwdHeight = 0;
     fractions.DaftHeight = 20;
-    QTest::newRow("fractions") << fractions << HullAdjustments{ { BOTTOM_FORWARD_HEIGHT, TOO_HIGH }, { DECK_FORWARD_HEIGHT, TOO_LOW } };
+    QTest::newRow("fractions") << fractions
+                               << HullAdjustments{ { BOTTOM_FORWARD_HEIGHT, TOO_HIGH },
+                                                   { DECK_FORWARD_HEIGHT, TOO_LOW } };
 }
 
 void tst_SailCpp::testAdjustHull()
@@ -807,7 +844,8 @@ void tst_SailCpp::testAdjustHull()
  */
 void tst_SailCpp::testAdjustHullSamples()
 {
-    const QFileInfoList files = QDir(QFINDTESTDATA("../../test-cases")).entryInfoList(QStringList("*.hulldef"));
+    const QFileInfoList files =
+            QDir(QFINDTESTDATA("../../test-cases")).entryInfoList(QStringList("*.hulldef"));
     QVERIFY(!files.isEmpty());
     for (const QFileInfo &file : files) {
         CHullDef def = readHullDef(file.filePath());
@@ -824,7 +862,8 @@ void tst_SailCpp::testAdjustRig_data()
     QTest::newRow("rig") << rig << RigAdjustments();
 
     // Change a single dimension of a rig without spreaders.
-    const struct {
+    const struct
+    {
         const char *name;
         real CRigDef::*value;
         RigDimension dimension;
@@ -844,9 +883,11 @@ void tst_SailCpp::testAdjustRig_data()
         def.SPNB = 0;
         def.LSB = 800;
         def.*row.value = row.tooLow;
-        QTest::addRow("%s too low", row.name) << def << RigAdjustments{ { row.dimension, TOO_LOW } };
+        QTest::addRow("%s too low", row.name)
+                << def << RigAdjustments{ { row.dimension, TOO_LOW } };
         def.*row.value = row.tooHigh;
-        QTest::addRow("%s too high", row.name) << def << RigAdjustments{ { row.dimension, TOO_HIGH } };
+        QTest::addRow("%s too high", row.name)
+                << def << RigAdjustments{ { row.dimension, TOO_HIGH } };
     }
 
     CRigDef mast = rig;
@@ -869,18 +910,23 @@ void tst_SailCpp::testAdjustRig_data()
 
     CRigDef shrouds = rig;
     shrouds.CSB = 399;
-    QTest::newRow("cap shroud base too low") << shrouds << RigAdjustments{ { CAP_SHROUD_BASE, TOO_LOW } };
+    QTest::newRow("cap shroud base too low")
+            << shrouds << RigAdjustments{ { CAP_SHROUD_BASE, TOO_LOW } };
     shrouds.CSB = 801;
-    QTest::newRow("cap shroud base too high") << shrouds << RigAdjustments{ { CAP_SHROUD_BASE, TOO_HIGH } };
+    QTest::newRow("cap shroud base too high")
+            << shrouds << RigAdjustments{ { CAP_SHROUD_BASE, TOO_HIGH } };
     shrouds.LSB = 1401;
     shrouds.CSB = 1500;
-    QTest::newRow("lower shroud base too high") << shrouds << RigAdjustments{ { LOWER_SHROUD_BASE, TOO_HIGH } };
+    QTest::newRow("lower shroud base too high")
+            << shrouds << RigAdjustments{ { LOWER_SHROUD_BASE, TOO_HIGH } };
     shrouds.LSB = 174;
     shrouds.CSB = 300;
-    QTest::newRow("lower shroud base too low") << shrouds << RigAdjustments{ { LOWER_SHROUD_BASE, TOO_LOW } };
+    QTest::newRow("lower shroud base too low")
+            << shrouds << RigAdjustments{ { LOWER_SHROUD_BASE, TOO_LOW } };
 
     // Spreaders which are too low, then too high.
-    const struct {
+    const struct
+    {
         unsigned int spreader;
         RigDimension dimension;
         real tooLow;
@@ -894,14 +940,17 @@ void tst_SailCpp::testAdjustRig_data()
         CRigDef def = rig;
         def.SPNB = row.spreader;
         def.SPH[row.spreader] = row.tooLow;
-        QTest::addRow("spreader %u too low", row.spreader) << def << RigAdjustments{ { row.dimension, TOO_LOW } };
+        QTest::addRow("spreader %u too low", row.spreader)
+                << def << RigAdjustments{ { row.dimension, TOO_LOW } };
         def.SPH[row.spreader] = row.tooHigh;
-        QTest::addRow("spreader %u too high", row.spreader) << def << RigAdjustments{ { row.dimension, TOO_HIGH } };
+        QTest::addRow("spreader %u too high", row.spreader)
+                << def << RigAdjustments{ { row.dimension, TOO_HIGH } };
     }
 
     CRigDef number = rig;
     number.SPNB = 4;
-    QTest::newRow("too many spreaders") << number << RigAdjustments{ { SPREADER_NUMBER, TOO_HIGH } };
+    QTest::newRow("too many spreaders")
+            << number << RigAdjustments{ { SPREADER_NUMBER, TOO_HIGH } };
 }
 
 void tst_SailCpp::testAdjustRig()
@@ -967,12 +1016,12 @@ void tst_SailCpp::testCornerNormals()
 {
     // The triangles have the same area and are perpendicular.
     const CPoint3d start(0, 0, 0), end(0, 1000, 0);
-    const CTriangle facingZ = {start, end, CPoint3d(-1000, 0, 0)};
-    const CTriangle facingX = {end, start, CPoint3d(0, 0, -1000)};
+    const CTriangle facingZ = { start, end, CPoint3d(-1000, 0, 0) };
+    const CTriangle facingX = { end, start, CPoint3d(0, 0, -1000) };
     const CVector3d x(1, 0, 0), z(0, 0, 1), average = (x + z).normalized();
 
-    const std::vector<CVector3d> normals = cornerNormals({facingZ, facingX});
-    const std::vector<CVector3d> expected = {average, average, z, average, average, x};
+    const std::vector<CVector3d> normals = cornerNormals({ facingZ, facingX });
+    const std::vector<CVector3d> expected = { average, average, z, average, average, x };
     QCOMPARE(normals.size(), expected.size());
     for (size_t i = 0; i < normals.size(); i++)
         QVERIFY(qFuzzyCompare(normals[i], expected[i]));
@@ -1028,10 +1077,11 @@ void tst_SailCpp::testExportPanels_data()
     QTest::addColumn<QString>("filename");
     QTest::addColumn<QStringList>("expected");
 
-    QTest::newRow("lower case") << "sail.dxf" << QStringList({"sail-0.dxf", "sail-1.dxf"});
-    QTest::newRow("upper case") << "sail.DXF" << QStringList({"sail-0.DXF", "sail-1.DXF"});
-    QTest::newRow("no extension") << "sail" << QStringList({"sail-0.dxf", "sail-1.dxf"});
-    QTest::newRow("repeated extension") << "sail.dxf.dxf" << QStringList({"sail.dxf-0.dxf", "sail.dxf-1.dxf"});
+    QTest::newRow("lower case") << "sail.dxf" << QStringList({ "sail-0.dxf", "sail-1.dxf" });
+    QTest::newRow("upper case") << "sail.DXF" << QStringList({ "sail-0.DXF", "sail-1.DXF" });
+    QTest::newRow("no extension") << "sail" << QStringList({ "sail-0.dxf", "sail-1.dxf" });
+    QTest::newRow("repeated extension")
+            << "sail.dxf.dxf" << QStringList({ "sail.dxf-0.dxf", "sail.dxf-1.dxf" });
 }
 
 /** Checks that there is one file per panel, next to the requested file.
@@ -1086,7 +1136,7 @@ void tst_SailCpp::testHullClosed_data()
     QTest::newRow("no sweep") << straight;
 
     const QDir dir(QFINDTESTDATA("../../test-cases"));
-    for (const QString &name : dir.entryList({"*.hulldef"}))
+    for (const QString &name : dir.entryList({ "*.hulldef" }))
         QTest::newRow(qPrintable(name)) << readHullDef(dir.filePath(name));
 }
 
@@ -1148,9 +1198,11 @@ void tst_SailCpp::testLoadPanels_data()
     QTest::addColumn<QByteArray>("expected");
 
     const CPanelGroup sail = CSailWorker(CSailDef()).makeSail();
-    QTest::newRow("hull") << int(HULLDEF) << toXml(CHullDef()) << toXml(CHullWorker(CHullDef()).makeHull());
+    QTest::newRow("hull") << int(HULLDEF) << toXml(CHullDef())
+                          << toXml(CHullWorker(CHullDef()).makeHull());
     QTest::newRow("panels") << int(PANELGROUP) << toXml(sail) << toXml(sail);
-    QTest::newRow("rig") << int(RIGDEF) << toXml(CRigDef()) << toXml(CRigWorker(CRigDef()).makeRig());
+    QTest::newRow("rig") << int(RIGDEF) << toXml(CRigDef())
+                         << toXml(CRigWorker(CRigDef()).makeRig());
     QTest::newRow("sail") << int(SAILDEF) << toXml(CSailDef()) << toXml(sail);
 }
 
@@ -1235,8 +1287,7 @@ typedef std::set<std::pair<real, real>> ShroudEnds;
 static ShroudEnds shroudsAtDeck(const CRigDef &def)
 {
     ShroudEnds ends;
-    for (const CPanel &panel : CRigWorker(def).makeRig())
-    {
+    for (const CPanel &panel : CRigWorker(def).makeRig()) {
         const CPoint3d bottom = panel.left.front();
         const CPoint3d top = panel.right.front();
 
@@ -1279,7 +1330,8 @@ void tst_SailCpp::testMakeSail_data()
     defs.append(qMakePair(QString("default"), CSailDef()));
 
     const QDir dir(QFINDTESTDATA("../../test-cases"));
-    const QFileInfoList files = dir.entryInfoList(QStringList("*.saildef"), QDir::Files, QDir::Name);
+    const QFileInfoList files =
+            dir.entryInfoList(QStringList("*.saildef"), QDir::Files, QDir::Name);
     QVERIFY(!files.isEmpty());
     for (const QFileInfo &file : files)
         defs.append(qMakePair(file.completeBaseName(), readSailDef(file.filePath())));
@@ -1491,7 +1543,9 @@ void tst_SailCpp::testMakeSail()
     for (size_t i = 0; i < sail.size(); i++) {
         QVERIFY2(isFinite(sail[i]), qPrintable(QString("3D panel %1").arg(i)));
         // The first panel of some wings is open.
-        QVERIFY2(def.sailType == WING || cornerGap(sail[i]) < 0.01, qPrintable(QString("3D panel %1 has a gap of %2 mm").arg(i).arg(cornerGap(sail[i]))));
+        QVERIFY2(def.sailType == WING || cornerGap(sail[i]) < 0.01,
+                 qPrintable(
+                         QString("3D panel %1 has a gap of %2 mm").arg(i).arg(cornerGap(sail[i]))));
         QVERIFY2(isFinite(flat[i]), qPrintable(QString("flat panel %1").arg(i)));
         QVERIFY2(isFinite(disp[i]), qPrintable(QString("display panel %1").arg(i)));
     }
@@ -1503,7 +1557,9 @@ void tst_SailCpp::testMakeSail()
         const real error = crossSeamError(sail, flat);
         QEXPECT_FAIL("expedition lug radial", "The seams bulge by 1 mm", Continue);
         QEXPECT_FAIL("long gaff lug radial", "The seams bulge by 2 mm", Continue);
-        QVERIFY2(error < 0.3, qPrintable(QString("the flat panels are off by %1 degrees at a cross seam").arg(error)));
+        QVERIFY2(error < 0.3,
+                 qPrintable(QString("the flat panels are off by %1 degrees at a cross seam")
+                                    .arg(error)));
     }
 
     // Whatever the cut, the panels must cover the whole sail without overlapping.
@@ -1513,13 +1569,16 @@ void tst_SailCpp::testMakeSail()
         const real expected = projectedArea(CSailWorker(reference).makeSail(flat, disp));
         const real actual = projectedArea(sail);
         QVERIFY2(std::fabs(actual - expected) < 0.01 * expected,
-                 qPrintable(QString("area is %1 m2 instead of %2 m2").arg(actual * 1e-6).arg(expected * 1e-6)));
+                 qPrintable(QString("area is %1 m2 instead of %2 m2")
+                                    .arg(actual * 1e-6)
+                                    .arg(expected * 1e-6)));
     }
 }
 
 void tst_SailCpp::testOpenFilter()
 {
-    QCOMPARE(openFilter({sailDocument, hullDocument}), QString("Sailcut CAD files (*.saildef *.hulldef)"));
+    QCOMPARE(openFilter({ sailDocument, hullDocument }),
+             QString("Sailcut CAD files (*.saildef *.hulldef)"));
 }
 
 void tst_SailCpp::testPanelOutline()
@@ -1579,7 +1638,8 @@ void tst_SailCpp::testRadialLayoutError_data()
     QTest::newRow("too many sections") << 10u << def.nbGores << def.nbLuffGores << def.clothW;
     QTest::newRow("no gore") << def.nbSections << 0u << 0u << def.clothW;
     QTest::newRow("too many gores") << def.nbSections << 60u << 30u << def.clothW;
-    QTest::newRow("huge number of gores") << def.nbSections << std::numeric_limits<uint>::max() << def.nbLuffGores << def.clothW;
+    QTest::newRow("huge number of gores")
+            << def.nbSections << std::numeric_limits<uint>::max() << def.nbLuffGores << def.clothW;
     QTest::newRow("only luff gores") << def.nbSections << 5u << 5u << def.clothW;
     QTest::newRow("more luff gores than gores") << def.nbSections << 5u << 6u << def.clothW;
     QTest::newRow("no room for the foot") << def.nbSections << 40u << 10u << def.clothW;
@@ -1611,7 +1671,7 @@ void tst_SailCpp::testRadialWidth()
 {
     CSailDef def;
     def.sailCut = RADIAL;
-    for (const real clothW : {600, 700, 800}) {
+    for (const real clothW : { 600, 700, 800 }) {
         def.clothW = clothW;
         CPanelGroup flat, disp;
         CSailWorker(def).makeSail(flat, disp);
@@ -1631,7 +1691,8 @@ void tst_SailCpp::testReadWriteFile()
 
     // The data is not altered, and a shorter content fully replaces a longer one.
     const QString filename = temp.filePath("test.bin");
-    for (const QByteArray &data : {QByteArray("first\r\nsecond\n\0third", 20), QByteArray("short"), QByteArray()}) {
+    for (const QByteArray &data :
+         { QByteArray("first\r\nsecond\n\0third", 20), QByteArray("short"), QByteArray() }) {
         writeFile(filename, data);
         QCOMPARE(readFile(filename), data);
     }
@@ -1643,16 +1704,17 @@ void tst_SailCpp::testReadWriteFile()
 void tst_SailCpp::testRotateNormalized()
 {
     // The result is a unit vector, rotated anti-clockwise.
-    const struct {
+    const struct
+    {
         real angle;
         CVector3d input;
         CVector3d expected;
     } tests[] = {
         { 0, CVector3d(5000, 0, 0), CVector3d(1, 0, 0) },
-        { M_PI/2, CVector3d(5000, 0, 0), CVector3d(0, 1, 0) },
-        { M_PI/2, CVector3d(0, 5000, 0), CVector3d(-1, 0, 0) },
-        { M_PI/6, CVector3d(5000, 0, 0), CVector3d(std::sqrt(3)/2, 0.5, 0) },
-        { -M_PI/6, CVector3d(5000, 0, 0), CVector3d(std::sqrt(3)/2, -0.5, 0) },
+        { M_PI / 2, CVector3d(5000, 0, 0), CVector3d(0, 1, 0) },
+        { M_PI / 2, CVector3d(0, 5000, 0), CVector3d(-1, 0, 0) },
+        { M_PI / 6, CVector3d(5000, 0, 0), CVector3d(std::sqrt(3) / 2, 0.5, 0) },
+        { -M_PI / 6, CVector3d(5000, 0, 0), CVector3d(std::sqrt(3) / 2, -0.5, 0) },
     };
     for (const auto &test : tests)
         QVERIFY(qFuzzyCompare(rotateNormalized(test.angle, test.input), test.expected));
@@ -1684,7 +1746,8 @@ void tst_SailCpp::testSailWidth()
     const CPoint3d leechPoint = worker.clew + CVector3d(worker.peak - worker.clew) * height;
     const CPoint3d luffPoint = worker.tack + luff * height;
     const CVector3d luffNormal = rotateNormalized(M_PI / 2, luff);
-    const real distanceToLuff = std::fabs(CVector3d::dotProduct(leechPoint - worker.tack, luffNormal));
+    const real distanceToLuff =
+            std::fabs(CVector3d::dotProduct(leechPoint - worker.tack, luffNormal));
 
     QVERIFY(std::fabs(worker.IRCwidth(height) - distanceToLuff) < 0.1);
     QVERIFY(std::fabs(worker.SailWidth(height) - CVector3d(leechPoint - luffPoint).length()) < 0.1);
@@ -1715,7 +1778,7 @@ void tst_SailCpp::testSaveError()
     def.sailID = std::string(2 * lowered.rlim_cur, 'x');
     try {
         writeFile(filename, toXml(def));
-    } catch (write_error const&) {
+    } catch (write_error const &) {
         failed = true;
     }
 
@@ -1746,7 +1809,7 @@ void tst_SailCpp::testSaveReadOnlyDirectory()
     bool failed = false;
     try {
         writeFile(filename, "new");
-    } catch (write_error const&) {
+    } catch (write_error const &) {
         failed = true;
     }
 
@@ -1809,7 +1872,8 @@ void tst_SailCpp::testTriangle3d()
     QCOMPARE(Atriangle3d(p3, p1, p2), std::atan2(3, 4));
 
     // Equilateral.
-    QCOMPARE(Atriangle3d(CPoint3d(1000, 0, 0), CPoint3d(0, 1000, 0), CPoint3d(0, 0, 1000)), M_PI / 3);
+    QCOMPARE(Atriangle3d(CPoint3d(1000, 0, 0), CPoint3d(0, 1000, 0), CPoint3d(0, 0, 1000)),
+             M_PI / 3);
 
     // Flat.
     const CPoint3d start(0, 0, 0), middle(0, 0, 1000), end(0, 0, 3000);
@@ -1824,10 +1888,14 @@ void tst_SailCpp::testTriangles_data()
     QTest::addColumn<CPoint3d>("rightMiddle");
     QTest::addColumn<CPoint3d>("topRight");
 
-    QTest::newRow("straight sides") << CPoint3d(0, 450) << CPoint3d(2000, 450) << CPoint3d(2000, 900);
-    QTest::newRow("round sides") << CPoint3d(-100, 450) << CPoint3d(2100, 450) << CPoint3d(2000, 900);
-    QTest::newRow("hollow sides") << CPoint3d(100, 450) << CPoint3d(1900, 450) << CPoint3d(2000, 900);
-    QTest::newRow("pointed, hollow side") << CPoint3d(0, 450) << CPoint3d(900, 450) << CPoint3d(1, 900);
+    QTest::newRow("straight sides")
+            << CPoint3d(0, 450) << CPoint3d(2000, 450) << CPoint3d(2000, 900);
+    QTest::newRow("round sides") << CPoint3d(-100, 450) << CPoint3d(2100, 450)
+                                 << CPoint3d(2000, 900);
+    QTest::newRow("hollow sides") << CPoint3d(100, 450) << CPoint3d(1900, 450)
+                                  << CPoint3d(2000, 900);
+    QTest::newRow("pointed, hollow side")
+            << CPoint3d(0, 450) << CPoint3d(900, 450) << CPoint3d(1, 900);
 }
 
 /** Checks that the triangles cover the panel exactly once and face the same way.
@@ -1846,7 +1914,8 @@ void tst_SailCpp::testTriangles()
 
     real area = 0;
     for (const CTriangle &triangle : panel.triangles()) {
-        const real z = CVector3d::crossProduct(triangle[1] - triangle[0], triangle[2] - triangle[0]).z();
+        const real z =
+                CVector3d::crossProduct(triangle[1] - triangle[0], triangle[2] - triangle[0]).z();
         QVERIFY(z > 0);
         area += z / 2;
     }
@@ -1872,7 +1941,7 @@ void tst_SailCpp::testWing()
 {
     CSailDef def;
     def.sailType = WING;
-    for (const real clothW : {def.clothW, def.leechL / 100 + 1}) {
+    for (const real clothW : { def.clothW, def.leechL / 100 + 1 }) {
         def.clothW = clothW;
         CPanelGroup flat, disp;
         const CPanelGroup sail = CSailWorker(def).makeSail(flat, disp);

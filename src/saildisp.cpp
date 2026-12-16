@@ -30,15 +30,11 @@ const real ZOOM_MAX = pow(ZOOM_FACTOR, 8) * ZOOM_MIN;
 
 /** Constructs a generic view area for a sail.
  */
-CSailDisp::CSailDisp()
-    : m_azimuth(0)
-    , m_elevation(0)
-    , m_zoom(ZOOM_MIN)
+CSailDisp::CSailDisp() : m_azimuth(0), m_elevation(0), m_zoom(ZOOM_MIN)
 {
     // initialise data
     drawLabels = false;
 }
-
 
 /** Returns a rotated copy of the object by a given azimuth and elevation.
  */
@@ -55,7 +51,6 @@ CPanelGroup CSailDisp::dispObject() const
     return baseObject.transformed(matrix);
 }
 
-
 /**
  * Accessor for the logical viewport rectangle.
  */
@@ -63,7 +58,6 @@ CRect3d CSailDisp::logicalRect() const
 {
     return calcLRect(viewRect, baseRect, m_center, m_zoom);
 }
-
 
 /** Resets display zoom and center to their default values.
  */
@@ -73,20 +67,19 @@ void CSailDisp::resetZoomCenter()
     m_zoom = ZOOM_MIN;
 }
 
-
 /** Converts screen coordinates to logical coordinates.
  */
-CPoint3d CSailDisp::screenToLogical( const int x, const int y ) const
+CPoint3d CSailDisp::screenToLogical(const int x, const int y) const
 {
     // avoid division by zero
-    if ((viewRect.width()==0)||(viewRect.height()==0))
+    if ((viewRect.width() == 0) || (viewRect.height() == 0))
         return m_center;
 
     const CRect3d logicalRect = this->logicalRect();
-    return m_center + CVector3d( logicalRect.width() * ( real(x) / viewRect.width() - 0.5 ),
-                                 logicalRect.height() * ( 0.5 - real(y) / viewRect.height() ), 0);
+    return m_center
+            + CVector3d(logicalRect.width() * (real(x) / viewRect.width() - 0.5),
+                        logicalRect.height() * (0.5 - real(y) / viewRect.height()), 0);
 }
-
 
 /** Sets the azimuth view angle.
  *
@@ -97,14 +90,12 @@ void CSailDisp::setAzimuth(real azimuth)
     m_azimuth = azimuth;
 }
 
-
 /** Returns the center of the display in logical coordinates.
  */
 CPoint3d CSailDisp::center() const
 {
     return m_center;
 }
-
 
 /** Sets the center of the display in logical coordinates.
  *
@@ -124,11 +115,10 @@ void CSailDisp::setElevation(real elevation)
     m_elevation = elevation;
 }
 
-
 /** Sets the object that is to be displayed
  *  and center the view.
  */
-void CSailDisp::setObject( const CPanelGroup &obj )
+void CSailDisp::setObject(const CPanelGroup &obj)
 {
     baseObject = obj;
     baseRect = baseObject.boundingRect();
@@ -141,14 +131,12 @@ void CSailDisp::setObject( const CPanelGroup &obj )
     m_center = baseRect.center();
 }
 
-
 /** Set the size of the viewing rectangle.
  */
-void CSailDisp::setViewRect( const CRect3d &rect )
+void CSailDisp::setViewRect(const CRect3d &rect)
 {
     viewRect = rect;
 }
-
 
 /** Returns the zoom factor.
  */
@@ -156,7 +144,6 @@ real CSailDisp::zoom() const
 {
     return m_zoom;
 }
-
 
 /** Sets the zoom factor.
  *
@@ -167,14 +154,12 @@ void CSailDisp::setZoom(real zoom)
     m_zoom = std::max(ZOOM_MIN, std::min(zoom, ZOOM_MAX));
 }
 
-
 /** Zooms IN by a factor ZOOM_FACTOR.
  */
 void CSailDisp::zoomIn()
 {
     setZoom(m_zoom * ZOOM_FACTOR);
 }
-
 
 /** Zooms OUT by a factor ZOOM_FACTOR.
  */

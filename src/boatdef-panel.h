@@ -30,7 +30,6 @@ class QLineEdit;
 class QPushButton;
 class QSpinBox;
 
-
 /**
  * A widget for displaying info about a CVector3d.
  */
@@ -46,8 +45,7 @@ public:
 
 protected:
     /** The spin boxes. */
-    std::vector<QSpinBox*> spinBox;
-
+    std::vector<QSpinBox *> spinBox;
 };
 
 /** A widget for displaying information about a boat element.
@@ -65,7 +63,7 @@ signals:
     /** Signals that the user hit the "Remove" button. */
     void signalRemove();
     /** Signals that the element was modified. */
-    void signalUpdate(const CBoatElement& newelement);
+    void signalUpdate(const CBoatElement &newelement);
 
 private slots:
     void languageChange();
@@ -80,16 +78,16 @@ protected:
     CBoatElement element;
 
     /** groupbox for the element info */
-    QGroupBox* grpInfo;
+    QGroupBox *grpInfo;
 
     /** label for the filename */
-    QLabel* lblFile;
+    QLabel *lblFile;
     /** label for the element name */
-    QLineEdit* txtName;
+    QLineEdit *txtName;
     /** static label saying "file" */
-    QLabel* lblFileStatic;
+    QLabel *lblFileStatic;
     /** static label saying "name" */
-    QLabel* lblNameStatic;
+    QLabel *lblNameStatic;
 
     /** widget for the origin */
     CVector3dWidget *wdgOrigin;
@@ -100,9 +98,7 @@ protected:
     QPushButton *btnReload;
     /** button to remove this CBoatElement */
     QPushButton *btnRemove;
-
 };
-
 
 /** A panel displaying one tab per element of a given
  *  boat definition.
@@ -118,18 +114,18 @@ public:
 
 public slots:
     virtual void slotRemove();
-    virtual void slotUpdate(const CBoatElement& newelement);
+    virtual void slotUpdate(const CBoatElement &newelement);
 
 signals:
     /**  Signals that the boat definition was modified. */
-    void signalUpdate(const CBoatDef& newdef);
+    void signalUpdate(const CBoatDef &newdef);
 
 protected:
     /** the tabbed widget, with one tab per boat element */
     QTabWidget *tabs;
 
     /** the widgets for the boat element parameters */
-    std::vector<CBoatElementWidget*> elementwidget;
+    std::vector<CBoatElementWidget *> elementwidget;
 
     /** the boat definition we are operating one */
     CBoatDef def;

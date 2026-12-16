@@ -28,68 +28,67 @@
 #include <QSlider>
 #include <QSpinBox>
 
-
 /** The constructor.
  *
  * @param parent the parent dialog
  * @param mouldptr pointer to the CSailMould
  */
-CFormMould::CFormMould( QWidget *parent, CSailMould *mouldptr )
-        : QDialog(parent)
+CFormMould::CFormMould(QWidget *parent, CSailMould *mouldptr) : QDialog(parent)
 {
     setModal(true);
-    setWindowTitle( tr( "Sail mould" ) );
+    setWindowTitle(tr("Sail mould"));
 
     // we store the pointer to the CSailMould so we can update it when
     // the user clicks OK
     sailmould = mouldptr;
 
-    setSizeGripEnabled( true );
-    QGridLayout* CFormMouldLayout = new QGridLayout( this );
+    setSizeGripEnabled(true);
+    QGridLayout *CFormMouldLayout = new QGridLayout(this);
 
     // Add the buttons at the bottom of the screen
-    QHBoxLayout* buttonsLayout = new QHBoxLayout();
+    QHBoxLayout *buttonsLayout = new QHBoxLayout();
 
-    buttonsLayout->addItem( new QSpacerItem( 20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum ) );
+    buttonsLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
-    buttonOk = new QPushButton( tr("&OK"), this );
-    buttonOk->setDefault( true );
-    buttonsLayout->addWidget( buttonOk );
+    buttonOk = new QPushButton(tr("&OK"), this);
+    buttonOk->setDefault(true);
+    buttonsLayout->addWidget(buttonOk);
 
-    buttonCancel = new QPushButton( tr("&Cancel"), this );
-    buttonsLayout->addWidget( buttonCancel );
+    buttonCancel = new QPushButton(tr("&Cancel"), this);
+    buttonsLayout->addWidget(buttonCancel);
 
-    CFormMouldLayout->addLayout( buttonsLayout, 1, 1 );
+    CFormMouldLayout->addLayout(buttonsLayout, 1, 1);
 
     // add vertical repartition
-    widgetVert = new CWidgetProfileVert( this, sailmould, tr("Vertical repartition") );
+    widgetVert = new CWidgetProfileVert(this, sailmould, tr("Vertical repartition"));
 
-    CFormMouldLayout->addWidget( widgetVert, 0, 0 );
+    CFormMouldLayout->addWidget(widgetVert, 0, 0);
 
     // add 3 profile areas and bind them to their respective profiles
-    QFrame* frmProfile = new QFrame( this );
-    frmProfile->setFrameShape( QFrame::NoFrame );
-    frmProfile->setFrameShadow( QFrame::Raised );
-    QGridLayout* frmProfileLayout = new QGridLayout( frmProfile );
-    CFormMouldLayout->addWidget( frmProfile, 0, 1 );
+    QFrame *frmProfile = new QFrame(this);
+    frmProfile->setFrameShape(QFrame::NoFrame);
+    frmProfile->setFrameShadow(QFrame::Raised);
+    QGridLayout *frmProfileLayout = new QGridLayout(frmProfile);
+    CFormMouldLayout->addWidget(frmProfile, 0, 1);
 
-    prfTop = new CWidgetProfile( frmProfile, &sailmould->profile[2], tr("Top profile"), widgetVert );
-    prfMiddle = new CWidgetProfile( frmProfile, &sailmould->profile[1], tr("Middle profile"), widgetVert );
-    prfBottom = new CWidgetProfile( frmProfile, &sailmould->profile[0], tr("Bottom profile"), widgetVert );
+    prfTop = new CWidgetProfile(frmProfile, &sailmould->profile[2], tr("Top profile"), widgetVert);
+    prfMiddle = new CWidgetProfile(frmProfile, &sailmould->profile[1], tr("Middle profile"),
+                                   widgetVert);
+    prfBottom = new CWidgetProfile(frmProfile, &sailmould->profile[0], tr("Bottom profile"),
+                                   widgetVert);
 
-    frmProfileLayout->addWidget( prfTop, 0, 0 );
-    frmProfileLayout->addWidget( prfMiddle, 1, 0 );
-    frmProfileLayout->addWidget( prfBottom, 2, 0 );
+    frmProfileLayout->addWidget(prfTop, 0, 0);
+    frmProfileLayout->addWidget(prfMiddle, 1, 0);
+    frmProfileLayout->addWidget(prfBottom, 2, 0);
 
     // init
     //languageChange();
-    resize( QSize(487, 555).expandedTo(minimumSizeHint()) );
+    resize(QSize(487, 555).expandedTo(minimumSizeHint()));
 
     // setting the range for profile spin boxes is done in widgetprofile.cpp
-    prfBottom->spinDepth->setMinimum( 0 );
+    prfBottom->spinDepth->setMinimum(0);
 
     // signals and slots connections
-    connect( buttonOk, SIGNAL( clicked() ), this, SLOT( accept() ) );
-    connect( buttonCancel, SIGNAL( clicked() ), this, SLOT( reject() ) );
+    connect(buttonOk, SIGNAL(clicked()), this, SLOT(accept()));
+    connect(buttonCancel, SIGNAL(clicked()), this, SLOT(reject()));
 }
-

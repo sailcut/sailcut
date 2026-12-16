@@ -24,7 +24,6 @@
 
 #include "sailcalc.h"
 
-
 /** The dimensions of a hull which have limits.
  */
 enum HullDimension {
@@ -55,7 +54,7 @@ public:
     /** hull ID name */
     std::string hullID;
 
-        //deck
+    //deck
     /** deck Length in millimeter */
     real DLOA;
     /** deck forward height in millimeter */
@@ -73,7 +72,7 @@ public:
     /** transom angle in degree from horizontal */
     int TransomA;
 
-    	// bottom data
+    // bottom data
     /** bottom chine Length in millimeter */
     real BLWL;
     /** bottom forward height in millimeter */
@@ -97,7 +96,7 @@ public:
     //* Lower chine aft shape */
     int BaftShape;
 
-        //planking data
+    //planking data
     /** Number of side planks */
     int NBPlank;
     /** auto planking chech box */

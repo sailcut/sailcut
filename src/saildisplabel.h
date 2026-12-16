@@ -24,7 +24,6 @@
 
 class QGridLayout;
 
-
 /** A wireframe display area for a sail, based on a QLabel.
  *
  * @see CSailDispGL
@@ -37,10 +36,10 @@ public:
     void redraw();
 
 protected:
-    void mousePressEvent ( QMouseEvent * );
-    void paintEvent( QPaintEvent * );
-    void resizeEvent( QResizeEvent * );
-    void wheelEvent( QWheelEvent *event);
+    void mousePressEvent(QMouseEvent *);
+    void paintEvent(QPaintEvent *);
+    void resizeEvent(QResizeEvent *);
+    void wheelEvent(QWheelEvent *event);
 
 private:
     /** Has the area been resized since last redraw */

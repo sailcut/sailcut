@@ -24,9 +24,7 @@
 #include <QOpenGLFunctions>
 #include <QOpenGLWidget>
 
-
 class QOpenGLShaderProgram;
-
 
 /** An OpenGL display area for a sail. This is only used if Sailcut is
  * compiled with OpenGL support enabled.
@@ -36,18 +34,18 @@ class QOpenGLShaderProgram;
 class CSailDispGL : public QOpenGLWidget, public QOpenGLFunctions, public CSailDisp
 {
 public:
-    CSailDispGL( QWidget *parent );
+    CSailDispGL(QWidget *parent);
 
     void redraw();
 
 protected:
-    void draw( const CPanel &panel );
-    void draw( const CPanelGroup &sail );
+    void draw(const CPanel &panel);
+    void draw(const CPanelGroup &sail);
     void initializeGL();
-    void mousePressEvent ( QMouseEvent * );
+    void mousePressEvent(QMouseEvent *);
     void paintGL();
-    void resizeGL( int w, int h );
-    void wheelEvent( QWheelEvent *event);
+    void resizeGL(int w, int h);
+    void wheelEvent(QWheelEvent *event);
 
 private:
     QOpenGLShaderProgram *program;
@@ -56,6 +54,5 @@ private:
     int normalAttr;
     int posAttr;
 };
-
 
 #endif

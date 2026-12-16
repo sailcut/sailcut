@@ -30,27 +30,23 @@
 
 /** Constructs an empty CSailDoc object.
  */
-CSailDoc::CSailDoc()
-        : QDomDocument("Sailcut")
+CSailDoc::CSailDoc() : QDomDocument("Sailcut")
 {
     top = createElement("CSailDoc");
     appendChild(top);
 }
 
-
 /** Constructs a CSailDoc from a given XML file.
  *
  * @param filename
  */
-CSailDoc::CSailDoc( const QString &filename )
+CSailDoc::CSailDoc(const QString &filename)
 {
-    if ( !setContent( readFile(filename) ) )
+    if (!setContent(readFile(filename)))
         throw read_error("CSailDoc::CSailDoc : cannot set XML content from file!");
 
     top = documentElement();
 }
-
-
 
 /** Creates an element with the given name and type.
  *
@@ -64,7 +60,6 @@ QDomElement CSailDoc::createElement(const QString &type, const QString &name)
     return e;
 }
 
-
 /** Creates an element with the given name, type and value.
  *
  * @param type a string containing the type of the element
@@ -73,11 +68,10 @@ QDomElement CSailDoc::createElement(const QString &type, const QString &name)
  */
 QDomElement CSailDoc::createElement(const QString &type, const QString &name, const QString &value)
 {
-    QDomElement e = createElement(type,name);
+    QDomElement e = createElement(type, name);
     e.setAttribute("value", value);
     return e;
 }
-
 
 /** Looks for an element with a given name and type in the current XML document.
  *
@@ -90,10 +84,8 @@ QDomElement CSailDoc::findElement(const QDomNode &parent, const QString &type, c
     QDomNamedNodeMap attr;
     QDomNode n = parent.firstChild();
 
-    while ( !n.isNull() )
-    {
-        if (n.nodeName() == type)
-        {
+    while (!n.isNull()) {
+        if (n.nodeName() == type) {
             attr = n.toElement().attributes();
             if (attr.namedItem("name").nodeValue() == name)
                 return n.toElement();
@@ -102,12 +94,13 @@ QDomElement CSailDoc::findElement(const QDomNode &parent, const QString &type, c
     }
 
     // we didn't find the element, throw an exception
-    throw read_error(QString("CSailDoc::findElement(" + type + "," + name + ") : did not find requested element").toStdString());
+    throw read_error(QString("CSailDoc::findElement(" + type + "," + name
+                             + ") : did not find requested element")
+                             .toStdString());
 
     n.clear();
     return n.toElement();
 }
-
 
 /**************************************************************************
 
@@ -121,14 +114,12 @@ QDomElement CSailDoc::findElement(const QDomNode &parent, const QString &type, c
  * @param i the integer
  * @param name the name of the value
  */
-void CSailDoc::get
-( const QDomNode &parent, int &i, const QString &name )
+void CSailDoc::get(const QDomNode &parent, int &i, const QString &name)
 {
-    QDomElement e = findElement( parent, "int", name);
+    QDomElement e = findElement(parent, "int", name);
     QDomNamedNodeMap attr = e.attributes();
     i = attr.namedItem("value").nodeValue().toInt();
 }
-
 
 /** Reads an unsigned integer value from an XML document.
  *
@@ -136,14 +127,12 @@ void CSailDoc::get
  * @param i the unsigned integer
  * @param name the name of the value
  */
-void CSailDoc::get
-( const QDomNode &parent, unsigned int &i, const QString &name )
+void CSailDoc::get(const QDomNode &parent, unsigned int &i, const QString &name)
 {
     int temp;
     get(parent, temp, name);
     i = temp;
 }
-
 
 /** Reads a real value from an XML document.
  *
@@ -151,14 +140,12 @@ void CSailDoc::get
  * @param r the real value
  * @param name the name of the value
  */
-void CSailDoc::get
-( const QDomNode &parent, real &r, const QString &name )
+void CSailDoc::get(const QDomNode &parent, real &r, const QString &name)
 {
-    QDomElement e = findElement( parent, "real", name);
+    QDomElement e = findElement(parent, "real", name);
     QDomNamedNodeMap attr = e.attributes();
     r = attr.namedItem("value").nodeValue().toDouble();
 }
-
 
 /** Reads a std::string value from an XML document.
  *
@@ -166,14 +153,12 @@ void CSailDoc::get
  * @param s the string
  * @param name the name of the string
  */
-void CSailDoc::get
-( const QDomNode &parent, std::string &s, const QString &name )
+void CSailDoc::get(const QDomNode &parent, std::string &s, const QString &name)
 {
-    QDomElement e = findElement( parent, "string", name);
+    QDomElement e = findElement(parent, "string", name);
     QDomNamedNodeMap attr = e.attributes();
     s = attr.namedItem("value").nodeValue().toStdString();
 }
-
 
 /** Reads a QString string value from an XML document.
  *
@@ -181,14 +166,12 @@ void CSailDoc::get
  * @param s the string
  * @param name the name of the string
  */
-void CSailDoc::get
-( const QDomNode &parent, QString &s, const QString &name )
+void CSailDoc::get(const QDomNode &parent, QString &s, const QString &name)
 {
-    QDomElement e = findElement( parent, "string", name);
+    QDomElement e = findElement(parent, "string", name);
     QDomNamedNodeMap attr = e.attributes();
     s = attr.namedItem("value").nodeValue();
 }
-
 
 /** Reads a CPoint3D point with x,y,z coordinates from an XML document.
  *
@@ -196,17 +179,15 @@ void CSailDoc::get
  * @param p the 3D point
  * @param name the name of the 3D point
  */
-void CSailDoc::get
-( const QDomNode &parent, CPoint3d &p, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CPoint3d &p, const QString &name)
 {
     real x, y, z;
-    QDomElement e = findElement( parent, "CPoint3d", name);
+    QDomElement e = findElement(parent, "CPoint3d", name);
     get(e, x, "x");
     get(e, y, "y");
     get(e, z, "z");
     p = CPoint3d(x, y, z);
 }
-
 
 /** Reads an enumPanelGroupType enumerated Panel Group Type from an XML document.
  *
@@ -214,30 +195,21 @@ void CSailDoc::get
  * @param t the enumPanelGroupType
  * @param name the name of the value
  */
-void CSailDoc::get
-( const QDomNode &parent, enumPanelGroupType &t, const QString &name )
+void CSailDoc::get(const QDomNode &parent, enumPanelGroupType &t, const QString &name)
 {
-    QDomElement e = findElement( parent, "enumPanelGroupType", name);
+    QDomElement e = findElement(parent, "enumPanelGroupType", name);
     QString s = e.attributes().namedItem("value").nodeValue();
 
-    if (!s.compare("SAIL"))
-    {
+    if (!s.compare("SAIL")) {
         t = SAIL;
-    }
-    else if (!s.compare("RIG"))
-    {
+    } else if (!s.compare("RIG")) {
         t = RIG;
-    }
-    else if (!s.compare("HULL"))
-    {
+    } else if (!s.compare("HULL")) {
         t = HULL;
-    }
-    else
-    {
+    } else {
         throw read_error("CSailDoc::get : unknown panel group type");
     }
 }
-
 
 /** Reads an enumSailCut enumerated Sail Cut type from an XML document.
  *
@@ -245,10 +217,9 @@ void CSailDoc::get
  * @param c the enumSailCut
  * @param name the name of the value
  */
-void CSailDoc::get
-( const QDomNode &parent, enumSailCut &c, const QString &name )
+void CSailDoc::get(const QDomNode &parent, enumSailCut &c, const QString &name)
 {
-    QDomElement e = findElement( parent, "enumSailCut", name);
+    QDomElement e = findElement(parent, "enumSailCut", name);
     QString s = e.attributes().namedItem("value").nodeValue();
 
     if (!s.compare("CROSS"))
@@ -267,17 +238,15 @@ void CSailDoc::get
         c = MITRE2;
 }
 
-
 /** Reads an enumSailType enumerated Sail Type from an XML document.
  *
  * @param parent the parent node
  * @param t the enumSailType
  * @param name the name of the value
  */
-void CSailDoc::get
-( const QDomNode &parent, enumSailType &t, const QString &name )
+void CSailDoc::get(const QDomNode &parent, enumSailType &t, const QString &name)
 {
-    QDomElement e = findElement( parent, "enumSailType", name);
+    QDomElement e = findElement(parent, "enumSailType", name);
     QString s = e.attributes().namedItem("value").nodeValue();
 
     if (!s.compare("MAINSAIL"))
@@ -288,17 +257,15 @@ void CSailDoc::get
         t = WING;
 }
 
-
 /** Reads an enumBoatElementType enumerated Boat Element Type from an XML document.
  *
  * @param parent the parent node
  * @param t the enumBoatElementType
  * @param name the name of the value
  */
-void CSailDoc::get
-( const QDomNode &parent, enumBoatElementType &t, const QString &name )
+void CSailDoc::get(const QDomNode &parent, enumBoatElementType &t, const QString &name)
 {
-    QDomElement e = findElement( parent, "enumBoatElementType", name);
+    QDomElement e = findElement(parent, "enumBoatElementType", name);
     QString s = e.attributes().namedItem("value").nodeValue();
 
     if (!s.compare("HULLDEF"))
@@ -311,17 +278,15 @@ void CSailDoc::get
         t = PANELGROUP;
 }
 
-
 /** Reads a CHullDef hull definition from an XML document.
  *
  * @param parent the parent node
  * @param d the hull definition
  * @param name the name of the hull definition
  */
-void CSailDoc::get
-( const QDomNode &parent, CHullDef &d, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CHullDef &d, const QString &name)
 {
-    QDomElement e = findElement( parent, "CHullDef", name);
+    QDomElement e = findElement(parent, "CHullDef", name);
 
     get(e, d.hullID, "hullID");
 
@@ -357,7 +322,6 @@ void CSailDoc::get
     //
 }
 
-
 /** Reads a CSailDef sail definition from an XML document.
  *  NEW members are added at the end of the list
  *  See also CSailDoc::put(QDomNode &parent, const CSailDef &d, const QString &name )
@@ -366,10 +330,9 @@ void CSailDoc::get
  * @param d the sail definition
  * @param name the name of the sail definition
  */
-void CSailDoc::get
-( const QDomNode &parent, CSailDef &d, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CSailDef &d, const QString &name)
 {
-    QDomElement e = findElement( parent, "CSailDef", name);
+    QDomElement e = findElement(parent, "CSailDef", name);
 
     /** read sail cut layout and type */
     get(e, d.sailCut, "sailCut");
@@ -419,8 +382,7 @@ void CSailDoc::get
     /** NOTE : we maintain backward file format compatibility by adding below
      * all new members in the order they are introduced in CSailDoc::put
      */
-    try
-    {
+    try {
         /** read Sail ID */
         get(e, d.sailID, "sailID");
 
@@ -439,13 +401,10 @@ void CSailDoc::get
         /** read Foot hem width */
         get(e, d.footHemW, "footHemW");
 
-    }
-    catch (read_error const&)
-    {
+    } catch (read_error const &) {
         /** catch read error to avoid killing the program */
     }
 }
-
 
 /** Reads a CSide sail side from an XML document.
  *
@@ -453,13 +412,11 @@ void CSailDoc::get
  * @param s the sail side
  * @param name the name of the sail side
  */
-void CSailDoc::get
-( const QDomNode &parent, CSide &s, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CSide &s, const QString &name)
 {
-    QDomElement e = findElement( parent, "CSide", name);
+    QDomElement e = findElement(parent, "CSide", name);
     get_vector(e, s, "point");
 }
-
 
 /** Reads a CPanel sail panel from an XML document.
  *
@@ -467,10 +424,9 @@ void CSailDoc::get
  * @param p the panel
  * @param name the name of the panel
  */
-void CSailDoc::get
-( const QDomNode &parent, CPanel &p, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CPanel &p, const QString &name)
 {
-    QDomElement e = findElement( parent, "CPanel", name);
+    QDomElement e = findElement(parent, "CPanel", name);
     get(e, p.top, "top");
     get(e, p.bottom, "bottom");
     get(e, p.left, "left");
@@ -480,16 +436,13 @@ void CSailDoc::get
     get(e, temp, "hasHems");
     p.hasHems = (temp != 0);
 
-    if (p.hasHems)
-    {
+    if (p.hasHems) {
         get(e, p.cutTop, "cutTop");
         get(e, p.cutBottom, "cutBottom");
         get(e, p.cutLeft, "cutLeft");
         get(e, p.cutRight, "cutRight");
     }
-
 }
-
 
 /** Reads a CPanelGroup from an XML document.
  *
@@ -497,10 +450,9 @@ void CSailDoc::get
  * @param g the panel group
  * @param name the name of the panel group
  */
-void CSailDoc::get
-( const QDomNode &parent, CPanelGroup &g, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CPanelGroup &g, const QString &name)
 {
-    QDomElement e = findElement( parent, "CPanelGroup", name);
+    QDomElement e = findElement(parent, "CPanelGroup", name);
     get_vector(e, g, "panel");
     get(e, g.title, "title");
     get_vector(e, g.child, "child");
@@ -508,16 +460,12 @@ void CSailDoc::get
     /* NOTE : we maintain backward file format compatibility
      * by adding below all new members in the order they were introduced
      */
-    try
-    {
+    try {
         get(e, g.type, "type");
-    }
-    catch (read_error const&)
-    {
+    } catch (read_error const &) {
         // to avoid killing the program
     }
 }
-
 
 /** Reads a CProfile sail profile from an XML document.
  *
@@ -525,18 +473,16 @@ void CSailDoc::get
  * @param p the profile
  * @param name the name of the profile
  */
-void CSailDoc::get
-( const QDomNode &parent, CProfile &p, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CProfile &p, const QString &name)
 {
-    QDomElement e = findElement( parent, "CProfile", name);
-    real depth=0,kluff=0,kleech=0;
+    QDomElement e = findElement(parent, "CProfile", name);
+    real depth = 0, kluff = 0, kleech = 0;
     get(e, depth, "depth");
     get(e, kleech, "kleech");
     get(e, kluff, "kluff");
 
-    p = CProfile(depth,kleech,kluff);
+    p = CProfile(depth, kleech, kluff);
 }
-
 
 /** Reads a CBoatDef boat definition from an XML document.
  *
@@ -544,13 +490,11 @@ void CSailDoc::get
  * @param d the boat definition
  * @param name the name of the boat definition
  */
-void CSailDoc::get
-( const QDomNode &parent, CBoatDef &d, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CBoatDef &d, const QString &name)
 {
-    QDomElement e = findElement( parent, "CBoatDef", name);
+    QDomElement e = findElement(parent, "CBoatDef", name);
     get_vector(e, d, "element");
 }
-
 
 /** Reads a CBoatElement from an XML document.
  *
@@ -558,16 +502,14 @@ void CSailDoc::get
  * @param s the boat element
  * @param name the name of the boat element
  */
-void CSailDoc::get
-( const QDomNode &parent, CBoatElement &s, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CBoatElement &s, const QString &name)
 {
-    QDomElement e = findElement( parent, "CBoatElement", name);
-    get(e, (CPanelGroup&)s, "panelgroup");
+    QDomElement e = findElement(parent, "CBoatElement", name);
+    get(e, (CPanelGroup &)s, "panelgroup");
     get(e, s.type, "type");
     get(e, s.filename, "filename");
     get(e, s.origin, "origin");
 }
-
 
 /** Reads a CSailMould sail mould from an XML document.
  *
@@ -575,14 +517,12 @@ void CSailDoc::get
  * @param m the mould
  * @param name the name of the mould
  */
-void CSailDoc::get
-( const QDomNode &parent, CSailMould &m, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CSailMould &m, const QString &name)
 {
-    QDomElement e = findElement( parent, "CSailMould", name);
+    QDomElement e = findElement(parent, "CSailMould", name);
     get(e, m.vertpos, "vertpos");
     get_vector(e, m.profile, "profile");
 }
-
 
 /** Reads a CPrefs set of preferences from an XML document.
  *
@@ -590,23 +530,18 @@ void CSailDoc::get
  * @param p the preferences
  * @param name the name of the preferences
  */
-void CSailDoc::get
-( const QDomNode &parent, CPrefs &p, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CPrefs &p, const QString &name)
 {
-    QDomElement e = findElement( parent, "CPrefs", name);
-    try
-    {
+    QDomElement e = findElement(parent, "CPrefs", name);
+    try {
         get(e, p.language, "language");
         get_vector(e, p.mruDocuments, "mruDocuments");
         get(e, p.mainWindowHeight, "mainWindowHeight");
         get(e, p.mainWindowWidth, "mainWindowWidth");
-    }
-    catch (read_error const&)
-    {
+    } catch (read_error const &) {
         // we do not let this kill the program
     }
 }
-
 
 /** Reads a CRigDef rig definition from an XML document.
  *
@@ -614,10 +549,9 @@ void CSailDoc::get
  * @param d the rig definition
  * @param name the name of the rig definition
  */
-void CSailDoc::get
-( const QDomNode &parent, CRigDef &d, const QString &name )
+void CSailDoc::get(const QDomNode &parent, CRigDef &d, const QString &name)
 {
-    QDomElement e = findElement( parent, "CRigDef", name);
+    QDomElement e = findElement(parent, "CRigDef", name);
 
     get(e, d.rigID, "rigID");
 
@@ -654,7 +588,6 @@ void CSailDoc::get
     //
 }
 
-
 /**************************************************************************
 
                                 Output
@@ -663,53 +596,48 @@ void CSailDoc::get
 
 /** Puts an integer value to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const int &i, const QString &name )
+void CSailDoc::put(QDomNode &parent, const int &i, const QString &name)
 {
-    QDomElement e = createElement("int",name,QString::number(i));
+    QDomElement e = createElement("int", name, QString::number(i));
     parent.appendChild(e);
 }
 
-
 /** Puts an unsigned integer value to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const unsigned int &i, const QString &name )
+void CSailDoc::put(QDomNode &parent, const unsigned int &i, const QString &name)
 {
     put(parent, int(i), name);
 }
 
-
 /** Puts a real value to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const real &r, const QString &name )
+void CSailDoc::put(QDomNode &parent, const real &r, const QString &name)
 {
-    QDomElement e = createElement("real",name, QString::number(r));
+    QDomElement e = createElement("real", name, QString::number(r));
     parent.appendChild(e);
 }
 
-
 /** Puts a std::string value to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const std::string &s, const QString &name )
+void CSailDoc::put(QDomNode &parent, const std::string &s, const QString &name)
 {
     QDomElement e = createElement("string", name, QString::fromStdString(s));
     parent.appendChild(e);
 }
 
-
 /** Puts a QString value to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const QString &s, const QString &name )
+void CSailDoc::put(QDomNode &parent, const QString &s, const QString &name)
 {
     QDomElement e = createElement("string", name, s);
     parent.appendChild(e);
 }
 
-
 /** Puts a CPoint3d to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CPoint3d &p, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CPoint3d &p, const QString &name)
 {
-    QDomElement e = createElement("CPoint3d",name);
+    QDomElement e = createElement("CPoint3d", name);
     parent.appendChild(e);
 
     put(e, p.x(), "x");
@@ -717,14 +645,12 @@ void CSailDoc::put(QDomNode &parent, const CPoint3d &p, const QString &name )
     put(e, p.z(), "z");
 }
 
-
 /** Puts an enumBoatElementType enumerated Boat Element Type to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const enumBoatElementType &t, const QString &name )
+void CSailDoc::put(QDomNode &parent, const enumBoatElementType &t, const QString &name)
 {
     QString value;
-    switch (t)
-    {
+    switch (t) {
     case HULLDEF:
         value = "HULLDEF";
         break;
@@ -738,18 +664,16 @@ void CSailDoc::put(QDomNode &parent, const enumBoatElementType &t, const QString
         value = "PANELGROUP";
         break;
     }
-    QDomElement e = createElement("enumBoatElementType",name,value);
+    QDomElement e = createElement("enumBoatElementType", name, value);
     parent.appendChild(e);
 }
 
-
 /** Puts an enumPanelGroupType enumerated Panel Group Type to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const enumPanelGroupType &t, const QString &name )
+void CSailDoc::put(QDomNode &parent, const enumPanelGroupType &t, const QString &name)
 {
     QString value;
-    switch (t)
-    {
+    switch (t) {
     case SAIL:
         value = "SAIL";
         break;
@@ -760,18 +684,16 @@ void CSailDoc::put(QDomNode &parent, const enumPanelGroupType &t, const QString 
         value = "HULL";
         break;
     }
-    QDomElement e = createElement("enumPanelGroupType",name,value);
+    QDomElement e = createElement("enumPanelGroupType", name, value);
     parent.appendChild(e);
 }
 
-
 /** Puts an enumSailCut enumerated Sail Cut Type to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const enumSailCut &c, const QString &name )
+void CSailDoc::put(QDomNode &parent, const enumSailCut &c, const QString &name)
 {
     QString value;
-    switch (c)
-    {
+    switch (c) {
     case CROSS:
         value = "CROSS";
         break;
@@ -794,18 +716,16 @@ void CSailDoc::put(QDomNode &parent, const enumSailCut &c, const QString &name )
         value = "MITRE2";
         break;
     }
-    QDomElement e = createElement("enumSailCut",name,value);
+    QDomElement e = createElement("enumSailCut", name, value);
     parent.appendChild(e);
 }
 
-
 /** Puts an enumSailType enumerated Sailf Type to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const enumSailType &t, const QString &name )
+void CSailDoc::put(QDomNode &parent, const enumSailType &t, const QString &name)
 {
     QString value;
-    switch (t)
-    {
+    switch (t) {
     case MAINSAIL:
         value = "MAINSAIL";
         break;
@@ -816,16 +736,15 @@ void CSailDoc::put(QDomNode &parent, const enumSailType &t, const QString &name 
         value = "WING";
         break;
     }
-    QDomElement e = createElement("enumSailType",name,value);
+    QDomElement e = createElement("enumSailType", name, value);
     parent.appendChild(e);
 }
 
-
 /** Puts a CHullDef hull definition to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CHullDef &d, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CHullDef &d, const QString &name)
 {
-    QDomElement e = createElement("CHullDef",name);
+    QDomElement e = createElement("CHullDef", name);
     parent.appendChild(e);
 
     put(e, d.hullID, "hullID");
@@ -862,16 +781,15 @@ void CSailDoc::put(QDomNode &parent, const CHullDef &d, const QString &name )
     //
 }
 
-
 /** Puts a CSailDef sail definition to an XML document.
  *  NEW members shall be added at THE END OF THE LIST in order
  *  to maintain backward comaptibility of files.
  *
  *  See also CSailDoc::get(QDomNode &parent, const CSailDef &d, const QString &name )
  */
-void CSailDoc::put(QDomNode &parent, const CSailDef &d, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CSailDef &d, const QString &name)
 {
-    QDomElement e = createElement("CSailDef",name);
+    QDomElement e = createElement("CSailDef", name);
     parent.appendChild(e);
 
     /** write Sail cut and Sail type */
@@ -943,23 +861,21 @@ void CSailDoc::put(QDomNode &parent, const CSailDef &d, const QString &name )
     //
 }
 
-
 /** Puts a CSide sail side to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CSide &s, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CSide &s, const QString &name)
 {
-    QDomElement e = createElement("CSide",name);
+    QDomElement e = createElement("CSide", name);
     parent.appendChild(e);
 
     put_vector(e, s, "point");
 }
 
-
 /** Puts a CPanel sail panel to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CPanel &p, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CPanel &p, const QString &name)
 {
-    QDomElement e = createElement("CPanel",name);
+    QDomElement e = createElement("CPanel", name);
     parent.appendChild(e);
 
     put(e, p.left, "left");
@@ -969,8 +885,7 @@ void CSailDoc::put(QDomNode &parent, const CPanel &p, const QString &name )
 
     put(e, p.hasHems, "hasHems");
 
-    if (p.hasHems)
-    {
+    if (p.hasHems) {
         put(e, p.cutLeft, "cutLeft");
         put(e, p.cutTop, "cutTop");
         put(e, p.cutRight, "cutRight");
@@ -978,12 +893,11 @@ void CSailDoc::put(QDomNode &parent, const CPanel &p, const QString &name )
     }
 }
 
-
 /** Puts a CPanelGroup to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CPanelGroup &g, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CPanelGroup &g, const QString &name)
 {
-    QDomElement e = createElement("CPanelGroup",name);
+    QDomElement e = createElement("CPanelGroup", name);
     parent.appendChild(e);
 
     put_vector(e, g, "panel");
@@ -992,12 +906,11 @@ void CSailDoc::put(QDomNode &parent, const CPanelGroup &g, const QString &name )
     put(e, g.type, "type");
 }
 
-
 /** Puts a CProfile sail profile to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CProfile &p, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CProfile &p, const QString &name)
 {
-    QDomElement e = createElement("CProfile",name);
+    QDomElement e = createElement("CProfile", name);
     parent.appendChild(e);
 
     put(e, p.getDepth(), "depth");
@@ -1005,49 +918,45 @@ void CSailDoc::put(QDomNode &parent, const CProfile &p, const QString &name )
     put(e, p.getLuff(), "kluff");
 }
 
-
 /** Puts a CSailMould sail mould to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CSailMould &m, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CSailMould &m, const QString &name)
 {
-    QDomElement e = createElement("CSailMould",name);
+    QDomElement e = createElement("CSailMould", name);
     parent.appendChild(e);
 
     put(e, m.vertpos, "vertpos");
     put_vector(e, m.profile, "profile");
 }
 
-
 /** Put a CBoatDef boat definition to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CBoatDef &d, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CBoatDef &d, const QString &name)
 {
-    QDomElement e = createElement("CBoatDef",name);
+    QDomElement e = createElement("CBoatDef", name);
     parent.appendChild(e);
 
     put_vector(e, d, "element");
 }
 
-
 /** Put a CBoatElement elements of a boat (sail, hull, rig) to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CBoatElement &s, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CBoatElement &s, const QString &name)
 {
-    QDomElement e = createElement("CBoatElement",name);
+    QDomElement e = createElement("CBoatElement", name);
     parent.appendChild(e);
 
     put(e, s.filename, "filename");
     put(e, s.type, "type");
     put(e, s.origin, "origin");
-    put(e, (CPanelGroup&)s, "panelgroup");
+    put(e, (CPanelGroup &)s, "panelgroup");
 }
-
 
 /** Puts a CPrefs preferences to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CPrefs& p, const QString& name)
+void CSailDoc::put(QDomNode &parent, const CPrefs &p, const QString &name)
 {
-    QDomElement e = createElement("CPrefs",name);
+    QDomElement e = createElement("CPrefs", name);
     parent.appendChild(e);
 
     put(e, p.language, "language");
@@ -1056,12 +965,11 @@ void CSailDoc::put(QDomNode &parent, const CPrefs& p, const QString& name)
     put(e, p.mainWindowWidth, "mainWindowWidth");
 }
 
-
 /** Puts a CRigDef rig definition to an XML document.
  */
-void CSailDoc::put(QDomNode &parent, const CRigDef &d, const QString &name )
+void CSailDoc::put(QDomNode &parent, const CRigDef &d, const QString &name)
 {
-    QDomElement e = createElement("CRigDef",name);
+    QDomElement e = createElement("CRigDef", name);
     parent.appendChild(e);
 
     put(e, d.rigID, "rigID");
@@ -1099,7 +1007,6 @@ void CSailDoc::put(QDomNode &parent, const CRigDef &d, const QString &name )
     //
 }
 
-
 /** Reads an object from an XML file.
  *
  * @param filename the file to read from
@@ -1115,7 +1022,6 @@ static T readObject(const QString &filename, const QString &name)
     return object;
 }
 
-
 /** Converts an object to an XML document.
  *
  * @param object the object to convert
@@ -1129,13 +1035,11 @@ static QByteArray objectToXml(const T &object, const QString &name)
     return doc.toByteArray();
 }
 
-
 /** Reads a boat definition from an XML file. */
 CBoatDef readBoatDef(const QString &filename)
 {
     return readObject<CBoatDef>(filename, "boatdef");
 }
-
 
 /** Reads a hull definition from an XML file. */
 CHullDef readHullDef(const QString &filename)
@@ -1143,13 +1047,11 @@ CHullDef readHullDef(const QString &filename)
     return readObject<CHullDef>(filename, "hulldef");
 }
 
-
 /** Reads panels from an XML file. */
 CPanelGroup readPanelGroup(const QString &filename)
 {
     return readObject<CPanelGroup>(filename, "panelgroup");
 }
-
 
 /** Reads the user's preferences from an XML file. */
 CPrefs readPrefs(const QString &filename)
@@ -1157,13 +1059,11 @@ CPrefs readPrefs(const QString &filename)
     return readObject<CPrefs>(filename, "prefs");
 }
 
-
 /** Reads a rig definition from an XML file. */
 CRigDef readRigDef(const QString &filename)
 {
     return readObject<CRigDef>(filename, "rigdef");
 }
-
 
 /** Reads a sail definition from an XML file. */
 CSailDef readSailDef(const QString &filename)
@@ -1171,13 +1071,11 @@ CSailDef readSailDef(const QString &filename)
     return readObject<CSailDef>(filename, "saildef");
 }
 
-
 /** Converts a boat definition to an XML document. */
 QByteArray toXml(const CBoatDef &def)
 {
     return objectToXml(def, "boatdef");
 }
-
 
 /** Converts a hull definition to an XML document. */
 QByteArray toXml(const CHullDef &def)
@@ -1185,13 +1083,11 @@ QByteArray toXml(const CHullDef &def)
     return objectToXml(def, "hulldef");
 }
 
-
 /** Converts panels to an XML document. */
 QByteArray toXml(const CPanelGroup &panels)
 {
     return objectToXml(panels, "panelgroup");
 }
-
 
 /** Converts the user's preferences to an XML document. */
 QByteArray toXml(const CPrefs &prefs)
@@ -1199,13 +1095,11 @@ QByteArray toXml(const CPrefs &prefs)
     return objectToXml(prefs, "prefs");
 }
 
-
 /** Converts a rig definition to an XML document. */
 QByteArray toXml(const CRigDef &def)
 {
     return objectToXml(def, "rigdef");
 }
-
 
 /** Converts a sail definition to an XML document. */
 QByteArray toXml(const CSailDef &def)

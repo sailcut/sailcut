@@ -25,6 +25,7 @@
 class QWidget;
 
 bool confirmOverwrite(QWidget *parent, const QStringList &filenames);
-QString getSaveFileName(QWidget *parent, const QString &filename, const QString &description, const QString &extension);
+QString getSaveFileName(QWidget *parent, const QString &filename, const QString &description,
+                        const QString &extension);
 
 #endif

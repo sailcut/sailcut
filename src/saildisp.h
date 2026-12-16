@@ -22,7 +22,6 @@
 #include "sailcpp/panelgroup.h"
 #include "sailcpp/sailcalc.h"
 
-
 /** A generic display area for a panel group.
  *
  * @see CSailDispLabel
@@ -34,16 +33,14 @@ public:
     CSailDisp();
 
     /** The destructor. */
-    virtual ~CSailDisp()
-    {}
-    ;
+    virtual ~CSailDisp() { };
 
     /** Acessor for the logical viewport rectangle */
 
     /** Redraw the view. */
     virtual void redraw() = 0;
-    virtual void resetZoomCenter( void );
-    virtual CPoint3d screenToLogical( const int x, const int y ) const;
+    virtual void resetZoomCenter(void);
+    virtual CPoint3d screenToLogical(const int x, const int y) const;
 
     void setAzimuth(real azimuth);
     void setElevation(real elevation);
@@ -51,8 +48,8 @@ public:
     CPoint3d center() const;
     void setCenter(const CPoint3d &newCenter);
 
-    void setObject( const CPanelGroup &objs );
-    void setViewRect( const CRect3d &rect );
+    void setObject(const CPanelGroup &objs);
+    void setViewRect(const CRect3d &rect);
 
     real zoom() const;
     void setZoom(real newZoom);
@@ -81,6 +78,5 @@ private:
     /** Unrotated copy of the object */
     CPanelGroup baseObject;
 };
-
 
 #endif

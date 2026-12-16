@@ -24,12 +24,11 @@
 
 #define MIN_DISTANCE 5
 
-QPolygonF& operator<<(QPolygonF &poly, const CPoint3d &p)
+QPolygonF &operator<<(QPolygonF &poly, const CPoint3d &p)
 {
-    poly << QPointF(p.x(), - p.y());
+    poly << QPointF(p.x(), -p.y());
     return poly;
 }
-
 
 /** Draws a single panel of a sail.
  */
@@ -49,8 +48,7 @@ void CSailPainter::draw(const CPanel &panel)
         poly << *riter;
     drawPolyline(poly);
 
-    if (panel.hasHems)
-    {
+    if (panel.hasHems) {
         // switch pen to red
         const QPen oldPen = pen();
         setPenColor(Qt::red);
@@ -71,14 +69,12 @@ void CSailPainter::draw(const CPanel &panel)
     }
 }
 
-
 /** Draws the label of a panel.
  */
 void CSailPainter::drawLabels(const CPanel &panel)
 {
     drawTextCentered(panel.label.origin, QStringList(QString::fromStdString(panel.label.name)));
 }
-
 
 /** Draws a complete sail.
  */
@@ -88,9 +84,9 @@ void CSailPainter::draw(const CPanelGroup &sail)
 
     // set pen color
     const QPen oldPen = pen();
-    if ( sail.type == HULL )
+    if (sail.type == HULL)
         setPenColor(Qt::darkGreen);
-    else if ( sail.type == RIG )
+    else if (sail.type == RIG)
         setPenColor(Qt::darkRed);
     else
         setPenColor(Qt::blue);
@@ -103,7 +99,6 @@ void CSailPainter::draw(const CPanelGroup &sail)
     // reset pen color
     setPen(oldPen);
 }
-
 
 /** Print a label with a line to a point.
  *
@@ -118,23 +113,20 @@ void CSailPainter::drawArrowLabel(const CPoint3d &pDisp, const QStringList &lst,
     CPoint3d arrowEnd;
 
     CVector3d v = rotateNormalized(angle, CVector3d(1, 0, 0));
-    if (fabs(angle) > .1*M_PI)
-        arrowEnd = pDisp + real( 2 * fontMetrics().height()) * v;
+    if (fabs(angle) > .1 * M_PI)
+        arrowEnd = pDisp + real(2 * fontMetrics().height()) * v;
     else
-        arrowEnd = pDisp + real( 1.3 * fontMetrics().height()) * v;
+        arrowEnd = pDisp + real(1.3 * fontMetrics().height()) * v;
 
-    CVector3d v1 = rotateNormalized(M_PI/6, v);
+    CVector3d v1 = rotateNormalized(M_PI / 6, v);
     arrowStart = pDisp + real(.3 * fontMetrics().height()) * v1;
 
     // the distance from the arrow end to the center of the text box
     real dist;
-    if (fabs(v.x() * textDim.y()) < fabs(textDim.x() * v.y()))
-    {
+    if (fabs(v.x() * textDim.y()) < fabs(textDim.x() * v.y())) {
         // the arrow touches the text box on the top or bottom sides
         dist = fabs(textDim.y() / (2.0 * sin(angle)));
-    }
-    else
-    {
+    } else {
         // the arrow touches the text box on the left or right sides
         dist = fabs(textDim.x() / (2.0 * cos(angle)));
     }
@@ -144,7 +136,6 @@ void CSailPainter::drawArrowLabel(const CPoint3d &pDisp, const QStringList &lst,
     drawLine(int(pDisp.x()), -int(pDisp.y()), int(arrowEnd.x()), -int(arrowEnd.y()));
     drawTextCentered(textCenter, lst);
 }
-
 
 /** Draw a label representing a point's coordinates.
  *
@@ -159,7 +150,6 @@ void CSailPainter::drawCoord(const CPoint3d &point, const real angle)
     lst.append(QString("Y=") + QString::number(point.y(), 'f', 1));
     drawArrowLabel(point, lst, angle);
 }
-
 
 /** Draw a label representing a distance.
  *
@@ -176,15 +166,13 @@ void CSailPainter::drawDelta(const CPoint3d &pDisp, const CVector3d &vValue, rea
     drawArrowLabel(pDisp, lst, angle);
 }
 
-
 /** Draws a cross at a given Point position.
  */
 void CSailPainter::drawCross(const CPoint3d &p, const real size)
 {
-    drawLine(int(p.x()), -int(p.y()+ .5 * size), int(p.x()), -int(p.y() -.5 * size));
+    drawLine(int(p.x()), -int(p.y() + .5 * size), int(p.x()), -int(p.y() - .5 * size));
     drawLine(int(p.x() + .5 * size), -int(p.y()), int(p.x() - .5 * size), -int(p.y()));
 }
-
 
 /** Draw text centered at the given position.
  */
@@ -192,7 +180,6 @@ void CSailPainter::drawTextCentered(const CPoint3d &p, const QString &str)
 {
     drawTextCentered(p, QStringList(str));
 }
-
 
 /** Draw text centered at the given position.
  */
@@ -204,13 +191,11 @@ void CSailPainter::drawTextCentered(const CPoint3d &p, const QStringList &lst)
     real xPos = p.x() - 0.5 * dim.x();
     real yPos = -p.y() + 0.75 * fontMetrics().height() - 0.5 * dim.y();
 
-    for (i = 0; i < lst.size(); i++)
-    {
+    for (i = 0; i < lst.size(); i++) {
         drawText(int(xPos), int(yPos), lst.at(i));
-        yPos +=  fontMetrics().height();
+        yPos += fontMetrics().height();
     }
 }
-
 
 /** Draw all the sail's panel labels.
  */
@@ -224,7 +209,6 @@ void CSailPainter::drawLabels(const CPanelGroup &sail)
         drawLabels(sail.child[i]);
 }
 
-
 /** Draw the markers for a panel.
  *
  * @param currentPanel
@@ -232,71 +216,73 @@ void CSailPainter::drawLabels(const CPanelGroup &sail)
 void CSailPainter::drawMarkers(const CPanel &currentPanel)
 {
     unsigned int npt = 0;
-    real dx=0, dy=0;
+    real dx = 0, dy = 0;
 
     // top fwd corners
-    drawCoord(currentPanel.top.front(), .6*M_PI);
+    drawCoord(currentPanel.top.front(), .6 * M_PI);
 
     // top  middle
-    npt = int ( (currentPanel.top.size() -1) /2 );
-    if ( CVector3d(currentPanel.top[npt] - currentPanel.top.front()).length() > MIN_DISTANCE )
-    {
-        dx = CVector3d::dotProduct(currentPanel.top[npt] - currentPanel.top.front(),
-                                   CVector3d(currentPanel.top.back() - currentPanel.top.front() ).normalized());
-        dy = Distance3d(currentPanel.top[npt] , currentPanel.top.front() , currentPanel.top.back() );
-        drawDelta(currentPanel.top[npt], CVector3d(dx, dy, 0), .45*M_PI);
+    npt = int((currentPanel.top.size() - 1) / 2);
+    if (CVector3d(currentPanel.top[npt] - currentPanel.top.front()).length() > MIN_DISTANCE) {
+        dx = CVector3d::dotProduct(
+                currentPanel.top[npt] - currentPanel.top.front(),
+                CVector3d(currentPanel.top.back() - currentPanel.top.front()).normalized());
+        dy = Distance3d(currentPanel.top[npt], currentPanel.top.front(), currentPanel.top.back());
+        drawDelta(currentPanel.top[npt], CVector3d(dx, dy, 0), .45 * M_PI);
     }
 
     // top aft corner
-    if ( CVector3d(currentPanel.top.back() - currentPanel.top.front()).length() > MIN_DISTANCE )
-        drawCoord(currentPanel.top.back(), .25*M_PI);
+    if (CVector3d(currentPanel.top.back() - currentPanel.top.front()).length() > MIN_DISTANCE)
+        drawCoord(currentPanel.top.back(), .25 * M_PI);
 
     // right middle
-    npt = (currentPanel.right.size() -1)/2;
-    drawCoord(currentPanel.right[npt], 0.05*M_PI);
+    npt = (currentPanel.right.size() - 1) / 2;
+    drawCoord(currentPanel.right[npt], 0.05 * M_PI);
 
     // left side
-    if ( CVector3d(currentPanel.left.back() - currentPanel.left.front()).length() > MIN_DISTANCE )
-    {
+    if (CVector3d(currentPanel.left.back() - currentPanel.left.front()).length() > MIN_DISTANCE) {
         // left bottom
-        drawCoord(currentPanel.left.front(), -.7*M_PI);
+        drawCoord(currentPanel.left.front(), -.7 * M_PI);
         // left middle
-        npt = (currentPanel.left.size() -1)/2;
-        drawCoord(currentPanel.left[npt], .95*M_PI);
+        npt = (currentPanel.left.size() - 1) / 2;
+        drawCoord(currentPanel.left[npt], .95 * M_PI);
         // left upper middle
-        if ( CVector3d(currentPanel.left[npt+1] - currentPanel.left[npt]).length() > MIN_DISTANCE )
-            drawCoord(currentPanel.left[npt+1], .8*M_PI);
+        if (CVector3d(currentPanel.left[npt + 1] - currentPanel.left[npt]).length() > MIN_DISTANCE)
+            drawCoord(currentPanel.left[npt + 1], .8 * M_PI);
     }
 
     // bottom intermediate fwd
-    npt = int ( (currentPanel.bottom.size() -1) /5 );
-    if ( CVector3d(currentPanel.bottom[npt] - currentPanel.bottom.front()).length() > MIN_DISTANCE )
-    {
-        dx = CVector3d::dotProduct(currentPanel.bottom[npt] -  currentPanel.bottom.front(),
-                                   CVector3d(currentPanel.bottom.back() -  currentPanel.bottom.front()).normalized());
-        dy = Distance3d( currentPanel.bottom[npt] ,  currentPanel.bottom.front() ,  currentPanel.bottom.back() );
-        drawDelta(currentPanel.bottom[npt], CVector3d(dx, dy, 0), -.65*M_PI);
+    npt = int((currentPanel.bottom.size() - 1) / 5);
+    if (CVector3d(currentPanel.bottom[npt] - currentPanel.bottom.front()).length() > MIN_DISTANCE) {
+        dx = CVector3d::dotProduct(
+                currentPanel.bottom[npt] - currentPanel.bottom.front(),
+                CVector3d(currentPanel.bottom.back() - currentPanel.bottom.front()).normalized());
+        dy = Distance3d(currentPanel.bottom[npt], currentPanel.bottom.front(),
+                        currentPanel.bottom.back());
+        drawDelta(currentPanel.bottom[npt], CVector3d(dx, dy, 0), -.65 * M_PI);
     }
     // bottom intermediate middle
-    npt = int ( (currentPanel.bottom.size() -1) /2 );
-    dx = CVector3d::dotProduct(currentPanel.bottom[npt] - currentPanel.bottom.front(),
-                               CVector3d(currentPanel.bottom.back() - currentPanel.bottom.front()).normalized());
-    dy = Distance3d( currentPanel.bottom[npt] ,  currentPanel.bottom.front() ,  currentPanel.bottom.back() );
-    drawDelta(currentPanel.bottom[npt], CVector3d(dx, dy, 0), -.55*M_PI);
+    npt = int((currentPanel.bottom.size() - 1) / 2);
+    dx = CVector3d::dotProduct(
+            currentPanel.bottom[npt] - currentPanel.bottom.front(),
+            CVector3d(currentPanel.bottom.back() - currentPanel.bottom.front()).normalized());
+    dy = Distance3d(currentPanel.bottom[npt], currentPanel.bottom.front(),
+                    currentPanel.bottom.back());
+    drawDelta(currentPanel.bottom[npt], CVector3d(dx, dy, 0), -.55 * M_PI);
 
     // bottom intermediate aft
-    npt = int ( (currentPanel.bottom.size() -1) *4/5 );
-    if ( CVector3d(currentPanel.bottom[npt] - currentPanel.bottom.back()).length() > MIN_DISTANCE )
-    {
-        dx = CVector3d::dotProduct(currentPanel.bottom[npt] - currentPanel.bottom.front(),
-                                   CVector3d(currentPanel.bottom.back() -  currentPanel.bottom.front()).normalized());
-        dy = Distance3d( currentPanel.bottom[npt] ,  currentPanel.bottom.front(),  currentPanel.bottom.back() );
-        drawDelta(currentPanel.bottom[npt], CVector3d(dx, dy, 0), -.4*M_PI );
+    npt = int((currentPanel.bottom.size() - 1) * 4 / 5);
+    if (CVector3d(currentPanel.bottom[npt] - currentPanel.bottom.back()).length() > MIN_DISTANCE) {
+        dx = CVector3d::dotProduct(
+                currentPanel.bottom[npt] - currentPanel.bottom.front(),
+                CVector3d(currentPanel.bottom.back() - currentPanel.bottom.front()).normalized());
+        dy = Distance3d(currentPanel.bottom[npt], currentPanel.bottom.front(),
+                        currentPanel.bottom.back());
+        drawDelta(currentPanel.bottom[npt], CVector3d(dx, dy, 0), -.4 * M_PI);
     }
     // bottom aft corner
-    drawCoord(currentPanel.bottom.back(), -.25*M_PI);
+    drawCoord(currentPanel.bottom.back(), -.25 * M_PI);
 }
-
 
 /** Draw the markers for a full sail.
  *
@@ -307,7 +293,6 @@ void CSailPainter::drawMarkers(const CPanelGroup &sail)
     for (unsigned int i = 0; i < sail.size(); i++)
         drawMarkers(sail[i]);
 }
-
 
 /** Set the font size.
  *
@@ -348,15 +333,11 @@ void CSailPainter::setPenWidth()
  *
  * @param lRect the logical viewport rectangle
  */
-void CSailPainter::setWindow(const CRect3d& lRect)
+void CSailPainter::setWindow(const CRect3d &lRect)
 {
-    QPainter::setWindow( int(lRect.min.x()),
-                         int(-lRect.max.y()),
-                         int(lRect.width()),
-                         int(lRect.height())
-                       );
+    QPainter::setWindow(int(lRect.min.x()), int(-lRect.max.y()), int(lRect.width()),
+                        int(lRect.height()));
 }
-
 
 /** Return text size vector.
  */
@@ -366,8 +347,7 @@ CVector3d CSailPainter::textSize(const QStringList &lst)
     int i;
 
     // calculate text height and width by scanning the list of lines
-    for (i = 0; i < lst.size(); i++)
-    {
+    for (i = 0; i < lst.size(); i++) {
         real lineWidth = fontMetrics().boundingRect(lst.at(i)).width();
         if (lineWidth > v.x())
             v.setX(lineWidth);
@@ -377,22 +357,16 @@ CVector3d CSailPainter::textSize(const QStringList &lst)
     return v;
 }
 
-
 /** Return the viewport rectangle.
  */
 CRect3d CSailPainter::viewRect() const
 {
-    return CRect3d(CPoint3d(0,0,0), CPoint3d(viewport().width(), viewport().height(), 0));
+    return CRect3d(CPoint3d(0, 0, 0), CPoint3d(viewport().width(), viewport().height(), 0));
 }
-
 
 /** Construct a new CTextPainter.
  */
-CTextPainter::CTextPainter(QPaintDevice *pd)
-        : CSailPainter(pd)
-{
-}
-
+CTextPainter::CTextPainter(QPaintDevice *pd) : CSailPainter(pd) { }
 
 /** Reset the text cursors to its initial position.
  */
@@ -418,7 +392,6 @@ void CTextPainter::printHeader(const QString title)
     yPos += 1.5 * textBox.height();
 }
 
-
 /** Print a data section title.
  *
  * @param title the title of the section
@@ -431,7 +404,6 @@ void CTextPainter::printDataSection(const QString title)
     yPos += fontMetrics().height();
 }
 
-
 /** Print a line of data.
  *
  * @param title the title for the current line of data
@@ -439,14 +411,15 @@ void CTextPainter::printDataSection(const QString title)
  * @param data1 second value
  * @param data2 third value
  */
-void CTextPainter::printDataLine(const QString title, const QString data0, const QString data1, const QString data2)
+void CTextPainter::printDataLine(const QString title, const QString data0, const QString data1,
+                                 const QString data2)
 {
     // The widest character of a font can be several times wider than a letter.
     const int letterWidth = fontMetrics().horizontalAdvance("X");
-    unsigned int x1 = int(xPos + 2  * letterWidth);
-    unsigned int x2 = int(x1   + 26 * letterWidth);
-    unsigned int x3 = int(x2   + 13 * letterWidth);
-    unsigned int x4 = int(x3   + 13 * letterWidth);
+    unsigned int x1 = int(xPos + 2 * letterWidth);
+    unsigned int x2 = int(x1 + 26 * letterWidth);
+    unsigned int x3 = int(x2 + 13 * letterWidth);
+    unsigned int x4 = int(x3 + 13 * letterWidth);
 
     drawText(x1, int(yPos), title);
     drawText(x2, int(yPos), data0);
@@ -455,5 +428,3 @@ void CTextPainter::printDataLine(const QString title, const QString data0, const
 
     yPos += .8 * fontMetrics().height();
 }
-
-

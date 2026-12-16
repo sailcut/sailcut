@@ -27,11 +27,10 @@
 #include "adjustments.h"
 #include "formhulldef.h"
 
-
 /** The names of the dimensions. Some labels of the dialog are used by both the
  *  deck and the bottom, so they cannot be displayed on their own.
  */
-static const std::map<HullDimension, const char*> dimensionLabels = {
+static const std::map<HullDimension, const char *> dimensionLabels = {
     { BOTTOM_LENGTH, QT_TRANSLATE_NOOP("CFormHullDef", "Bottom length") },
     { BOTTOM_FORWARD_HEIGHT, QT_TRANSLATE_NOOP("CFormHullDef", "Bottom forward height") },
     { BOTTOM_AFT_HEIGHT, QT_TRANSLATE_NOOP("CFormHullDef", "Bottom aft height") },
@@ -41,14 +40,12 @@ static const std::map<HullDimension, const char*> dimensionLabels = {
     { DECK_AFT_HEIGHT, QT_TRANSLATE_NOOP("CFormHullDef", "Deck aft height") },
 };
 
-
 /** The constructor.
  *
  * @param parent the parent window
  * @param hullptr pointer to the CHullDef
  */
-CFormHullDef::CFormHullDef( QWidget* parent, CHullDef * hullptr )
-        : QDialog(parent)
+CFormHullDef::CFormHullDef(QWidget *parent, CHullDef *hullptr) : QDialog(parent)
 {
     setupUi(this);
     setModal(true);
@@ -57,17 +54,16 @@ CFormHullDef::CFormHullDef( QWidget* parent, CHullDef * hullptr )
        the user clicks OK */
     hulldef = hullptr;
 
-    showDimensions( HullAdjustments() );
+    showDimensions(HullAdjustments());
 
     /// signal and slots connections
-    connect( btnCheck, SIGNAL( clicked() ), this, SLOT( slotCheck() ) );
-    connect( btnOK, SIGNAL( clicked() ), this, SLOT( accept() ) );
-    connect( btnCancel, SIGNAL( clicked() ), this, SLOT( reject() ) );
+    connect(btnCheck, SIGNAL(clicked()), this, SLOT(slotCheck()));
+    connect(btnOK, SIGNAL(clicked()), this, SLOT(accept()));
+    connect(btnCancel, SIGNAL(clicked()), this, SLOT(reject()));
 
     // resize
     resize(minimumSizeHint());
 }
-
 
 /** Reads the dimensions entered by the user, and adjusts the ones which
  *  are out of limits.
@@ -82,7 +78,6 @@ HullAdjustments CFormHullDef::check()
     return adjustments;
 }
 
-
 /** Saves the parameters entered by the user in the CHullDef.
  *  slot connected to OK button
  */
@@ -93,14 +88,12 @@ void CFormHullDef::accept()
         QDialog::accept();
 }
 
-
 /** Returns the translated names of some dimensions, separated by commas.
  */
 QString CFormHullDef::dimensionNames(const HullAdjustments &adjustments)
 {
     return ::dimensionNames(adjustments, dimensionLabels, "CFormHullDef");
 }
-
 
 /** Checks the dimensions, and tells the user if some were adjusted.
  *  Slot connected to the Check button.
@@ -116,7 +109,6 @@ bool CFormHullDef::slotCheck()
     QMessageBox::information(this, "Sailcut", adjustmentMessage(dimensionNames(adjustments)));
     return false;
 }
-
 
 /** Stores the dimensions entered by the user in the CHullDef.
  */
@@ -150,7 +142,6 @@ void CFormHullDef::readDimensions()
     hulldef->TopPlankA = spinBox_TopPlankA->value();
     hulldef->LowPlankA = spinBox_LowPlankA->value();
 }
-
 
 /** Displays the dimensions of the hull.
  *

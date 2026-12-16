@@ -34,7 +34,6 @@ class CSailMould;
 class CLabelProfileVert;
 class CRect3d;
 
-
 /** Drawing area for the vertical repartition.
  */
 class CLabelProfileVert : public QLabel
@@ -43,8 +42,8 @@ public:
     CLabelProfileVert(QWidget *, CSailMould *);
 
 protected:
-    void paintEvent( QPaintEvent *);
-    void resizeEvent( QResizeEvent * );
+    void paintEvent(QPaintEvent *);
+    void resizeEvent(QResizeEvent *);
 
 private:
     /** The CSailMould we are displaying */
@@ -57,7 +56,6 @@ private:
     bool wasResized;
 };
 
-
 /** Widget for displaying vertical repartition.
  *
  * @see CProfile
@@ -69,13 +67,10 @@ class CWidgetProfileVert : public QWidget
     Q_OBJECT
 
 public:
-    CWidgetProfileVert( QWidget*, CSailMould*, QString );
+    CWidgetProfileVert(QWidget *, CSailMould *, QString);
 
     /** redraw the vertical repartion drawing */
-    void updateLabel()
-    {
-        lblDrawVert->update();
-    }
+    void updateLabel() { lblDrawVert->update(); }
 
 protected slots:
     virtual void slotSliderVert();
@@ -86,15 +81,13 @@ protected:
     CSailMould *sailmould;
 
     /** groupbox for vertical repartition */
-    QGroupBox* grpVertical;
+    QGroupBox *grpVertical;
     /** label for the vertical repartition */
-    QLabel* lblVertical;
+    QLabel *lblVertical;
     /** slider for the vertical repartition */
-    QSlider* sliderVertical;
+    QSlider *sliderVertical;
     /** the vertical repartition drawing area */
-    CLabelProfileVert * lblDrawVert;
-
-
+    CLabelProfileVert *lblDrawVert;
 };
 
 #endif // WIDGETPROFILEVERT_H

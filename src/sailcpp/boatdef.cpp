@@ -20,9 +20,7 @@
 
 /** The constructor.
  */
-CBoatDef::CBoatDef()
-{}
-
+CBoatDef::CBoatDef() { }
 
 /** Produce the combined panel group made up of all the panels
  */

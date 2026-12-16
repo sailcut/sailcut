@@ -24,7 +24,6 @@
 
 #include "sailcalc.h"
 
-
 /** The dimensions of a rig which have limits.
  */
 enum RigDimension {

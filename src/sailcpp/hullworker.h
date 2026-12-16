@@ -22,7 +22,6 @@
 #include "panelgroup.h"
 #include "hulldef.h"
 
-
 /** The CHullWorker class does all the hull-related calculations.
  *  It is used to create the hull from its definition.
  *
@@ -41,13 +40,13 @@ protected:
     real xBmax;
 
     /** function compute a point on Deck edge  */
-    CPoint3d ptDeck( const real &x );
+    CPoint3d ptDeck(const real &x);
     /** function compute a point on Keel line */
-    CPoint3d ptKeel( const real &x);
+    CPoint3d ptKeel(const real &x);
     /** function compute a point on chine n */
-    CPoint3d ptChine(const int &n, const real &x );
+    CPoint3d ptChine(const int &n, const real &x);
     /** function compute a point on lower Chine */
-    CPoint3d ptLowChine( const real &x );
+    CPoint3d ptLowChine(const real &x);
 
     /** central plane longitudinal X-Y */
     CSubSpace planeCentral;
@@ -73,7 +72,6 @@ protected:
     CPanel deck;
     CPanel plank;
     CPanel chine;
-
 };
 
 #endif

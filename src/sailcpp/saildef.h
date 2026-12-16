@@ -25,10 +25,9 @@
 #include "sailcalc.h"
 #include "sailmould.h"
 
-
 // enumerated types
 enum enumSailType { MAINSAIL, JIB, WING };
-enum enumSailCut { CROSS, TWIST, HORIZONTAL, VERTICAL, RADIAL, MITRE , MITRE2};
+enum enumSailCut { CROSS, TWIST, HORIZONTAL, VERTICAL, RADIAL, MITRE, MITRE2 };
 
 /** The dimensions of a sail which have limits.
  */
@@ -106,9 +105,9 @@ public:
     /** The straight line Leech length in mm */
     real leechL;
     /** The value of round of sides */
-    real luffR,  gaffR,  leechR,  footR;
+    real luffR, gaffR, leechR, footR;
     /** The position of round of sides in percent of its length*/
-    int  luffRP, gaffRP, leechRP, footRP;
+    int luffRP, gaffRP, leechRP, footRP;
     /** The cloth width */
     real clothW;
     /** The seam width between panels in mm */

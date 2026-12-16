@@ -22,7 +22,6 @@
 #include "ui_formhulldefbase.h"
 #include "sailcpp/hulldef.h"
 
-
 /** The hull definition dialog, where the user enters
  *  the parameters of the hull.
  */
@@ -31,7 +30,7 @@ class CFormHullDef : public QDialog, private Ui::CFormHullDefBase
     Q_OBJECT
 
 public:
-    CFormHullDef( QWidget *, CHullDef* );
+    CFormHullDef(QWidget *, CHullDef *);
 
     HullAdjustments check();
     virtual void accept();

@@ -32,8 +32,7 @@ public:
     CFormHull(QWidget *parent = 0);
 
 protected:
-    DocumentType documentType() const
-    { return hullDocument; };
+    DocumentType documentType() const { return hullDocument; };
     void read(const QString &filename);
     void write(const QString &filename);
 
@@ -42,7 +41,7 @@ private slots:
     void slotDef();
 
 private:
-    void setDef(const CHullDef& newdef);
+    void setDef(const CHullDef &newdef);
     void setupMenuBar();
 
     CHullDef def;

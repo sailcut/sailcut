@@ -20,32 +20,28 @@
 
 /** Constructs a panel group with the specified number of panels.
  */
-CPanelGroup::CPanelGroup( unsigned int nbpanels /* = 0 */)
+CPanelGroup::CPanelGroup(unsigned int nbpanels /* = 0 */)
 {
     resize(nbpanels);
     type = SAIL;
 }
 
-
 /** Copy constructor.
  */
-CPanelGroup::CPanelGroup( const CPanelGroup& s )
-        : std::vector<CPanel>(s)
+CPanelGroup::CPanelGroup(const CPanelGroup &s) : std::vector<CPanel>(s)
 {
     title = s.title;
     child = s.child;
     type = s.type;
 }
 
-
 /** Construct a panel group from a single panel.
  */
-CPanelGroup::CPanelGroup( const CPanel& p )
+CPanelGroup::CPanelGroup(const CPanel &p)
 {
     resize(1);
     at(0) = p;
 }
-
 
 /** Returns the smallest 3D box that contains all the panels.
  */
@@ -55,56 +51,49 @@ CRect3d CPanelGroup::boundingRect() const
     bool rect_filled = 0;
     unsigned int i;
 
-    if ( size() > 0 )
-    {
+    if (size() > 0) {
         rect = at(0).boundingRect();
         for (i = 1; i < size(); i++)
-            rect = rect.join( at(i).boundingRect() );
+            rect = rect.join(at(i).boundingRect());
         rect_filled = 1;
     }
 
-    if ( child.size() > 0 )
-    {
+    if (child.size() > 0) {
         if (rect_filled)
-            rect = rect.join( child[0].boundingRect() );
+            rect = rect.join(child[0].boundingRect());
         else
             rect = child[0].boundingRect();
 
         for (i = 1; i < child.size(); i++)
-            rect = rect.join( child[i].boundingRect() );
+            rect = rect.join(child[i].boundingRect());
     }
     return rect;
 }
-
 
 /** Positions each of the display Sail's panels' label.
      The font size is defined in void CSailDispLabel::drawLabels()
  */
 void CPanelGroup::placeLabels()
 {
-    for (unsigned int i = 0; i < size(); i++)
-    {
+    for (unsigned int i = 0; i < size(); i++) {
         at(i).label.name = std::to_string(i);
         at(i).placeLabel();
     }
 }
-
 
 /** Positions each of the plotted Sail's panels' label.
      The font size is default 5 mm
  */
 void CPanelGroup::plotLabels()
 {
-    for (unsigned int i = 0; i < size(); i++)
-    {
+    for (unsigned int i = 0; i < size(); i++) {
         at(i).label.name = std::to_string(i);
         at(i).label.height = 5;
         // position the label and orientate it
         at(i).label.origin = at(i).bottom[2];
-        at(i).label.direction = CVector3d( at(i).bottom[3]- at(i).bottom[2]);
+        at(i).label.direction = CVector3d(at(i).bottom[3] - at(i).bottom[2]);
     }
 }
-
 
 /** Transform a sail.
  */
@@ -119,10 +108,9 @@ CPanelGroup CPanelGroup::transformed(const CMatrix4x4 &m) const
     return ret;
 }
 
-
 /** Performs an assignment.
  */
-CPanelGroup& CPanelGroup::operator=(const CPanelGroup& s)
+CPanelGroup &CPanelGroup::operator=(const CPanelGroup &s)
 {
     if (&s == this)
         return *this;
@@ -135,23 +123,18 @@ CPanelGroup& CPanelGroup::operator=(const CPanelGroup& s)
     return *this;
 }
 
-
 /** Outputs a CPanelGroup to a stream.
  */
-std::ostream& operator<<(std::ostream &o, const CPanelGroup &s)
+std::ostream &operator<<(std::ostream &o, const CPanelGroup &s)
 {
     unsigned int i;
-    for (i = 0; i < s.size(); i++)
-    {
+    for (i = 0; i < s.size(); i++) {
         o << "===== CPanel : " << i << " ====" << std::endl;
         o << s[i] << std::endl;
     }
-    for (i = 0; i < s.child.size(); i++)
-    {
+    for (i = 0; i < s.child.size(); i++) {
         o << "===== child CPanelGroup : " << i << " ====" << std::endl;
         o << s.child[i] << std::endl;
     }
     return o;
 }
-
-

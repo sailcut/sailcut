@@ -31,8 +31,7 @@
  *
  * @param parent the parent widget
  */
-CFormBoat::CFormBoat(QWidget *parent)
-    : CFormMain(parent)
+CFormBoat::CFormBoat(QWidget *parent) : CFormMain(parent)
 {
     // create main widget
     setupMainWidget();
@@ -41,14 +40,12 @@ CFormBoat::CFormBoat(QWidget *parent)
     setupMenuBar();
 
     // set language
-    connect(qApp, SIGNAL(languageChanged()),
-            this, SLOT(languageChange()));
+    connect(qApp, SIGNAL(languageChanged()), this, SLOT(languageChange()));
     languageChange();
 
     // set initial definition
     setDef(def);
 }
-
 
 /**
  * Adds a new element to the boat.
@@ -76,7 +73,6 @@ void CFormBoat::add(const QString &newfile)
     setDef(def);
 }
 
-
 /**
  * Sets the strings of the subwidgets using the current
  * language.
@@ -84,22 +80,19 @@ void CFormBoat::add(const QString &newfile)
 void CFormBoat::languageChange()
 {
     updateTitle();
-    menuAdd->setTitle( tr("&Add") );
-    actionAddFile->setText( tr("file") );
+    menuAdd->setTitle(tr("&Add"));
+    actionAddFile->setText(tr("file"));
 }
-
 
 void CFormBoat::read(const QString &filename)
 {
     setDef(readBoatDef(filename));
 }
 
-
 void CFormBoat::write(const QString &filename)
 {
     writeFile(filename, toXml(def));
 }
-
 
 /**
  * We got a new boat definition, update widgets.
@@ -112,7 +105,6 @@ void CFormBoat::setDef(const CBoatDef &newdef)
     defpanel->setDef(def);
     tabs->setObject(def.makePanelGroup());
 }
-
 
 /**
  * Creates the main widget
@@ -127,9 +119,9 @@ void CFormBoat::setupMainWidget()
     splitter->addWidget(defpanel);
     setCentralWidget(splitter);
 
-    connect(defpanel, SIGNAL(signalUpdate(const CBoatDef& )), this, SLOT(slotUpdate(const CBoatDef& )));
+    connect(defpanel, SIGNAL(signalUpdate(const CBoatDef &)), this,
+            SLOT(slotUpdate(const CBoatDef &)));
 }
-
 
 /**
  * Creates the menu bar
@@ -137,7 +129,7 @@ void CFormBoat::setupMainWidget()
 void CFormBoat::setupMenuBar()
 {
     menuAdd = new QMenu(this);
-    actionAddFile = menuAdd->addAction( "", this, SLOT( slotAdd() ) );
+    actionAddFile = menuAdd->addAction("", this, SLOT(slotAdd()));
     addFileMenu(menuAdd);
 }
 
@@ -146,28 +138,25 @@ void CFormBoat::setupMenuBar()
  */
 void CFormBoat::slotAdd()
 {
-    const QString filter = openFilter({sailDocument, hullDocument, rigDocument, panelsDocument});
+    const QString filter = openFilter({ sailDocument, hullDocument, rigDocument, panelsDocument });
     QString newfile = QFileDialog::getOpenFileName(0, tr("Open"), "", filter);
     if (newfile.isNull())
         return;
 
     try {
         add(newfile);
-    } catch (std::exception const&) {
+    } catch (std::exception const &) {
         // Besides reading the file, calculating the panels can fail.
         showLoadError(newfile);
     }
 }
-
 
 /**
  * The boat definition was modified by the user.
  *
  * @param newdef The new boat definition
  */
-void CFormBoat::slotUpdate(const CBoatDef& newdef)
+void CFormBoat::slotUpdate(const CBoatDef &newdef)
 {
     setDef(newdef);
 }
-
-

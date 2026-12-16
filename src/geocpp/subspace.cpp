@@ -20,7 +20,6 @@
 
 #include "geocpp/subspace.h"
 
-
 static CVector3d fromRealVector(const std::vector<real> &vv)
 {
     CVector3d v;
@@ -28,7 +27,6 @@ static CVector3d fromRealVector(const std::vector<real> &vv)
         v[i] = vv[i];
     return v;
 }
-
 
 static std::vector<real> toRealVector(const CVector3d &v)
 {
@@ -39,7 +37,6 @@ static std::vector<real> toRealVector(const CVector3d &v)
     return vv;
 }
 
-
 /*******************************************************
 
                Construction / destruction
@@ -48,11 +45,7 @@ static std::vector<real> toRealVector(const CVector3d &v)
 
 /** Constructs an empty CSubSpace.
  */
-CSubSpace::CSubSpace()
-    : isEmpty(true)
-{
-}
-
+CSubSpace::CSubSpace() : isEmpty(true) { }
 
 /** Constructs a CSubSpace from a point and either the equations or
  * a base of the subspace.
@@ -62,42 +55,41 @@ CSubSpace::CSubSpace()
  * @param createflags specifies whether we were given the equations or the base of the subspace
  */
 CSubSpace::CSubSpace(const CVector3d &pi, const CMatrix &mi, subspaceflags_t createflags)
-    : isEmpty(false)
-    , p(pi)
+    : isEmpty(false), p(pi)
 {
-    switch ( createflags )
-    {
+    switch (createflags) {
     case GEOCPP_FROM_EQS:
         // equations are given in lines
-        if ( (mi.rows() > 0) && (mi.columns() != SIZE) )
-            throw std::invalid_argument("CSubSpace::CSubSpace(p,m,GEOCPP_FROM_EQS) : dimension mismatch between p and m");
+        if ((mi.rows() > 0) && (mi.columns() != SIZE))
+            throw std::invalid_argument("CSubSpace::CSubSpace(p,m,GEOCPP_FROM_EQS) : dimension "
+                                        "mismatch between p and m");
 
         m = mi;
         break;
     case GEOCPP_FROM_BASE:
         // base is given in column format
-        if ( (mi.columns() > 0) && (mi.rows() != SIZE) )
-            throw std::invalid_argument("CSubSpace::CSubSpace(p,m,GEOCPP_FROM_BASE) : dimension mismatch between p and m");
+        if ((mi.columns() > 0) && (mi.rows() != SIZE))
+            throw std::invalid_argument("CSubSpace::CSubSpace(p,m,GEOCPP_FROM_BASE) : dimension "
+                                        "mismatch between p and m");
 
         m = mi.transposed().kern(SIZE).transposed();
         break;
     default:
-        throw std::invalid_argument("CSubSpace::CSubspace(p,m,createflags) : unknown creation flags");
+        throw std::invalid_argument(
+                "CSubSpace::CSubspace(p,m,createflags) : unknown creation flags");
     }
 }
-
 
 /** Test whether the CSubSpace contains a given point.
  */
 bool CSubSpace::contains(const CVector3d &point) const
 {
-    std::vector<real> prod = m * toRealVector(point-p);
+    std::vector<real> prod = m * toRealVector(point - p);
     real lengthSquared = 0;
     for (size_t i = 0; i < prod.size(); ++i)
         lengthSquared += prod[i] * prod[i];
     return sqrt(lengthSquared) <= EPS_DISTANCE;
 }
-
 
 /** Return the subspace's dimension. */
 int CSubSpace::getdim() const
@@ -117,20 +109,16 @@ CSubSpace CSubSpace::intersect(const CSubSpace &h2) const
 
     std::vector<real> b1 = m * toRealVector(p);
     std::vector<real> b2 = h2.m * toRealVector(h2.p);
-    std::vector<real> bb( m.rows() + h2.m.rows() );
-    CMatrix mm( m.rows() + h2.m.rows(), SIZE );
-    for (size_t i = 0 ; i < mm.rows() ; i++)
-    {
-        if ( i < m.rows() )
-        {
-            for (size_t j = 0 ; j < mm.columns() ; j++)
-                mm(i,j) = m(i,j);
+    std::vector<real> bb(m.rows() + h2.m.rows());
+    CMatrix mm(m.rows() + h2.m.rows(), SIZE);
+    for (size_t i = 0; i < mm.rows(); i++) {
+        if (i < m.rows()) {
+            for (size_t j = 0; j < mm.columns(); j++)
+                mm(i, j) = m(i, j);
             bb[i] = b1[i];
-        }
-        else
-        {
-            for (size_t j = 0 ; j < mm.columns() ; j++)
-                mm(i,j) = h2.m(i - m.rows(), j);
+        } else {
+            for (size_t j = 0; j < mm.columns(); j++)
+                mm(i, j) = h2.m(i - m.rows(), j);
             bb[i] = b2[i - m.rows()];
         }
     }
@@ -141,8 +129,7 @@ CSubSpace CSubSpace::intersect(const CSubSpace &h2) const
     mm.gaussjordan(NULL, NULL, &soltype, &bb, &k);
 
     CVector3d s = fromRealVector(bb);
-    switch (soltype)
-    {
+    switch (soltype) {
     case ONE:
         // system has unique solution
         return CSubSpace(s, CMatrix::id(SIZE), GEOCPP_FROM_EQS);
@@ -156,15 +143,14 @@ CSubSpace CSubSpace::intersect(const CSubSpace &h2) const
     return CSubSpace();
 }
 
-
 CVector3d CSubSpace::intersectionPoint(const CSubSpace &h2, const std::string &name) const
 {
     CSubSpace i = intersect(h2);
     if (i.getdim() != 0)
-        throw std::runtime_error("CSubSpace::intersectionPoint : intersection " + name + " is not a point");
+        throw std::runtime_error("CSubSpace::intersectionPoint : intersection " + name
+                                 + " is not a point");
     return i.getp();
 }
-
 
 /** Create a CSubSpace representing a 3D line from a point and a vector.
  *
@@ -173,8 +159,7 @@ CVector3d CSubSpace::intersectionPoint(const CSubSpace &h2, const std::string &n
  */
 CSubSpace CSubSpace::line(const CPoint3d &p, const CVector3d &v)
 {
-    if (!v.length())
-    {
+    if (!v.length()) {
         std::cout << "CSubSpace::line : Crash point = " << p << std::endl;
         throw std::invalid_argument("CSubSpace::line : Input vector cannot be zero point ");
     }
@@ -184,26 +169,22 @@ CSubSpace CSubSpace::line(const CPoint3d &p, const CVector3d &v)
     return CSubSpace(p, m, GEOCPP_FROM_BASE);
 }
 
-
 /** Create a CSubSpace representing a 3D plane from a point and two vectors.
  *
  * @param p a point of the plane
  * @param v1 a vector in the plane
  * @param v2 a second vector in the plane, not colinear with v1
  */
-CSubSpace CSubSpace::plane(const CPoint3d &p, const CVector3d &v1, const CVector3d& v2)
+CSubSpace CSubSpace::plane(const CPoint3d &p, const CVector3d &v1, const CVector3d &v2)
 {
-    if (!CVector3d::crossProduct(v1, v2).length())
-    {
+    if (!CVector3d::crossProduct(v1, v2).length()) {
         std::cout << "CSubSpace::plane : Crash point = " << p << std::endl;
         throw std::invalid_argument("CSubSpace::plane : 2 Vectors cannot be colinear");
     }
-    CMatrix m(3,2);
-    for (int i = 0; i < 3; i++)
-    {
+    CMatrix m(3, 2);
+    for (int i = 0; i < 3; i++) {
         m(i, 0) = v1[i];
         m(i, 1) = v2[i];
     }
     return CSubSpace(p, m, GEOCPP_FROM_BASE);
 }
-

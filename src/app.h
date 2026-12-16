@@ -36,7 +36,7 @@ class CSailApp : public QApplication
     Q_PROPERTY(QSize windowSize READ windowSize WRITE setWindowSize NOTIFY windowSizeChanged)
 
 public:
-    CSailApp(int &argc, char** argv);
+    CSailApp(int &argc, char **argv);
 
     void readPrefs();
     void writePrefs();

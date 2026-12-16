@@ -22,15 +22,13 @@
 
 /** Constructs a QLabel based view area.
  */
-CSailDispLabel::CSailDispLabel( QWidget * parent )
-        : QLabel( parent ), wasResized(true)
+CSailDispLabel::CSailDispLabel(QWidget *parent) : QLabel(parent), wasResized(true)
 {
     // set the background to white
     QPalette pal = palette();
-    pal.setColor( QPalette::Window, Qt::white );
-    setPalette( pal );
+    pal.setColor(QPalette::Window, Qt::white);
+    setPalette(pal);
 }
-
 
 /** Forces a redraw of the view area.
  */
@@ -39,31 +37,27 @@ void CSailDispLabel::redraw()
     update();
 }
 
-
 /** We received a mouse click.
  */
-void CSailDispLabel::mousePressEvent ( QMouseEvent *event )
+void CSailDispLabel::mousePressEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton)
-    {
-        setCenter(screenToLogical(event->pos().x(),event->pos().y()));
+    if (event->button() == Qt::LeftButton) {
+        setCenter(screenToLogical(event->pos().x(), event->pos().y()));
         redraw();
     }
 }
 
-
 /** We received a request to paint the drawing area.
  */
-void CSailDispLabel::paintEvent( QPaintEvent * )
+void CSailDispLabel::paintEvent(QPaintEvent *)
 {
     // erase viewport
-    CSailPainter painter( this );
+    CSailPainter painter(this);
     QRect rect = painter.viewport();
     painter.eraseRect(rect);
 
     // check if the window was resized since last redraw
-    if ( wasResized )
-    {
+    if (wasResized) {
         setViewRect(painter.viewRect());
         wasResized = 0;
     }
@@ -79,8 +73,7 @@ void CSailDispLabel::paintEvent( QPaintEvent * )
     painter.draw(obj);
 
     // optionally draw labels
-    if (drawLabels)
-    {
+    if (drawLabels) {
         painter.drawLabels(obj);
         /*/ draw markers on edges for test purpose
         painter.setFontSize(10, zoom/10);
@@ -91,18 +84,16 @@ void CSailDispLabel::paintEvent( QPaintEvent * )
     painter.end();
 }
 
-
 /** The draw area has been resized.
  */
-void CSailDispLabel::resizeEvent( QResizeEvent * )
+void CSailDispLabel::resizeEvent(QResizeEvent *)
 {
     wasResized = 1;
 }
 
-
 /** We received a mouse wheel movement.
  */
-void CSailDispLabel::wheelEvent( QWheelEvent *event)
+void CSailDispLabel::wheelEvent(QWheelEvent *event)
 {
     const int delta = event->pixelDelta().y();
     if (delta > 0)

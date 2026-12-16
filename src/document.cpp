@@ -36,7 +36,6 @@ bool isDocument(const QString &filename, const DocumentType &type)
     return filename.endsWith(type.extension, Qt::CaseInsensitive);
 }
 
-
 /** Loads the panels of a boat element from the file it refers to.
  *
  * @param element the boat element, its type and file name must be set
@@ -49,8 +48,7 @@ void loadPanels(CBoatElement &element)
 
     // Only replace the panels, not the description of the element.
     CPanelGroup &panels = element;
-    switch (element.type)
-    {
+    switch (element.type) {
     case SAILDEF:
         panels = CSailWorker(readSailDef(filename)).makeSail();
         break;
@@ -65,7 +63,6 @@ void loadPanels(CBoatElement &element)
         break;
     }
 }
-
 
 /** Returns the filter for a dialog which opens documents.
  *

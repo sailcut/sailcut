@@ -29,16 +29,13 @@
 #include <QTabWidget>
 #include <QPushButton>
 
-
 /** The constructor for a CVector3dWidget.
  *
  * @param parent the parent widget
  */
-CVector3dWidget::CVector3dWidget(QWidget *parent)
-        : QWidget(parent)
+CVector3dWidget::CVector3dWidget(QWidget *parent) : QWidget(parent)
 {
-    for (int i = 0; i < 3; i++)
-    {
+    for (int i = 0; i < 3; i++) {
         QSpinBox *spin = new QSpinBox(this);
         spin->setRange(-10000, 10000);
         spin->setSingleStep(10);
@@ -52,7 +49,7 @@ CVector3dWidget::CVector3dWidget(QWidget *parent)
     QLabel *lblStaticZ = new QLabel(this);
     lblStaticZ->setText("z");
 
-    QHBoxLayout* layout = new QHBoxLayout(this);
+    QHBoxLayout *layout = new QHBoxLayout(this);
     layout->addWidget(lblStaticX);
     layout->addWidget(spinBox[0], 1);
     layout->addWidget(lblStaticY);
@@ -60,7 +57,6 @@ CVector3dWidget::CVector3dWidget(QWidget *parent)
     layout->addWidget(lblStaticZ);
     layout->addWidget(spinBox[2], 1);
 }
-
 
 /** Returns the vector corresponding to the user's input.
  */
@@ -72,7 +68,6 @@ CVector3d CVector3dWidget::getVector()
     return v;
 }
 
-
 /** Set the input boxes from a given vector.
  *
  * @param v the new vector to display
@@ -83,29 +78,27 @@ void CVector3dWidget::setVector(const CVector3d &v)
         spinBox[i]->setValue(int(v[i]));
 }
 
-
 /** The constructor.
  *
  * @param parent the parent widget
  */
-CBoatElementWidget::CBoatElementWidget(QWidget *parent)
-        : QWidget(parent)
+CBoatElementWidget::CBoatElementWidget(QWidget *parent) : QWidget(parent)
 {
-    grpInfo = new QGroupBox( 0 );
-    QGridLayout* iLayout = new QGridLayout( grpInfo );
+    grpInfo = new QGroupBox(0);
+    QGridLayout *iLayout = new QGridLayout(grpInfo);
 
-    lblFileStatic = new QLabel( grpInfo );
-    iLayout->addWidget( lblFileStatic, 0, 0 );
-    lblFile = new QLabel( grpInfo );
-    iLayout->addWidget( lblFile, 0, 1 );
+    lblFileStatic = new QLabel(grpInfo);
+    iLayout->addWidget(lblFileStatic, 0, 0);
+    lblFile = new QLabel(grpInfo);
+    iLayout->addWidget(lblFile, 0, 1);
 
-    lblNameStatic = new QLabel( grpInfo );
-    iLayout->addWidget( lblNameStatic, 1, 0 );
-    txtName = new QLineEdit( grpInfo );
-    iLayout->addWidget( txtName, 1, 1 );
+    lblNameStatic = new QLabel(grpInfo);
+    iLayout->addWidget(lblNameStatic, 1, 0);
+    txtName = new QLineEdit(grpInfo);
+    iLayout->addWidget(txtName, 1, 1);
 
     btnReload = new QPushButton(grpInfo);
-    iLayout->addWidget( btnReload, 2, 1);
+    iLayout->addWidget(btnReload, 2, 1);
 
     wdgOrigin = new CVector3dWidget(grpInfo);
     iLayout->addWidget(wdgOrigin, 3, 0, 1, 3);
@@ -115,73 +108,66 @@ CBoatElementWidget::CBoatElementWidget(QWidget *parent)
     btnUpdate = new QPushButton(this);
     btnRemove = new QPushButton(this);
 
-    QGridLayout* layout = new QGridLayout(this);
+    QGridLayout *layout = new QGridLayout(this);
     layout->addWidget(grpInfo, 0, 0, 1, 3);
 
     layout->addWidget(btnRemove, 1, 0);
-    layout->addItem( new QSpacerItem( 20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum ), 1, 1 );
+    layout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum), 1, 1);
     layout->addWidget(btnUpdate, 1, 2);
 
     // pack everything upward
-    layout->addItem( new QSpacerItem( 20, 20, QSizePolicy::Minimum, QSizePolicy::Expanding ), 2, 0 );
+    layout->addItem(new QSpacerItem(20, 20, QSizePolicy::Minimum, QSizePolicy::Expanding), 2, 0);
 
     // set language
-    connect(qApp, SIGNAL(languageChanged()),
-            this, SLOT(languageChange()));
+    connect(qApp, SIGNAL(languageChanged()), this, SLOT(languageChange()));
     languageChange();
 
     /* connect signals */
-    connect( btnUpdate, SIGNAL( clicked() ), this, SLOT(slotUpdate()) );
-    connect( btnReload, SIGNAL( clicked() ), this, SLOT(slotReload()) );
-    connect( btnRemove, SIGNAL( clicked() ), this, SLOT(slotRemove()) );
+    connect(btnUpdate, SIGNAL(clicked()), this, SLOT(slotUpdate()));
+    connect(btnReload, SIGNAL(clicked()), this, SLOT(slotReload()));
+    connect(btnRemove, SIGNAL(clicked()), this, SLOT(slotRemove()));
 }
-
 
 /**
  * Sets the strings of the subwidgets using the current language.
  */
 void CBoatElementWidget::languageChange()
 {
-    grpInfo->setTitle( tr( "Element information" ) );
-    lblFileStatic->setText( tr("file") );
-    lblNameStatic->setText( tr("name") );
-    btnReload->setText( tr("Reload") );
-    btnRemove->setText( tr("Remove") );
-    btnUpdate->setText( tr("Update") );
+    grpInfo->setTitle(tr("Element information"));
+    lblFileStatic->setText(tr("file"));
+    lblNameStatic->setText(tr("name"));
+    btnReload->setText(tr("Reload"));
+    btnRemove->setText(tr("Remove"));
+    btnUpdate->setText(tr("Update"));
 }
-
 
 /**
  * The boat element changed, update widgets.
  *
  * @param newelement The new value of the boat element
  */
-void CBoatElementWidget::setElement(const CBoatElement& newelement)
+void CBoatElementWidget::setElement(const CBoatElement &newelement)
 {
     element = newelement;
-    lblFile->setText( QString::fromStdString(element.filename) );
-    txtName->setText( QString::fromStdString(element.title) );
-    wdgOrigin->setVector( element.origin );
+    lblFile->setText(QString::fromStdString(element.filename));
+    txtName->setText(QString::fromStdString(element.title));
+    wdgOrigin->setVector(element.origin);
 }
-
 
 /**
  * The "reload" button was pressed, fire signalUpdate.
  */
 void CBoatElementWidget::slotReload()
 {
-    try
-    {
+    try {
         loadPanels(element);
         signalUpdate(element);
-    }
-    catch (std::exception const&)
-    {
+    } catch (std::exception const &) {
         // Besides reading the file, calculating the panels can fail.
-        QMessageBox::information(0, tr("error"), tr("There was an error reading from the selected file."));
+        QMessageBox::information(0, tr("error"),
+                                 tr("There was an error reading from the selected file."));
     }
 }
-
 
 /**
  * The "remove" button was pressed, fire signalRemove.
@@ -190,7 +176,6 @@ void CBoatElementWidget::slotRemove()
 {
     signalRemove();
 }
-
 
 /**
  * The "update" button was pressed, fire signalUpdate.
@@ -202,32 +187,27 @@ void CBoatElementWidget::slotUpdate()
     signalUpdate(element);
 }
 
-
-
 /**
  * The constructor.
  *
  * @param parent the parent widget
  */
-CBoatDefPanel::CBoatDefPanel(QWidget *parent)
-        : QWidget(parent)
+CBoatDefPanel::CBoatDefPanel(QWidget *parent) : QWidget(parent)
 {
-    QGridLayout *layout = new QGridLayout( this );
+    QGridLayout *layout = new QGridLayout(this);
     tabs = new QTabWidget(this);
-    layout->addWidget( tabs, 0, 0);
+    layout->addWidget(tabs, 0, 0);
 }
-
 
 /**
  * We were passed a new boat definition, update the widgets.
  *
  * @param newdef The new boat definition
  */
-void CBoatDefPanel::setDef(const CBoatDef& newdef)
+void CBoatDefPanel::setDef(const CBoatDef &newdef)
 {
     unsigned int i;
-    for (i = 0; i < elementwidget.size(); i++)
-    {
+    for (i = 0; i < elementwidget.size(); i++) {
         tabs->removeTab(i);
         delete elementwidget[i];
     }
@@ -235,13 +215,13 @@ void CBoatDefPanel::setDef(const CBoatDef& newdef)
     def = newdef;
     elementwidget.resize(def.size());
 
-    for (i = 0; i < def.size(); i++)
-    {
+    for (i = 0; i < def.size(); i++) {
         elementwidget[i] = new CBoatElementWidget(0);
         elementwidget[i]->setElement(def[i]);
 
         connect(elementwidget[i], SIGNAL(signalRemove()), this, SLOT(slotRemove()));
-        connect(elementwidget[i], SIGNAL(signalUpdate(const CBoatElement&)), this, SLOT(slotUpdate(const CBoatElement&)));
+        connect(elementwidget[i], SIGNAL(signalUpdate(const CBoatElement &)), this,
+                SLOT(slotUpdate(const CBoatElement &)));
 
         tabs->addTab(elementwidget[i], QString::fromStdString(def[i].title));
     }
@@ -249,8 +229,6 @@ void CBoatDefPanel::setDef(const CBoatDef& newdef)
     if (elementwidget.size() > 0)
         tabs->setCurrentIndex(0);
 }
-
-
 
 /**
  * The user requested the removal of the current boat element.
@@ -261,18 +239,17 @@ void CBoatDefPanel::slotRemove()
 
     tabs->removeTab(tabIndex);
     delete elementwidget[tabIndex];
-    elementwidget.erase(elementwidget.begin()+tabIndex);
-    def.erase(def.begin()+tabIndex);
+    elementwidget.erase(elementwidget.begin() + tabIndex);
+    def.erase(def.begin() + tabIndex);
     signalUpdate(def);
 }
-
 
 /**
  * The user updated the current boat element.
  *
  * @param newelement The new boat element
  */
-void CBoatDefPanel::slotUpdate(const CBoatElement& newelement)
+void CBoatDefPanel::slotUpdate(const CBoatElement &newelement)
 {
     int tabIndex = tabs->currentIndex();
 
@@ -280,4 +257,3 @@ void CBoatDefPanel::slotUpdate(const CBoatElement& newelement)
     tabs->setTabText(tabIndex, QString::fromStdString(def[tabIndex].title));
     signalUpdate(def);
 }
-

@@ -35,7 +35,8 @@
  * @param context the translation context of the dialog
  */
 template <typename Dimension>
-QString dimensionNames(const std::map<Dimension, Adjustment> &adjustments, const std::map<Dimension, const char*> &labels, const char *context)
+QString dimensionNames(const std::map<Dimension, Adjustment> &adjustments,
+                       const std::map<Dimension, const char *> &labels, const char *context)
 {
     QStringList names;
     for (const auto &adjustment : adjustments)
@@ -49,13 +50,15 @@ QString dimensionNames(const std::map<Dimension, Adjustment> &adjustments, const
  */
 inline QString adjustmentMessage(const QString &names)
 {
-    return QObject::tr("These dimensions were out of limits and have been adjusted: %1.").arg(names);
+    return QObject::tr("These dimensions were out of limits and have been adjusted: %1.")
+            .arg(names);
 }
 
 /** Displays a dimension, in red if it was too high or purple if it was too low.
  */
 template <typename Dimension>
-void showDimension(QLineEdit *field, real value, Dimension dimension, const std::map<Dimension, Adjustment> &adjustments)
+void showDimension(QLineEdit *field, real value, Dimension dimension,
+                   const std::map<Dimension, Adjustment> &adjustments)
 {
     QPalette palette;
     const auto adjustment = adjustments.find(dimension);
@@ -73,7 +76,10 @@ void showDimension(QLineEdit *field, real value, Dimension dimension, const std:
 inline void warnOutOfLimits(QWidget *parent, const QString &names)
 {
     if (!names.isEmpty())
-        QMessageBox::information(parent, "Sailcut", QObject::tr("Some dimensions in this file are out of limits. If you edit the dimensions, these will be adjusted: %1.").arg(names));
+        QMessageBox::information(parent, "Sailcut",
+                                 QObject::tr("Some dimensions in this file are out of limits. If "
+                                             "you edit the dimensions, these will be adjusted: %1.")
+                                         .arg(names));
 }
 
 #endif

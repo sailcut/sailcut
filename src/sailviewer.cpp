@@ -25,49 +25,45 @@
 
 /** Constructs a CSailViewer object.
  */
-CSailViewer::CSailViewer( QWidget *parent, enumViewMode viewMode, bool show_sliders ) :
-        QWidget(parent)
+CSailViewer::CSailViewer(QWidget *parent, enumViewMode viewMode, bool show_sliders)
+    : QWidget(parent)
 {
-    sailDispLayout = new QGridLayout( this );
+    sailDispLayout = new QGridLayout(this);
 
     int xpos = 0, ypos = 0;
 
-    if (show_sliders)
-    {
-        sliderElevation = new QSlider( this );
-        sliderElevation->setMinimum( -180 );
-        sliderElevation->setMaximum( 180 );
-        sliderElevation->setOrientation( Qt::Vertical );
+    if (show_sliders) {
+        sliderElevation = new QSlider(this);
+        sliderElevation->setMinimum(-180);
+        sliderElevation->setMaximum(180);
+        sliderElevation->setOrientation(Qt::Vertical);
         sliderElevation->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
-        sailDispLayout->addWidget( sliderElevation, 0, 0 );
+        sailDispLayout->addWidget(sliderElevation, 0, 0);
         xpos++;
 
-        sliderAzimuth = new QSlider( this );
-        sliderAzimuth->setMinimum( -180 );
-        sliderAzimuth->setMaximum( 180 );
-        sliderAzimuth->setOrientation( Qt::Horizontal );
+        sliderAzimuth = new QSlider(this);
+        sliderAzimuth->setMinimum(-180);
+        sliderAzimuth->setMaximum(180);
+        sliderAzimuth->setOrientation(Qt::Horizontal);
         sliderAzimuth->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
-        sailDispLayout->addWidget( sliderAzimuth, 1, 1 );
+        sailDispLayout->addWidget(sliderAzimuth, 1, 1);
         ypos++;
-    }
-    else
-    {
+    } else {
         sliderElevation = NULL;
         sliderAzimuth = NULL;
     }
 
     /* create the drawing area */
-    switch (viewMode)
-    {
+    switch (viewMode) {
     case SHADED:
-        lblDraw = new CSailDispGL( this );
-        sailDispLayout->addWidget( (CSailDispGL*)(lblDraw), 0, xpos );
+        lblDraw = new CSailDispGL(this);
+        sailDispLayout->addWidget((CSailDispGL *)(lblDraw), 0, xpos);
         break;
 
     case WIREFRAME:
     default:
-        lblDraw = new CSailDispLabel( this );
-        sailDispLayout->addWidget( (CSailDispLabel*)(lblDraw), 0, xpos );
+        lblDraw = new CSailDispLabel(this);
+        sailDispLayout->addWidget((CSailDispLabel *)(lblDraw), 0, xpos);
         break;
     }
 
@@ -75,30 +71,27 @@ CSailViewer::CSailViewer( QWidget *parent, enumViewMode viewMode, bool show_slid
 
     // signals and slots connections
     if (sliderElevation)
-        connect( sliderElevation, SIGNAL( valueChanged(int) ), this, SLOT( slotElevation(int) ) );
+        connect(sliderElevation, SIGNAL(valueChanged(int)), this, SLOT(slotElevation(int)));
     if (sliderAzimuth)
-        connect( sliderAzimuth, SIGNAL( valueChanged(int) ), this, SLOT( slotAzimuth(int) ) );
+        connect(sliderAzimuth, SIGNAL(valueChanged(int)), this, SLOT(slotAzimuth(int)));
 }
-
 
 /** We received a keypress. This is used to zoom in and out.
  */
-void CSailViewer::keyPressEvent ( QKeyEvent * e )
+void CSailViewer::keyPressEvent(QKeyEvent *e)
 {
     // zoom in/out by keyboard shortcut
-    if (e->modifiers() & Qt::ControlModifier)
-    {
-        if (e->text()=="+")
+    if (e->modifiers() & Qt::ControlModifier) {
+        if (e->text() == "+")
             slotZoomIn();
 
-        if (e->text()=="=")
+        if (e->text() == "=")
             slotZoomIn();
 
-        if (e->text()=="-")
+        if (e->text() == "-")
             slotZoomOut();
     }
 }
-
 
 /** Changes the displayed object.
  *
@@ -110,14 +103,12 @@ void CSailViewer::setObject(const CPanelGroup &obj)
     lblDraw->redraw();
 }
 
-
 void CSailViewer::slotAzimuth(int azimuth)
 {
     azimuthChanged(azimuth);
     lblDraw->setAzimuth(azimuth);
     lblDraw->redraw();
 }
-
 
 void CSailViewer::slotElevation(int elevation)
 {
@@ -126,16 +117,14 @@ void CSailViewer::slotElevation(int elevation)
     lblDraw->redraw();
 }
 
-
 /** Draws the panel labels
  */
 void CSailViewer::slotLabeling()
 {
     // invert the drawLabels flag, then ask for a redraw
-    lblDraw->drawLabels = ! lblDraw->drawLabels;
+    lblDraw->drawLabels = !lblDraw->drawLabels;
     lblDraw->redraw();
 }
-
 
 /** Resets the angle and center of the CSailDisp to their default values.
  */
@@ -149,7 +138,6 @@ void CSailViewer::slotResetView()
     lblDraw->redraw();
 }
 
-
 /** This event occurs when the user presses the "zoom in" button.
  */
 void CSailViewer::slotZoomIn()
@@ -157,7 +145,6 @@ void CSailViewer::slotZoomIn()
     lblDraw->zoomIn();
     lblDraw->redraw();
 }
-
 
 /** This event occurs when the user presses the "zoom out" button.
  */

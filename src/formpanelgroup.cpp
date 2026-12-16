@@ -24,27 +24,23 @@
 #include <QSplitter>
 #include <QTreeView>
 
-
 /**
  * Constructs a window to display a collection of panels.
  *
  * @param parent the parent widget
  */
-CFormPanelGroup::CFormPanelGroup(QWidget *parent)
-    : CFormMain(parent)
+CFormPanelGroup::CFormPanelGroup(QWidget *parent) : CFormMain(parent)
 {
     // create main widget
     setupMainWidget();
 
     // set language
-    connect(qApp, SIGNAL(languageChanged()),
-            this, SLOT(languageChange()));
+    connect(qApp, SIGNAL(languageChanged()), this, SLOT(languageChange()));
     languageChange();
 
     // set initial definition
     setDef(def);
 }
-
 
 /**
  * Sets the strings of the subwidgets using the current
@@ -55,25 +51,22 @@ void CFormPanelGroup::languageChange()
     updateTitle();
 }
 
-
 void CFormPanelGroup::read(const QString &filename)
 {
     setDef(readPanelGroup(filename));
 }
-
 
 void CFormPanelGroup::write(const QString &filename)
 {
     writeFile(filename, toXml(def));
 }
 
-
 /**
  * Replaces the current sail definition.
  *
  * @param newdef
  */
-void CFormPanelGroup::setDef(const CPanelGroup& newdef)
+void CFormPanelGroup::setDef(const CPanelGroup &newdef)
 {
     def = newdef;
     tabs->setObject(def);
@@ -81,9 +74,8 @@ void CFormPanelGroup::setDef(const CPanelGroup& newdef)
 #if QT_VERSION >= 0x040200
     treeview->expandAll();
 #endif
-//    treeview->resizeColumnToContents(0);
+    //    treeview->resizeColumnToContents(0);
 }
-
 
 /**
  * Creates the main widget
@@ -99,4 +91,3 @@ void CFormPanelGroup::setupMainWidget()
 
     setCentralWidget(splitter);
 }
-

@@ -38,14 +38,8 @@ class CPrintLabel : public QLabel
 public:
     CPrintLabel(CFormPrint *form);
     /** Get the current page. */
-    int getPage()
-    {
-        return page;
-    };
-    double getScale()
-    {
-        return scale;
-    };
+    int getPage() { return page; };
+    double getScale() { return scale; };
     void setPage(int page);
 
 public slots:
@@ -54,7 +48,7 @@ public slots:
     void slotScale(double scale);
 
 protected:
-    void resizeEvent(QResizeEvent * event);
+    void resizeEvent(QResizeEvent *event);
     void paintEvent(QPaintEvent *event);
 
     /** scale */
@@ -66,7 +60,6 @@ protected:
     /** is the label currently being resized? */
     bool resizing;
 };
-
 
 /** A print preview dialog.
  */

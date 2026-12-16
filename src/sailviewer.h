@@ -31,7 +31,6 @@ class QGridLayout;
 // enumerated types
 enum enumViewMode { WIREFRAME, SHADED };
 
-
 /** This class is used to display a sail. It has a display
  *  area as well as an elevation and an azimuth slider.
  */
@@ -41,8 +40,8 @@ class CSailViewer : public QWidget
 public:
     CSailViewer(QWidget *parent, enumViewMode viewMode, bool show_sliders = true);
 
-    void setObject( const CPanelGroup &obj );
-    void keyPressEvent ( QKeyEvent * e );
+    void setObject(const CPanelGroup &obj);
+    void keyPressEvent(QKeyEvent *e);
 
 protected slots:
     void slotAzimuth(int);
@@ -69,7 +68,7 @@ protected:
     QSlider *sliderAzimuth;
 
     /** The widget's layout */
-    QGridLayout* sailDispLayout;
+    QGridLayout *sailDispLayout;
 };
 
 #endif

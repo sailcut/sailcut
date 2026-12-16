@@ -22,7 +22,6 @@
 #include "ui_formsaildefbase.h"
 #include "sailcpp/saildef.h"
 
-
 /** This class is for sail definition dialog where,
  *  The user enters the parameters of the sail
  *  Checking the input data
@@ -35,17 +34,17 @@ class CFormSailDef : public QDialog, private Ui::CFormSailDefBase
     Q_OBJECT
 
 public:
-    CFormSailDef( QWidget *, CSailDef* );
+    CFormSailDef(QWidget *, CSailDef *);
 
     SailAdjustments check();
     void compute();
 
     static QString dimensionNames(const SailAdjustments &adjustments);
 
-    enumSailCut  getSailCut();
+    enumSailCut getSailCut();
     enumSailType getSailType();
-    void setSailCut( enumSailCut );
-    void setSailType( enumSailType );
+    void setSailCut(enumSailCut);
+    void setSailType(enumSailType);
     static void showLayoutError(QWidget *parent);
 
     virtual void accept();

@@ -24,31 +24,29 @@
 
 #include "saildispgl.h"
 
-static const char* vertexShader =
-    "attribute mediump vec3 normalAttr;\n"
-    "attribute mediump vec4 posAttr;\n"
-    "uniform mediump mat4 matrixAttr;\n"
-    "varying mediump vec3 normal;\n"
-    "void main()\n"
-    "{\n"
-    "   normal = normalAttr;\n"
-    "   gl_Position = matrixAttr * posAttr;\n"
-    "}\n";
+static const char *vertexShader = "attribute mediump vec3 normalAttr;\n"
+                                  "attribute mediump vec4 posAttr;\n"
+                                  "uniform mediump mat4 matrixAttr;\n"
+                                  "varying mediump vec3 normal;\n"
+                                  "void main()\n"
+                                  "{\n"
+                                  "   normal = normalAttr;\n"
+                                  "   gl_Position = matrixAttr * posAttr;\n"
+                                  "}\n";
 
 // The light stays above the left shoulder of the viewer when the object is rotated.
 // Both sides of a panel can be visible, so light the one which faces the viewer.
 // Surfaces which face away from the light still get some, to show how they curve.
-static const char* fragmentShader =
-    "uniform mediump vec4 colorAttr;\n"
-    "varying mediump vec3 normal;\n"
-    "void main()\n"
-    "{\n"
-    "     mediump vec3 light = normalize(vec3(-0.6, 0.4, 0.7));\n"
-    "     mediump vec3 facing = normalize(normal.z < 0.0 ? -normal : normal);\n"
-    "     mediump float brightness = 0.55 + 0.45 * dot(facing, light);\n"
-    "     gl_FragColor = vec4(brightness * colorAttr.rgb, colorAttr.a);\n"
-    "}\n";
-
+static const char *fragmentShader =
+        "uniform mediump vec4 colorAttr;\n"
+        "varying mediump vec3 normal;\n"
+        "void main()\n"
+        "{\n"
+        "     mediump vec3 light = normalize(vec3(-0.6, 0.4, 0.7));\n"
+        "     mediump vec3 facing = normalize(normal.z < 0.0 ? -normal : normal);\n"
+        "     mediump float brightness = 0.55 + 0.45 * dot(facing, light);\n"
+        "     gl_FragColor = vec4(brightness * colorAttr.rgb, colorAttr.a);\n"
+        "}\n";
 
 /** Returns the coordinates of some vectors in the format which OpenGL expects.
  */
@@ -56,25 +54,22 @@ static std::vector<GLfloat> toCoordinates(const std::vector<CVector3d> &vectors)
 {
     std::vector<GLfloat> coordinates;
     for (const CVector3d &vector : vectors)
-        coordinates.insert(coordinates.end(), {GLfloat(vector.x()), GLfloat(vector.y()), GLfloat(vector.z())});
+        coordinates.insert(coordinates.end(),
+                           { GLfloat(vector.x()), GLfloat(vector.y()), GLfloat(vector.z()) });
     return coordinates;
 }
-
 
 /** Construct an OpenGL view area.
  *
  * @param parent the parent widget
  */
-CSailDispGL::CSailDispGL(QWidget * parent)
-    : QOpenGLWidget(parent)
-{
-}
+CSailDispGL::CSailDispGL(QWidget *parent) : QOpenGLWidget(parent) { }
 
 /** Draw a panel of a sail.
  *
  * @param panel
  */
-void CSailDispGL::draw( const CPanel &panel )
+void CSailDispGL::draw(const CPanel &panel)
 {
     const std::vector<CTriangle> triangles = panel.triangles();
     std::vector<CPoint3d> corners;
@@ -94,24 +89,24 @@ void CSailDispGL::draw( const CPanel &panel )
     program->disableAttributeArray(normalAttr);
 }
 
-
 /** Draw a complete sail.
  *
  * @param sail
  */
-void CSailDispGL::draw( const CPanelGroup &sail )
+void CSailDispGL::draw(const CPanelGroup &sail)
 {
     unsigned int i;
     for (i = 0; i < sail.size(); i++) {
         if (sail.type == HULL) {
             // Hull color (green)
             program->setUniformValue(colorAttr, QColor(26, 128, 51));
-        } else if ( sail.type == RIG) {
+        } else if (sail.type == RIG) {
             // Rig color (dark red)
             program->setUniformValue(colorAttr, QColor(128, 26, 26));
         } else {
             // Sail color (alternate dark yellow / yellow / white)
-            program->setUniformValue(colorAttr, QColor(204, 179 + 12 * (i % 3), 102 + 51 * (i % 3)));
+            program->setUniformValue(colorAttr,
+                                     QColor(204, 179 + 12 * (i % 3), 102 + 51 * (i % 3)));
         }
         draw(sail[i]);
     }
@@ -119,14 +114,12 @@ void CSailDispGL::draw( const CPanelGroup &sail )
         draw(sail.child[i]);
 }
 
-
 /** Force a redraw of the view area.
  */
 void CSailDispGL::redraw()
 {
     update();
 }
-
 
 /** Initialize the OpenGL subsystem.
  */
@@ -152,20 +145,17 @@ void CSailDispGL::initializeGL()
     posAttr = program->attributeLocation("posAttr");
 }
 
-
 /** We received a mouse click.
  *
  * @param event
  */
-void CSailDispGL::mousePressEvent ( QMouseEvent *event )
+void CSailDispGL::mousePressEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton)
-    {
+    if (event->button() == Qt::LeftButton) {
         setCenter(screenToLogical(event->pos().x(), event->pos().y()));
         redraw();
     }
 }
-
 
 /** Perform OpenGL painting.
  */
@@ -176,10 +166,8 @@ void CSailDispGL::paintGL()
     // set transform
     const CRect3d lRect = logicalRect();
     QMatrix4x4 matrix;
-    matrix.scale(
-        real(2) / lRect.width(),
-        real(2) / lRect.height(),
-        - real(2) / sqrt(lRect.width() * lRect.width() + lRect.height() * lRect.height()));
+    matrix.scale(real(2) / lRect.width(), real(2) / lRect.height(),
+                 -real(2) / sqrt(lRect.width() * lRect.width() + lRect.height() * lRect.height()));
     matrix.translate(-center().x(), -center().y(), -center().z());
 
     program->bind();
@@ -188,24 +176,22 @@ void CSailDispGL::paintGL()
     program->release();
 }
 
-
 /** The draw area has been resized.
  *
  * @param w the new width
  * @param h the new height
  */
-void CSailDispGL::resizeGL( int w, int h )
+void CSailDispGL::resizeGL(int w, int h)
 {
     glViewport(0, 0, (GLint)w, (GLint)h);
     setViewRect(CRect3d(CPoint3d(0, 0, 0), CPoint3d(w, h, 0)));
 }
 
-
 /** We received a mouse wheel movement.
  *
  * @param event
  */
-void CSailDispGL::wheelEvent( QWheelEvent *event)
+void CSailDispGL::wheelEvent(QWheelEvent *event)
 {
     const int delta = event->pixelDelta().y();
     if (delta > 0)

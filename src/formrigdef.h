@@ -22,7 +22,6 @@
 #include "ui_formrigdefbase.h"
 #include "sailcpp/rigdef.h"
 
-
 /** The rig definition dialog, where the user enters
  *  the parameters of the rig.
  *
@@ -33,7 +32,7 @@ class CFormRigDef : public QDialog, private Ui::CFormRigDefBase
     Q_OBJECT
 
 public:
-    CFormRigDef( QWidget *, CRigDef* );
+    CFormRigDef(QWidget *, CRigDef *);
 
     RigAdjustments check();
     virtual void accept();

@@ -33,11 +33,9 @@ static void writePanelHeader(std::ostream &out, const CPanelLabel &label)
     // The label is always horizontal.
     const int rotation = 0;
 
-    out << "panel, " << label.name << ", " << label.color
-        << ", " << label.origin.x() << ", " << label.origin.y()
-        << ", " << rotation << ", " << label.height << CRLF;
+    out << "panel, " << label.name << ", " << label.color << ", " << label.origin.x() << ", "
+        << label.origin.y() << ", " << rotation << ", " << label.height << CRLF;
 }
-
 
 /** Write an outline.
  *
@@ -45,7 +43,8 @@ static void writePanelHeader(std::ostream &out, const CPanelLabel &label)
  * @param command what to do with the outline, either "draw" or "cut"
  * @param points the points of the outline
  */
-static void writeOutline(std::ostream &out, const char *command, const std::vector<CPoint3d> &points)
+static void writeOutline(std::ostream &out, const char *command,
+                         const std::vector<CPoint3d> &points)
 {
     // The first column is 16 characters wide.
     out << std::left;
@@ -53,7 +52,6 @@ static void writeOutline(std::ostream &out, const char *command, const std::vect
     for (const CPoint3d &point : points)
         out << std::setw(16) << point.x() << point.y() << CRLF;
 }
-
 
 /** Converts a developed sail to the Carlson plotter format.
  *
@@ -63,8 +61,7 @@ QByteArray toCarlson(const CPanelGroup &sail)
 {
     std::ostringstream out;
     out << "Sailcut Carlson plotter development: Test1" << CRLF;
-    for (const CPanel &panel : sail)
-    {
+    for (const CPanel &panel : sail) {
         writePanelHeader(out, panel.label);
         writeOutline(out, "draw", panel.outline());
         writeOutline(out, "cut", panel.cutOutline());

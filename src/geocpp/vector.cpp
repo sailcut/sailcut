@@ -18,7 +18,6 @@
 
 #include "geocpp/vector.h"
 
-
 /**
  * Returns true if the coordinates of v1 and v2 differ by at most EPS_DISTANCE;
  * false otherwise.
@@ -31,7 +30,6 @@ bool qFuzzyCompare(const CVector3d &v1, const CVector3d &v2)
     return true;
 }
 
-
 /** Returns the vector's length.
  */
 real CVector3d::length() const
@@ -39,19 +37,17 @@ real CVector3d::length() const
     return sqrt(m_x * m_x + m_y * m_y + m_z * m_z);
 }
 
-
 /** Returns corresponding unit length vector for non-zero vectors
  * and zero vector otherwise.
  */
 CVector3d CVector3d::normalized() const
 {
     const real n = length();
-    if (n<EPS)
+    if (n < EPS)
         return CVector3d();
     else
-        return *this*(1/n);
+        return *this * (1 / n);
 }
-
 
 /** Cross product. Produces a vector orthogonal to the two original vectors.
  */
@@ -59,10 +55,9 @@ CVector3d CVector3d::crossProduct(const CVector3d &v1, const CVector3d &v2)
 {
     CVector3d ret;
     for (int i = 0; i < 3; i++)
-        ret[i] = v1[(i+1)%3] * v2[(i+2)%3] - v1[(i+2)%3] * v2[(i+1)%3];
+        ret[i] = v1[(i + 1) % 3] * v2[(i + 2) % 3] - v1[(i + 2) % 3] * v2[(i + 1) % 3];
     return ret;
 }
-
 
 /** Dot (real) product.
  */
@@ -71,10 +66,9 @@ real CVector3d::dotProduct(const CVector3d &v1, const CVector3d &v2)
     return v1.m_x * v2.m_x + v1.m_y * v2.m_y + v1.m_z * v2.m_z;
 }
 
-
 /** Outputs a CVector3d to a stream.
  */
-std::ostream& operator<<(std::ostream &o, const CVector3d &v)
+std::ostream &operator<<(std::ostream &o, const CVector3d &v)
 {
     o << v.x() << "\t" << v.y() << "\t" << v.z();
     return o;

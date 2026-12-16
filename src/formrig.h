@@ -32,8 +32,7 @@ public:
     CFormRig(QWidget *parent = 0);
 
 protected:
-    DocumentType documentType() const
-    { return rigDocument; };
+    DocumentType documentType() const { return rigDocument; };
     void read(const QString &filename);
     void write(const QString &filename);
 
@@ -42,7 +41,7 @@ private slots:
     void slotDef();
 
 private:
-    void setDef(const CRigDef& newdef);
+    void setDef(const CRigDef &newdef);
     void setupMenuBar();
 
     CRigDef def;

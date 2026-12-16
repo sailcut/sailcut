@@ -26,7 +26,6 @@ class QGroupBox;
 class QLabel;
 class QPushButton;
 
-
 /** The main dialog of the Sailcut application.
  */
 class CSailViewerPanel : public QWidget
@@ -34,10 +33,11 @@ class CSailViewerPanel : public QWidget
     Q_OBJECT
 
 public:
-    CSailViewerPanel(QWidget *parent, const enumViewMode viewMode, bool show_sliders, bool show_labeling = true);
+    CSailViewerPanel(QWidget *parent, const enumViewMode viewMode, bool show_sliders,
+                     bool show_labeling = true);
 
     void setObject(const CPanelGroup &obj);
-    void keyPressEvent ( QKeyEvent * e );
+    void keyPressEvent(QKeyEvent *e);
 
     // slots
 public slots:
@@ -50,25 +50,25 @@ private slots:
     // member variables
 protected:
     /** groupbox for parameters */
-    QGroupBox* grpParams;
+    QGroupBox *grpParams;
     /** label for current azimuth */
-    QLabel* lblAzimuth;
+    QLabel *lblAzimuth;
     /** label for current elevation */
-    QLabel* lblElevation;
+    QLabel *lblElevation;
     /** static label saying "elevation" */
-    QLabel* lblElevationStatic;
+    QLabel *lblElevationStatic;
     /** static label saying "azimuth" */
-    QLabel* lblAzimuthStatic;
+    QLabel *lblAzimuthStatic;
     /** groupbox for the view controls */
-    QGroupBox* grpControls;
+    QGroupBox *grpControls;
     /** Reset View button */
-    QPushButton* btnResetView;
+    QPushButton *btnResetView;
     /** Labeling button */
-    QPushButton* btnLabeling;
+    QPushButton *btnLabeling;
     /** Zoom In button */
-    QPushButton* btnZoomIn;
+    QPushButton *btnZoomIn;
     /** Zoom Out button */
-    QPushButton* btnZoomOut;
+    QPushButton *btnZoomOut;
 
     /** display area for the 3d sail */
     CSailViewer *sailDisp;

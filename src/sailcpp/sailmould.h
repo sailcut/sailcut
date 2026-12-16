@@ -31,52 +31,37 @@
 class CProfile
 {
 public:
-    CProfile( real rDepth=0.05, real rLeech=0.02, real rLuff=1 );
+    CProfile(real rDepth = 0.05, real rLeech = 0.02, real rLuff = 1);
 
-    real z( real dX ) const;
-    real slope( real dX ) const;
-    real camber( real dX ) const;
+    real z(real dX) const;
+    real slope(real dX) const;
+    real camber(real dX) const;
 
     /** Accessor for the depth */
-    real getDepth() const
-    {
-        return depth;
-    }
+    real getDepth() const { return depth; }
     /** Accessor for the leech */
-    real getLeech() const
-    {
-        return kleech;
-    }
+    real getLeech() const { return kleech; }
     /** Accessor for the luff */
-    real getLuff() const
-    {
-        return kluff;
-    }
+    real getLuff() const { return kluff; }
     /** Accessor for xmax */
-    real getMaxPos() const
-    {
-        return xmax;
-    }
+    real getMaxPos() const { return xmax; }
     /** Accessor for zmax */
-    real getMaxDepth() const
-    {
-        return zmax;
-    }
+    real getMaxDepth() const { return zmax; }
 
     /** Set the depth */
-    void setDepth( real ndepth )
+    void setDepth(real ndepth)
     {
         depth = ndepth;
         calcMax();
     }
     /** Set the leech */
-    void setLeech( real nkleech )
+    void setLeech(real nkleech)
     {
         kleech = nkleech;
         calcMax();
     }
     /** Set the luff */
-    void setLuff( real nkluff )
+    void setLuff(real nkluff)
     {
         kluff = nkluff;
         calcMax();
@@ -98,7 +83,6 @@ protected:
     real zmax;
 };
 
-
 /** Class used to store the profile for a sail.
  *
  * see CFormMould, CProfile
@@ -108,7 +92,7 @@ class CSailMould
 public:
     CSailMould();
 
-    CProfile interpol( const real h ) const;
+    CProfile interpol(const real h) const;
 
     /** the mould's profiles ( top, middle, bottom ) */
     //  CProfile profile[3];

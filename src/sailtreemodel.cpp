@@ -28,7 +28,7 @@ CSailTreeModel::~CSailTreeModel()
 int CSailTreeModel::columnCount(const QModelIndex &parent) const
 {
     if (parent.isValid())
-        return static_cast<CSailTreeItem*>(parent.internalPointer())->columnCount();
+        return static_cast<CSailTreeItem *>(parent.internalPointer())->columnCount();
     else
         return rootItem->columnCount();
 }
@@ -38,10 +38,9 @@ QVariant CSailTreeModel::data(const QModelIndex &index, int role) const
     if (!index.isValid())
         return QVariant();
 
-    CSailTreeItem *item = static_cast<CSailTreeItem*>(index.internalPointer());
+    CSailTreeItem *item = static_cast<CSailTreeItem *>(index.internalPointer());
 
-    switch (role)
-    {
+    switch (role) {
     case Qt::DisplayRole:
         return item->data(index.column());
     case Qt::DecorationRole:
@@ -62,8 +61,7 @@ Qt::ItemFlags CSailTreeModel::flags(const QModelIndex &index) const
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
 
-QVariant CSailTreeModel::headerData(int section, Qt::Orientation orientation,
-                                    int role) const
+QVariant CSailTreeModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
     if (orientation == Qt::Horizontal && role == Qt::DisplayRole)
         return rootItem->data(section);
@@ -71,15 +69,14 @@ QVariant CSailTreeModel::headerData(int section, Qt::Orientation orientation,
     return QVariant();
 }
 
-QModelIndex CSailTreeModel::index(int row, int column, const QModelIndex &parent)
-const
+QModelIndex CSailTreeModel::index(int row, int column, const QModelIndex &parent) const
 {
     CSailTreeItem *parentItem;
 
     if (!parent.isValid())
         parentItem = rootItem;
     else
-        parentItem = static_cast<CSailTreeItem*>(parent.internalPointer());
+        parentItem = static_cast<CSailTreeItem *>(parent.internalPointer());
 
     CSailTreeItem *childItem = parentItem->child(row);
     if (childItem)
@@ -93,7 +90,7 @@ QModelIndex CSailTreeModel::parent(const QModelIndex &index) const
     if (!index.isValid())
         return QModelIndex();
 
-    CSailTreeItem *childItem = static_cast<CSailTreeItem*>(index.internalPointer());
+    CSailTreeItem *childItem = static_cast<CSailTreeItem *>(index.internalPointer());
     CSailTreeItem *parentItem = childItem->parent();
 
     if (parentItem == rootItem)
@@ -109,9 +106,7 @@ int CSailTreeModel::rowCount(const QModelIndex &parent) const
     if (!parent.isValid())
         parentItem = rootItem;
     else
-        parentItem = static_cast<CSailTreeItem*>(parent.internalPointer());
+        parentItem = static_cast<CSailTreeItem *>(parent.internalPointer());
 
     return parentItem->childCount();
 }
-
-

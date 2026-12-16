@@ -37,21 +37,18 @@ struct ZipEntry
     QByteArray data;
 };
 
-
 /** Returns the checksum which is used in ZIP archives, known as CRC-32.
  */
 static quint32 checksum(const QByteArray &data)
 {
     quint32 crc = 0xFFFFFFFF;
-    for (const char byte : data)
-    {
+    for (const char byte : data) {
         crc ^= quint8(byte);
         for (int bit = 0; bit < 8; bit++)
             crc = (crc & 1) ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
     }
     return ~crc;
 }
-
 
 /** Write the description of a file, which is found both in front of its data
  *  and in the directory at the end of the archive.
@@ -66,22 +63,21 @@ static void writeZipDescription(QDataStream &out, const ZipEntry &entry)
     out << quint16(entry.name.size()) << extraSize;
 }
 
-
 /** Returns a ZIP archive which holds the given files, without compressing them.
  */
 static QByteArray toZip(const QList<ZipEntry> &entries)
 {
-    const quint32 fileSignature = 0x04034B50, directorySignature = 0x02014B50, endSignature = 0x06054B50;
+    const quint32 fileSignature = 0x04034B50, directorySignature = 0x02014B50,
+                  endSignature = 0x06054B50;
 
     QByteArray files, directory, end;
     QDataStream filesOut(&files, QIODevice::WriteOnly);
     QDataStream directoryOut(&directory, QIODevice::WriteOnly);
     QDataStream endOut(&end, QIODevice::WriteOnly);
-    for (QDataStream *out : {&filesOut, &directoryOut, &endOut})
+    for (QDataStream *out : { &filesOut, &directoryOut, &endOut })
         out->setByteOrder(QDataStream::LittleEndian);
 
-    for (const ZipEntry &entry : entries)
-    {
+    for (const ZipEntry &entry : entries) {
         const quint32 offset = files.size();
         filesOut << fileSignature;
         writeZipDescription(filesOut, entry);
@@ -102,7 +98,6 @@ static QByteArray toZip(const QList<ZipEntry> &entries)
     return files + directory + end;
 }
 
-
 /***********************************
 
             3MF export
@@ -120,7 +115,6 @@ static size_t indexOf(std::vector<CPoint3d> &points, const CPoint3d &point)
     return points.size() - 1;
 }
 
-
 /** Write the surface of a panel.
  */
 static void writeMesh(QXmlStreamWriter &xml, const CPanel &panel)
@@ -129,12 +123,12 @@ static void writeMesh(QXmlStreamWriter &xml, const CPanel &panel)
     std::vector<CPoint3d> points;
     std::vector<std::array<size_t, 3>> triangles;
     for (const CTriangle &triangle : panel.triangles())
-        triangles.push_back({indexOf(points, triangle[0]), indexOf(points, triangle[1]), indexOf(points, triangle[2])});
+        triangles.push_back({ indexOf(points, triangle[0]), indexOf(points, triangle[1]),
+                              indexOf(points, triangle[2]) });
 
     xml.writeStartElement("mesh");
     xml.writeStartElement("vertices");
-    for (const CPoint3d &point : points)
-    {
+    for (const CPoint3d &point : points) {
         xml.writeEmptyElement("vertex");
         xml.writeAttribute("x", QString::number(point.x(), 'f', 6));
         xml.writeAttribute("y", QString::number(point.y(), 'f', 6));
@@ -142,8 +136,7 @@ static void writeMesh(QXmlStreamWriter &xml, const CPanel &panel)
     }
     xml.writeEndElement();
     xml.writeStartElement("triangles");
-    for (const std::array<size_t, 3> &triangle : triangles)
-    {
+    for (const std::array<size_t, 3> &triangle : triangles) {
         xml.writeEmptyElement("triangle");
         xml.writeAttribute("v1", QString::number(triangle[0]));
         xml.writeAttribute("v2", QString::number(triangle[1]));
@@ -152,7 +145,6 @@ static void writeMesh(QXmlStreamWriter &xml, const CPanel &panel)
     xml.writeEndElement();
     xml.writeEndElement();
 }
-
 
 /** Returns the 3D model, with one object per panel.
  */
@@ -173,8 +165,7 @@ static QByteArray toModel(const CPanelGroup &sail)
     xml.writeEndElement();
 
     xml.writeStartElement("resources");
-    for (size_t i = 0; i < sail.size(); i++)
-    {
+    for (size_t i = 0; i < sail.size(); i++) {
         // The "surface" type would be more accurate as a sail has no thickness,
         // but some programs such as PrusaSlicer cannot open it.
         xml.writeStartElement("object");
@@ -187,8 +178,7 @@ static QByteArray toModel(const CPanelGroup &sail)
     xml.writeEndElement();
 
     xml.writeStartElement("build");
-    for (size_t i = 0; i < sail.size(); i++)
-    {
+    for (size_t i = 0; i < sail.size(); i++) {
         xml.writeEmptyElement("item");
         xml.writeAttribute("objectid", QString::number(i + 1));
     }
@@ -199,7 +189,6 @@ static QByteArray toModel(const CPanelGroup &sail)
     return model;
 }
 
-
 /** Converts a 3D sail to a 3MF document, with one object per panel.
  *
  * @param sail the sail to convert
@@ -207,22 +196,25 @@ static QByteArray toModel(const CPanelGroup &sail)
 QByteArray to3mf(const CPanelGroup &sail)
 {
     const QByteArray contentTypes =
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-        "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n"
-        " <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n"
-        " <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n"
-        "</Types>\n";
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n"
+            " <Default Extension=\"rels\" "
+            "ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n"
+            " <Default Extension=\"model\" "
+            "ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n"
+            "</Types>\n";
 
     const QByteArray relationships =
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-        "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n"
-        " <Relationship Id=\"model\" Target=\"/3D/3dmodel.model\""
-        " Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n"
-        "</Relationships>\n";
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<Relationships "
+            "xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n"
+            " <Relationship Id=\"model\" Target=\"/3D/3dmodel.model\""
+            " Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n"
+            "</Relationships>\n";
 
     return toZip({
-        { "[Content_Types].xml", contentTypes },
-        { "_rels/.rels", relationships },
-        { "3D/3dmodel.model", toModel(sail) },
+            { "[Content_Types].xml", contentTypes },
+            { "_rels/.rels", relationships },
+            { "3D/3dmodel.model", toModel(sail) },
     });
 }

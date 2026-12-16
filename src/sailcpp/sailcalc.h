@@ -37,16 +37,17 @@
 enum Adjustment { TOO_LOW, TOO_HIGH };
 
 /* Computation of parabolic edge round. */
-real RoundP( const real &x, const int &p );
+real RoundP(const real &x, const int &p);
 /* Computation of angle of triangle defined by 3 sides. */
-real Atriangle( const real &a, const real &b, const real &c );
+real Atriangle(const real &a, const real &b, const real &c);
 /* Computation of angle of triangle defined by 3 points. */
-real Atriangle3d ( const CPoint3d &pta, const CPoint3d &ptb, const CPoint3d &ptc );
+real Atriangle3d(const CPoint3d &pta, const CPoint3d &ptb, const CPoint3d &ptc);
 /* Computation of distance of a point to a line defined by 2 points. */
 real Distance3d(const CPoint3d &pta, const CPoint3d &ptb, const CPoint3d &ptc);
 
 /* Logical viewport calculation. */
-CRect3d calcLRect(const CRect3d &viewRect, const CRect3d &objRect, const CPoint3d center, real zoom );
+CRect3d calcLRect(const CRect3d &viewRect, const CRect3d &objRect, const CPoint3d center,
+                  real zoom);
 
 const real NO_MINIMUM = -std::numeric_limits<real>::infinity();
 
@@ -59,7 +60,8 @@ const real NO_MINIMUM = -std::numeric_limits<real>::infinity();
  * @param max the maximum value, rounded down if it is used, or if the value is not a number
  */
 template <typename Dimension, typename T>
-void limit(std::map<Dimension, Adjustment> &adjustments, Dimension dimension, T &value, real min, real max)
+void limit(std::map<Dimension, Adjustment> &adjustments, Dimension dimension, T &value, real min,
+           real max)
 {
     if (value < min) {
         value = std::ceil(min);

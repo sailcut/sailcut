@@ -39,8 +39,7 @@ public:
      *
      * @param dev the paint device we are operating on
     */
-    CSailPainter(QPaintDevice *dev) : QPainter(dev)
-    {};
+    CSailPainter(QPaintDevice *dev) : QPainter(dev) { };
 
     void draw(const CPanel &panel);
     void draw(const CPanelGroup &sail);
@@ -58,12 +57,11 @@ public:
     void setFontSize(const real size, const real zoom);
     void setPenColor(const QColor &color);
     void setPenWidth();
-    void setWindow(const CRect3d& lRect);
+    void setWindow(const CRect3d &lRect);
 
     CVector3d textSize(const QStringList &lst);
     CRect3d viewRect() const;
 };
-
 
 /** A text painter.
  */
@@ -74,7 +72,8 @@ public:
     void printReset();
     void printHeader(const QString title);
     void printDataSection(const QString title);
-    void printDataLine(const QString title, const QString data0 = "", const QString data1 = "", const QString data2 = "");
+    void printDataLine(const QString title, const QString data0 = "", const QString data1 = "",
+                       const QString data2 = "");
 
 protected:
     /** current x offset for text output */

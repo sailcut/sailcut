@@ -30,10 +30,10 @@ class CSailTreeItem
 {
 public:
     CSailTreeItem(const QList<QVariant> &data, CSailTreeItem *parent = 0);
-    CSailTreeItem(const CPanelGroup& data, QString name, CSailTreeItem *parent = 0);
-    CSailTreeItem(const CPanel& data, QString name, CSailTreeItem *parent = 0);
-    CSailTreeItem(const CPoint3d& data, QString name, CSailTreeItem *parent = 0);
-    CSailTreeItem(const std::string& data, QString name, CSailTreeItem *parent = 0);
+    CSailTreeItem(const CPanelGroup &data, QString name, CSailTreeItem *parent = 0);
+    CSailTreeItem(const CPanel &data, QString name, CSailTreeItem *parent = 0);
+    CSailTreeItem(const CPoint3d &data, QString name, CSailTreeItem *parent = 0);
+    CSailTreeItem(const std::string &data, QString name, CSailTreeItem *parent = 0);
 
     /** Constructs a CSailTreeItem representing a vector of elements.
      *
@@ -41,8 +41,8 @@ public:
      * @param name the name of the vector
      * @param parent the parent node
      */
-    template<class myType>
-    CSailTreeItem(const std::vector<myType>& v, QString name, CSailTreeItem *parent)
+    template <class myType>
+    CSailTreeItem(const std::vector<myType> &v, QString name, CSailTreeItem *parent)
     {
         parentItem = parent;
         itemData << name;
@@ -64,7 +64,7 @@ public:
     CSailTreeItem *parent();
 
 private:
-    QList<CSailTreeItem*> childItems;
+    QList<CSailTreeItem *> childItems;
     QList<QVariant> itemData;
     const char **itemIcon;
     CSailTreeItem *parentItem;

@@ -41,19 +41,13 @@ public:
     int getdim() const;
 
     /** Accessor for the matrix. */
-    const CMatrix& getm() const
-    {
-        return m;
-    }
+    const CMatrix &getm() const { return m; }
 
     /** Accessor for the point. */
-    const CVector3d& getp() const
-    {
-        return p;
-    }
+    const CVector3d &getp() const { return p; }
 
-    static CSubSpace line(const CPoint3d& p, const CVector3d& v);
-    static CSubSpace plane(const CPoint3d& p, const CVector3d& v1, const CVector3d& v2);
+    static CSubSpace line(const CPoint3d &p, const CVector3d &v);
+    static CSubSpace plane(const CPoint3d &p, const CVector3d &v1, const CVector3d &v2);
 
 private:
     bool isEmpty;
