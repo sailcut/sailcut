@@ -35,6 +35,13 @@ functions in the same order as they are declared.
 
 Do not reorder existing functions unless that is the purpose of the change.
 
+Format the code using `clang-format` 19, which applies the rules of the
+`.clang-format` file:
+
+```shell
+git ls-files '*.cpp' '*.h' | xargs clang-format-19 -i
+```
+
 ## Comments
 
 Write comments as sentences: start with a capital letter and end with a full

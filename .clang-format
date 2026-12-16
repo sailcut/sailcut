@@ -1,0 +1,39 @@
+# This is based on Qt's style, written using the option names of clang-format 19:
+# https://code.qt.io/cgit/qt/qt5.git/tree/_clang-format
+BasedOnStyle: WebKit
+ColumnLimit: 100
+
+# Braces are attached to the previous line, except for classes and functions.
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: true
+  AfterFunction: true
+  AfterStruct: true
+
+# Write `QWidget *parent`, not `QWidget* parent`.
+PointerAlignment: Right
+
+# Wrapped lines are aligned with the open bracket, or indented by 8 spaces.
+AlignAfterOpenBracket: Align
+ContinuationIndentWidth: 8
+
+# Wrapped expressions start with the operator, except for assignments.
+BreakBeforeBinaryOperators: NonAssignment
+
+# Constructor initializers are on a single line if they fit, otherwise on one line each.
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: NextLine
+
+# Only functions defined inside a class can be on a single line.
+AllowShortFunctionsOnASingleLine: Inline
+
+BreakTemplateDeclarations: Yes
+FixNamespaceComments: true
+IndentPPDirectives: AfterHash
+NamespaceIndentation: None
+PPIndentWidth: 2
+SpaceBeforeCpp11BracedList: false
+
+# Keep the order of the includes and the layout of the comments.
+ReflowComments: false
+SortIncludes: Never
