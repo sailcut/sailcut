@@ -1,0 +1,33 @@
+# Build
+*.moc
+*.o
+.qmake.stash
+Makefile*
+moc_*
+target_wrapper.*
+ui_*.h
+/bin/
+/share/
+
+# Windows build
+*_resource.rc
+debug/
+object_script.*
+release/
+/sailcut.nsi
+
+# Tests
+/tests/*/tst_*
+!/tests/*/tst_*.cpp
+
+# Packages
+/release-*/
+/sailcut-*.dmg
+/sailcut-*.exe
+
+# Documentation
+/apidocs/
+
+# Editors
+*.pro.user*
+/.vscode/
