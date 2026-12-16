@@ -5,8 +5,8 @@ Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
 OutFile "${PRODUCT_OUTPUT}"
 SetCompressor lzma
 
-InstallDir "$PROGRAMFILES\${PRODUCT_NAME}"
-InstallDirRegKey HKCU "${PRODUCT_DIR_REGKEY}" ""
+InstallDir "$PROGRAMFILES64\${PRODUCT_NAME}"
+InstallDirRegKey HKLM "${PRODUCT_DIR_REGKEY}" ""
 
 !include "MUI.nsh"
 !define MUI_ABORTWARNING
@@ -27,11 +27,38 @@ InstallDirRegKey HKCU "${PRODUCT_DIR_REGKEY}" ""
 
 RequestExecutionLevel admin
 
+Function .onInit
+  ; Install for all the users.
+  SetShellVarContext all
+
+  ; Version 1.6.0 and older stored the installation folder for the current user.
+  StrCmp "$INSTDIR" "$PROGRAMFILES64\${PRODUCT_NAME}" 0 done
+  ReadRegStr $0 HKCU "${PRODUCT_DIR_REGKEY}" ""
+  StrCmp "$0" "" done
+  StrCpy $INSTDIR "$0"
+  done:
+FunctionEnd
+
+Function un.onInit
+  SetShellVarContext all
+FunctionEnd
+
+; Remove what version 1.6.0 and older installed for the current user.
+Function RemoveUserInstallation
+  SetShellVarContext current
+  RMDir /r "$SMPROGRAMS\${PRODUCT_NAME}"
+  Delete "$SMPROGRAMS\${PRODUCT_NAME}.lnk"
+  SetShellVarContext all
+
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sailcut CAD"
+  DeleteRegKey HKCU "${PRODUCT_DIR_REGKEY}"
+FunctionEnd
+
 Function ConditionalAddToRegisty
   Pop $0
   Pop $1
   StrCmp "$0" "" ConditionalAddToRegisty_EmptyString
-    WriteRegStr SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sailcut CAD" "$1" "$0"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sailcut CAD" "$1" "$0"
     ;MessageBox MB_OK "Set Registry: '$1' to '$0'"
     DetailPrint "Set install registry entry: '$1' to '$0'"
   ConditionalAddToRegisty_EmptyString:
@@ -41,10 +68,12 @@ Section "Sailcut CAD" SecSailcut
   SectionIn RO
 
   SetOutPath "$INSTDIR"
-  WriteRegStr HKCU "${PRODUCT_DIR_REGKEY}" "" $INSTDIR
+  Call RemoveUserInstallation
+  WriteRegStr HKLM "${PRODUCT_DIR_REGKEY}" "" $INSTDIR
 
   File /r bin
   File /r share
+  File "/oname=share\sailcut\sailcut-file.ico" "${PRODUCT_FILE_ICON}"
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
   Push "DisplayIcon"
@@ -65,16 +94,13 @@ Section "Sailcut CAD" SecSailcut
 SectionEnd
 
 Section "Start Menu Shortcuts" SecShortcut
-  ;Remove old shortcut folder
-  RMDir /r "$SMPROGRAMS\${PRODUCT_NAME}"
-
   CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}.lnk" "$INSTDIR\bin\sailcut.exe"
 SectionEnd
 
 Section "Register File Types" SecFileType
   WriteRegStr HKCR "SailcutCAD.SailDef" "" "Sailcut CAD Sail definition"
-  WriteRegStr HKCR "SailcutCAD.SailDef\shell\open\command" "" '"$INSTDIR\sailcut.exe" "%1"'
-  WriteRegStr HKCR "SailcutCAD.SailDef\DefaultIcon" "" "$INSTDIR\icons\sailcut-file.ico"
+  WriteRegStr HKCR "SailcutCAD.SailDef\shell\open\command" "" '"$INSTDIR\bin\sailcut.exe" "%1"'
+  WriteRegStr HKCR "SailcutCAD.SailDef\DefaultIcon" "" "$INSTDIR\share\sailcut\sailcut-file.ico"
   WriteRegStr HKCR ".saildef" "" "SailcutCAD.SailDef"
 SectionEnd
 
@@ -87,14 +113,14 @@ SectionEnd
 Section "Uninstall"
   DeleteRegKey HKCR "SailcutCAD.SailDef"
   DeleteRegKey HKCR ".saildef"
-  DeleteRegKey HKCU "${PRODUCT_DIR_REGKEY}"
+  DeleteRegKey HKLM "${PRODUCT_DIR_REGKEY}"
 
   ;Remove shortcuts
   Delete "$SMPROGRAMS\${PRODUCT_NAME}.lnk"
 
   ;Remove the uninstaller itself.
   Delete "$INSTDIR\uninstall.exe"
-  DeleteRegKey SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sailcut CAD"
+  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sailcut CAD"
 
   ;Remove files
   RMDir /r "$INSTDIR"
