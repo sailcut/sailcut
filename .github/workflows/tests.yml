@@ -56,3 +56,12 @@ jobs:
         with:
           name: dist-${{ matrix.os }}
           path: sailcut-*
+
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check formatting
+        # Pin the version, as the output of clang-format changes between releases.
+        run: git ls-files '*.cpp' '*.h' | xargs pipx run clang-format==19.1.7 --dry-run -Werror
