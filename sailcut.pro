@@ -18,11 +18,12 @@ mac {
     QMAKE_EXTRA_TARGETS = package
 } else:win32 {
     package.depends = first
-    package.output = sailcut-$$SAILCUT_VERSION-win32.exe
+    package.output = sailcut-$$SAILCUT_VERSION-win64.exe
     package.commands = makensis sailcut.nsi
     QMAKE_EXTRA_TARGETS = package
 
     NSI_HEADER = "!define PRODUCT_VERSION \"$$SAILCUT_VERSION\""
+    NSI_HEADER += "!define PRODUCT_FILE_ICON \"$$system_path($$SAILCUT_SOURCE_TREE/icons/sailcut-file.ico)\""
     NSI_HEADER += "!define PRODUCT_LICENSE \"$$system_path($$SAILCUT_SOURCE_TREE/LICENSE)\""
     NSI_HEADER += "!define PRODUCT_OUTPUT \"$$system_path($$package.output)\""
     NSI_BODY = $$cat($$SAILCUT_SOURCE_TREE/sailcut.nsi.in, blob)
