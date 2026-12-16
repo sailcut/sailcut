@@ -42,6 +42,13 @@ Format the code using `clang-format` 19, which applies the rules of the
 git ls-files '*.cpp' '*.h' | xargs clang-format-19 -i
 ```
 
+Commits which only format the code are listed in `.git-blame-ignore-revs`. To
+make `git blame` skip them:
+
+```shell
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
 ## Comments
 
 Write comments as sentences: start with a capital letter and end with a full
