@@ -343,8 +343,9 @@ CPanelGroup CSailWorker::LayoutCross( CPanelGroup &flatsail, CPanelGroup &dispsa
             seamRight[npanel] = seamRight[npanel-1] + step * leechV.normalized();
             seamLine = CSubSpace::line( seamRight[npanel] , seamVector );
 
+            // We are above the peak, so this is the last panel.
             if (CVector3d::dotProduct(seamRight[npanel] - peak, leechV) > 0)
-            {   // we are above peak, stop this is last panel
+            {
                 isLastPanel = true;
                 seamRight[npanel] = peak;
                 // Check on which side of the sail the previous seam ends.
@@ -615,8 +616,9 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
             seamRight[npanel] = seamRight[npanel-1] + leechV.normalized() * step;
             seamLine = CSubSpace::line( seamRight[npanel] , seamVector );
 
+            // We are above the peak, so this is the last panel.
             if (CVector3d::dotProduct(seamRight[npanel] - peak, leechV) > 0)
-            {  // we are above peak, stop this is last panel
+            {
                 isLastPanel=true;
                 seamRight[npanel] = peak;
 
@@ -654,8 +656,9 @@ CPanelGroup CSailWorker::LayoutTwist( CPanelGroup &flatsail, CPanelGroup &dispsa
                 /* find nominal position of luff/seam intersection relative to tack and head */
                 ip = seamLine.intersectionPoint(luffLine, "seam and luff");
 
+                // The seam intersects the luff below the previous panel, or too close to it.
                 if (CVector3d::dotProduct(( ip - luffV.normalized() * (seamW + clothW/5) ) - seamLeft[npanel-1], luffV) < 0)
-                {   // seam intersects luff below previous panel luff point + 1/5 clothW
+                {
                     seamLeft[npanel] = seamLeft[npanel-1] + luffV.normalized() * (seamW + clothW/5);
                     leftEdge[npanel] = LuffIntersection;
                     twistedSeamVector = CVector3d( seamLeft[npanel] - seamRight[npanel] ).normalized();
